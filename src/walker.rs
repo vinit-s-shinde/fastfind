@@ -26,15 +26,17 @@ pub fn build_overrides(root: &Path, globs: &[String]) -> Result<Option<Override>
         .map_err(|err| format!("Invalid glob: {err}"))
 }
 
-/// Configure traversal: hidden/ignored files, globs, and ignore-file handling.
+/// Configure traversal: hidden/ignored files, globs, symlinks, and ignore-file handling.
 pub fn build_walker(
     root: &Path,
     globs: &[String],
     hidden: bool,
     no_ignore: bool,
+    follow: bool,
 ) -> Result<WalkBuilder, String> {
     let mut builder = WalkBuilder::new(root);
     builder.hidden(!hidden);
+    builder.follow_links(follow);
 
     if no_ignore {
         builder
@@ -54,23 +56,35 @@ pub fn build_walker(
 }
 
 /// Run the traversal, either sorted and single-threaded or parallel.
-pub fn run_walk<F>(mut builder: WalkBuilder, sort: bool, threads: usize, visit: F)
-where
-    F: Fn(Result<DirEntry, ignore::Error>) -> WalkState + Sync,
+///
+/// `make_state` is called once per worker so each thread owns reusable scan
+/// buffers. The sorted path gets exactly one state because it uses one thread.
+pub fn run_walk<S, M, F>(
+    mut builder: WalkBuilder,
+    sort: bool,
+    threads: usize,
+    make_state: M,
+    visit: F,
+) where
+    S: Send,
+    M: Fn() -> S + Sync,
+    F: Fn(Result<DirEntry, ignore::Error>, &mut S) -> WalkState + Sync,
 {
     if sort {
         // Sorting requires a single-threaded walk; directory entries are sorted
         // so traversal (and therefore --max-results) is deterministic.
         builder.sort_by_file_path(|a, b| a.cmp(b));
+        let mut state = make_state();
         for entry in builder.build() {
-            if let WalkState::Quit = visit(entry) {
+            if let WalkState::Quit = visit(entry, &mut state) {
                 break;
             }
         }
     } else {
         builder.threads(threads).build_parallel().run(|| {
+            let mut state = make_state();
             let visit = &visit;
-            Box::new(visit)
+            Box::new(move |entry| visit(entry, &mut state))
         });
     }
 }

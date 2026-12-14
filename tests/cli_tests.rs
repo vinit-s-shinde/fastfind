@@ -64,6 +64,25 @@ fn json_lines(output: &Output) -> Vec<Value> {
         .collect()
 }
 
+fn non_empty_lines(output: &Output) -> Vec<String> {
+    stdout(output)
+        .lines()
+        .filter(|line| !line.is_empty())
+        .map(str::to_string)
+        .collect()
+}
+
+fn try_symlink_file(original: &Path, link: &Path) -> bool {
+    #[cfg(unix)]
+    {
+        std::os::unix::fs::symlink(original, link).is_ok()
+    }
+    #[cfg(windows)]
+    {
+        std::os::windows::fs::symlink_file(original, link).is_ok()
+    }
+}
+
 #[test]
 fn fixed_strings_bypass_regex_metacharacters() {
     let dir = TestDir::new();
@@ -668,5 +687,376 @@ fn type_presets_filter_extensions() {
         stderr(&unknown).contains("Unknown type 'cobol'"),
         "{}",
         stderr(&unknown)
+    );
+}
+
+#[test]
+fn max_count_caps_matches_per_file() {
+    let dir = TestDir::new();
+    dir.write("a.txt", "needle\n".repeat(5));
+    dir.write("b.txt", "needle\n".repeat(3));
+
+    let content = fastfind(
+        dir.path(),
+        &["-a", "-F", "--sort", "--max-count", "2", "needle", "."],
+    );
+    assert!(content.status.success());
+    let out = stdout(&content);
+    assert_eq!(out.matches("a.txt").count(), 2, "{out}");
+    assert_eq!(out.matches("b.txt").count(), 2, "{out}");
+
+    let counted = fastfind(
+        dir.path(),
+        &[
+            "-a",
+            "-c",
+            "-F",
+            "--sort",
+            "--max-count",
+            "2",
+            "needle",
+            ".",
+        ],
+    );
+    assert!(counted.status.success());
+    let lines = non_empty_lines(&counted);
+    assert_eq!(lines.len(), 2, "{lines:?}");
+    assert!(lines[0].ends_with("a.txt:2"), "{lines:?}");
+    assert!(lines[1].ends_with("b.txt:2"), "{lines:?}");
+
+    let zero = fastfind(dir.path(), &["-a", "-F", "--max-count", "0", "needle", "."]);
+    assert!(zero.status.success());
+    assert!(stdout(&zero).is_empty(), "{}", stdout(&zero));
+}
+
+#[test]
+fn files_without_match_lists_non_matching_files() {
+    let dir = TestDir::new();
+    dir.write("a.txt", "needle\n");
+    dir.write("b.txt", "nothing here\n");
+    dir.write("c.txt", "also nothing\n");
+    dir.write("binary.bin", b"nothing\0here\n".as_slice());
+
+    let output = fastfind(
+        dir.path(),
+        &["-a", "--files-without-match", "-F", "--sort", "needle", "."],
+    );
+    assert!(output.status.success());
+    let lines = non_empty_lines(&output);
+    assert_eq!(lines.len(), 2, "{lines:?}");
+    assert!(lines.iter().any(|line| line.contains("b.txt")), "{lines:?}");
+    assert!(lines.iter().any(|line| line.contains("c.txt")), "{lines:?}");
+    assert!(!stdout(&output).contains("a.txt"), "{}", stdout(&output));
+    assert!(
+        !stdout(&output).contains("binary.bin"),
+        "{}",
+        stdout(&output)
+    );
+
+    let json = fastfind(
+        dir.path(),
+        &["--files-without-match", "-F", "--json", "needle", "."],
+    );
+    assert!(json.status.success());
+    let records = json_lines(&json);
+    assert_eq!(records.len(), 2);
+    assert!(records.iter().all(|record| record["type"] == "file"));
+
+    let human = fastfind(dir.path(), &["--files-without-match", "-F", "needle", "."]);
+    assert!(human.status.success());
+    assert!(
+        stdout(&human).contains("2 files found"),
+        "{}",
+        stdout(&human)
+    );
+
+    let conflicting = fastfind(
+        dir.path(),
+        &["--files-without-match", "-l", "-F", "needle", "."],
+    );
+    assert!(!conflicting.status.success());
+}
+
+#[test]
+fn stats_are_reported_on_stderr_and_do_not_corrupt_json() {
+    let dir = TestDir::new();
+    dir.write("a.txt", "needle\n");
+    dir.write("b.txt", "nothing\n");
+
+    let output = fastfind(dir.path(), &["-F", "--stats", "--json", "needle", "."]);
+    assert!(output.status.success());
+
+    let records = json_lines(&output);
+    assert_eq!(records.len(), 1);
+    assert_eq!(records[0]["type"], "match");
+    assert!(!stdout(&output).contains("files scanned"));
+
+    let err = stderr(&output);
+    assert!(err.contains("files scanned: 2"), "{err}");
+    assert!(err.contains("files matched: 1"), "{err}");
+    assert!(err.contains("matching lines: 1"), "{err}");
+    assert!(err.contains("bytes searched:"), "{err}");
+    assert!(err.contains("elapsed:"), "{err}");
+}
+
+#[test]
+fn thread_count_is_configurable_and_validated() {
+    let dir = TestDir::new();
+    for index in 0..50 {
+        dir.write(&format!("f{index:02}.txt"), "needle\n".repeat(4));
+    }
+
+    for threads in ["1", "4"] {
+        let output = fastfind(
+            dir.path(),
+            &["-a", "-c", "-F", "-j", threads, "needle", "."],
+        );
+        assert!(output.status.success());
+        let lines = non_empty_lines(&output);
+        assert_eq!(lines.len(), 50, "-j {threads}: {lines:?}");
+        assert!(lines.iter().all(|line| line.ends_with(":4")));
+    }
+
+    let sorted = fastfind(
+        dir.path(),
+        &["-a", "-c", "-F", "--sort", "-j", "4", "needle", "."],
+    );
+    assert!(sorted.status.success());
+    assert_eq!(non_empty_lines(&sorted).len(), 50);
+
+    let invalid = fastfind(dir.path(), &["-j", "0", "needle", "."]);
+    assert!(!invalid.status.success());
+    assert!(
+        stderr(&invalid).contains("invalid thread count"),
+        "{}",
+        stderr(&invalid)
+    );
+}
+
+#[test]
+fn follow_flag_controls_symlink_traversal() {
+    let dir = TestDir::new();
+    dir.write("payload.txt", "needle\n");
+    dir.write("scan/keep.txt", "nothing\n");
+
+    let link = dir.path().join("scan").join("link.txt");
+    if !try_symlink_file(&dir.path().join("payload.txt"), &link) {
+        // Windows may require Developer Mode or elevation for symlinks.
+        return;
+    }
+
+    let default = fastfind(dir.path(), &["-a", "-F", "needle", "scan"]);
+    assert!(default.status.success());
+    assert!(!stdout(&default).contains("needle"), "{}", stdout(&default));
+
+    let followed = fastfind(dir.path(), &["-a", "-F", "--follow", "needle", "scan"]);
+    assert!(followed.status.success());
+    assert!(
+        stdout(&followed).contains("needle"),
+        "{}",
+        stdout(&followed)
+    );
+}
+
+#[test]
+fn large_files_scan_through_the_mmap_path() {
+    let dir = TestDir::new();
+    let mut contents = String::with_capacity(160 * 1024);
+    while contents.len() < 128 * 1024 {
+        contents.push_str("padding line padding line padding\n");
+    }
+    contents.push_str("needle at the end\n");
+    assert!(contents.len() as u64 > 64 * 1024);
+    dir.write("large.txt", &contents);
+
+    let count = fastfind(dir.path(), &["-a", "-c", "-F", "needle", "."]);
+    assert!(count.status.success());
+    assert!(stdout(&count).contains("large.txt:1"), "{}", stdout(&count));
+
+    let content = fastfind(dir.path(), &["-a", "-F", "needle", "."]);
+    assert!(content.status.success());
+    assert!(
+        stdout(&content).contains("needle at the end"),
+        "{}",
+        stdout(&content)
+    );
+
+    let mut binary = vec![b'a'; 96 * 1024];
+    binary[80 * 1024] = 0;
+    binary.extend_from_slice(b"\nneedle\n");
+    dir.write("large.bin", binary);
+
+    let binary_output = fastfind(dir.path(), &["-a", "-F", "needle", "."]);
+    assert!(binary_output.status.success());
+    assert!(
+        !stdout(&binary_output).contains("large.bin"),
+        "{}",
+        stdout(&binary_output)
+    );
+}
+
+#[test]
+fn max_tokens_stops_output_within_budget() {
+    let dir = TestDir::new();
+    let mut contents = String::new();
+    for index in 0..50 {
+        contents.push_str(&format!("needle line {index:02} with some padding\n"));
+    }
+    dir.write("many.txt", contents);
+
+    let agent = fastfind(
+        dir.path(),
+        &["-a", "-F", "--max-tokens", "30", "needle", "."],
+    );
+    assert!(agent.status.success());
+    let agent_out = stdout(&agent);
+    let agent_lines = non_empty_lines(&agent);
+    assert!(!agent_lines.is_empty(), "{agent_out}");
+    assert!(agent_lines.len() < 50, "{agent_out}");
+    assert!(
+        (agent_out.chars().count() + 3) / 4 <= 30,
+        "agent output exceeded token budget: {agent_out}"
+    );
+    assert!(!agent_out.contains("matches found"), "{agent_out}");
+
+    let json = fastfind(
+        dir.path(),
+        &["--json", "-F", "--max-tokens", "30", "needle", "."],
+    );
+    assert!(json.status.success());
+    let records = json_lines(&json);
+    assert!(!records.is_empty());
+    assert!(records.len() < 50);
+    assert!(
+        (stdout(&json).chars().count() + 3) / 4 <= 30,
+        "JSON output exceeded token budget: {}",
+        stdout(&json)
+    );
+
+    let human = fastfind(dir.path(), &["-F", "--max-tokens", "1000", "needle", "."]);
+    assert!(human.status.success());
+    assert!(
+        !stdout(&human).contains("matches found"),
+        "human summary should be suppressed with a token budget: {}",
+        stdout(&human)
+    );
+
+    let zero = fastfind(
+        dir.path(),
+        &["-a", "-F", "--max-tokens", "0", "needle", "."],
+    );
+    assert!(zero.status.success());
+    assert!(stdout(&zero).is_empty(), "{}", stdout(&zero));
+}
+
+#[test]
+fn agent_mode_truncates_long_lines_around_the_match() {
+    let dir = TestDir::new();
+    let long_line = format!("{}needle{}", "a".repeat(240), "b".repeat(240));
+    dir.write("minified.js", format!("{long_line}\nshort needle line\n"));
+
+    let output = fastfind(dir.path(), &["-a", "-F", "needle", "."]);
+    assert!(output.status.success());
+    let out = stdout(&output);
+
+    let long_rendered = out
+        .lines()
+        .find(|line| line.contains("minified.js:1:"))
+        .expect("long match line");
+    let snippet = long_rendered
+        .split_once("minified.js:1:")
+        .expect("agent path prefix")
+        .1;
+    assert!(snippet.starts_with("..."), "{snippet}");
+    assert!(snippet.ends_with("..."), "{snippet}");
+    assert!(snippet.contains("needle"), "{snippet}");
+    assert!(
+        snippet.chars().count() <= 206,
+        "truncated line is too long: {} chars",
+        snippet.chars().count()
+    );
+
+    assert!(
+        out.lines()
+            .any(|line| line.contains("minified.js:2:short needle line")),
+        "short lines should stay intact: {out}"
+    );
+}
+
+#[test]
+fn outline_lists_definitions_only() {
+    let dir = TestDir::new();
+    dir.write(
+        "src/main.rs",
+        "pub fn main() {\n    let value = 1;\n}\nstruct Config {\n}\n// fn not_a_definition() {}\n",
+    );
+    dir.write(
+        "src/app.py",
+        "class Widget:\n    def run(self):\n        pass\n",
+    );
+    dir.write(
+        "src/api.ts",
+        "export interface User {\n}\nexport const API = 1;\nfunction helper() {}\nthis mentions class Fake\n",
+    );
+    dir.write(
+        "notes.txt",
+        "the class Foo is mentioned here\nthe fn keyword is prose\n",
+    );
+
+    let output = fastfind(dir.path(), &["-a", "--outline", "--sort"]);
+    assert!(output.status.success());
+    let out = stdout(&output);
+
+    assert!(out.contains("main.rs:1:pub fn main()"), "{out}");
+    assert!(out.contains("main.rs:4:struct Config"), "{out}");
+    assert!(out.contains("app.py:1:class Widget:"), "{out}");
+    assert!(out.contains("app.py:2:def run(self):"), "{out}");
+    assert!(out.contains("api.ts:1:export interface User"), "{out}");
+    assert!(out.contains("api.ts:3:export const API = 1;"), "{out}");
+    assert!(out.contains("api.ts:4:function helper() {}"), "{out}");
+
+    assert!(!out.contains("let value = 1"), "{out}");
+    assert!(!out.contains("not_a_definition"), "{out}");
+    assert!(!out.contains("mentions class Fake"), "{out}");
+    assert!(!out.contains("notes.txt"), "{out}");
+
+    let anded = fastfind(
+        dir.path(),
+        &["-a", "--outline", "-F", "--sort", "class", "."],
+    );
+    assert!(anded.status.success());
+    let anded_out = stdout(&anded);
+    assert!(anded_out.contains("class Widget:"), "{anded_out}");
+    assert!(!anded_out.contains("fn main"), "{anded_out}");
+    assert!(!anded_out.contains("def run"), "{anded_out}");
+}
+
+#[test]
+fn count_and_list_modes_scan_non_utf8_text() {
+    let dir = TestDir::new();
+    dir.write("invalid.txt", b"needle\n\xFF\nneedle\n".as_slice());
+
+    let counted = fastfind(dir.path(), &["-a", "-c", "-F", "needle", "."]);
+    assert!(counted.status.success());
+    assert!(
+        stdout(&counted).contains("invalid.txt:2"),
+        "{}",
+        stdout(&counted)
+    );
+
+    let listed = fastfind(dir.path(), &["-a", "-l", "-F", "needle", "."]);
+    assert!(listed.status.success());
+    assert!(
+        stdout(&listed).contains("invalid.txt"),
+        "{}",
+        stdout(&listed)
+    );
+
+    let content = fastfind(dir.path(), &["-a", "-F", "needle", "."]);
+    assert!(content.status.success());
+    assert!(
+        !stdout(&content).contains("invalid.txt"),
+        "{}",
+        stdout(&content)
     );
 }

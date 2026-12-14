@@ -1,12 +1,19 @@
-use crate::searcher::{SearchHit, SearchMode};
+use crate::searcher::{SearchHit, SearchMode, StatsSnapshot};
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
+
+/// Agent mode shortens lines longer than this many characters around the
+/// match, so minified files cannot flood an agent's context window.
+pub const AGENT_MAX_LINE_CHARS: usize = 200;
 
 pub struct Renderer<W: Write> {
     out: W,
     json: bool,
     agent: bool,
     mode: SearchMode,
+    max_tokens: Option<usize>,
+    tokens_used: usize,
+    stopped: bool,
     matches: usize,
     files: usize,
     last_line_path: Option<PathBuf>,
@@ -15,12 +22,21 @@ pub struct Renderer<W: Write> {
 }
 
 impl<W: Write> Renderer<W> {
-    pub fn new(out: W, json: bool, agent: bool, mode: SearchMode) -> Self {
+    pub fn new(
+        out: W,
+        json: bool,
+        agent: bool,
+        mode: SearchMode,
+        max_tokens: Option<usize>,
+    ) -> Self {
         Renderer {
             out,
             json,
             agent,
             mode,
+            max_tokens,
+            tokens_used: 0,
+            stopped: false,
             matches: 0,
             files: 0,
             last_line_path: None,
@@ -29,38 +45,51 @@ impl<W: Write> Renderer<W> {
         }
     }
 
+    /// True once the token budget is exhausted or writing failed. Callers use
+    /// this to stop workers instead of scanning results that will not be shown.
+    pub fn stopped(&self) -> bool {
+        self.stopped
+    }
+
     pub fn render(&mut self, hit: &SearchHit) {
+        if self.stopped {
+            return;
+        }
+
         match hit {
             SearchHit::File(path) => {
                 self.files += 1;
-                if self.json {
-                    let record = serde_json::json!({
+                let record = if self.json {
+                    serde_json::json!({
                         "path": path.to_string_lossy(),
                         "type": "file",
-                    });
-                    let _ = writeln!(self.out, "{record}");
+                    })
+                    .to_string()
                 } else {
-                    let _ = writeln!(self.out, "{}", path.display());
-                }
+                    path.display().to_string()
+                };
+                self.write_record(&record);
             }
             SearchHit::Count { path, count } => {
                 self.files += 1;
                 self.matches += count;
-                if self.json {
-                    let record = serde_json::json!({
+                let record = if self.json {
+                    serde_json::json!({
                         "path": path.to_string_lossy(),
                         "count": count,
                         "type": "count",
-                    });
-                    let _ = writeln!(self.out, "{record}");
+                    })
+                    .to_string()
                 } else {
-                    let _ = writeln!(self.out, "{}:{}", path.display(), count);
-                }
+                    format!("{}:{}", path.display(), count)
+                };
+                self.write_record(&record);
             }
             SearchHit::Line {
                 path,
                 line_num,
                 text,
+                match_offset,
                 is_context,
             } => {
                 if !is_context {
@@ -74,24 +103,21 @@ impl<W: Write> Renderer<W> {
                         "text": text,
                         "type": if *is_context { "context" } else { "match" },
                     });
-                    let _ = writeln!(self.out, "{record}");
+                    self.write_record(&record.to_string());
                 } else if self.agent {
                     let separator = if *is_context { '-' } else { ':' };
-                    let _ = writeln!(
-                        self.out,
-                        "{}:{}{}{}",
-                        path.display(),
-                        line_num,
-                        separator,
-                        text.trim()
-                    );
+                    let snippet = agent_snippet(text, *match_offset);
+                    let record = format!("{}:{}{}{}", path.display(), line_num, separator, snippet);
+                    self.write_record(&record);
                 } else {
                     if self.needs_separator(path, *line_num) {
-                        let _ = writeln!(self.out, "--");
+                        self.write_record("--");
+                        if self.stopped {
+                            return;
+                        }
                     }
                     let separator = if *is_context { '-' } else { ':' };
-                    let _ = writeln!(
-                        self.out,
+                    let record = format!(
                         "{}{}{}{} {}",
                         path.display(),
                         separator,
@@ -99,6 +125,7 @@ impl<W: Write> Renderer<W> {
                         separator,
                         text
                     );
+                    self.write_record(&record);
                 }
 
                 self.last_line_path = Some(path.clone());
@@ -109,9 +136,13 @@ impl<W: Write> Renderer<W> {
     }
 
     pub fn finish(&mut self, elapsed_ms: f64) -> io::Result<()> {
-        if !self.agent && !self.json {
+        // A token budget is a hard output promise, so the human footer is
+        // suppressed rather than risking an overrun.
+        if !self.agent && !self.json && self.max_tokens.is_none() {
             match self.mode {
-                SearchMode::FileNames | SearchMode::FilesWithMatches => {
+                SearchMode::FileNames
+                | SearchMode::FilesWithMatches
+                | SearchMode::FilesWithoutMatch => {
                     writeln!(
                         self.out,
                         "\n{} files found in {:.2} ms",
@@ -137,6 +168,36 @@ impl<W: Write> Renderer<W> {
         self.out.flush()
     }
 
+    /// Write a complete record only if it fits the remaining budget. Records
+    /// are never split, so JSONL and line-oriented output stay parseable.
+    fn write_record(&mut self, record: &str) -> bool {
+        if self.stopped {
+            return false;
+        }
+
+        let tokens = estimate_tokens(record);
+        if let Some(budget) = self.max_tokens {
+            if self.tokens_used.saturating_add(tokens) > budget {
+                self.stopped = true;
+                return false;
+            }
+        }
+
+        if writeln!(self.out, "{record}").is_err() {
+            self.stopped = true;
+            return false;
+        }
+
+        self.tokens_used += tokens;
+        if self
+            .max_tokens
+            .is_some_and(|budget| self.tokens_used >= budget)
+        {
+            self.stopped = true;
+        }
+        true
+    }
+
     fn needs_separator(&self, path: &Path, line_num: usize) -> bool {
         if !self.wrote_line {
             return false;
@@ -146,5 +207,133 @@ impl<W: Write> Renderer<W> {
             Some(_) => true,
             None => false,
         }
+    }
+}
+
+/// Approximate a record's token count at four characters per token, counting
+/// the trailing newline. The estimate deliberately errs on the safe side.
+fn estimate_tokens(record: &str) -> usize {
+    let chars = record.chars().count() + 1;
+    chars.div_ceil(4)
+}
+
+/// Trim an agent line and, when it is longer than `AGENT_MAX_LINE_CHARS`,
+/// return a window centered on the match with `...` markers on truncated ends.
+fn agent_snippet(text: &str, match_offset: Option<usize>) -> String {
+    let trimmed = text.trim();
+    let total_chars = trimmed.chars().count();
+    if total_chars <= AGENT_MAX_LINE_CHARS {
+        return trimmed.to_string();
+    }
+
+    let leading_bytes = text.len() - text.trim_start().len();
+    let match_byte = match_offset
+        .unwrap_or(0)
+        .saturating_sub(leading_bytes)
+        .min(trimmed.len());
+    let match_char = if trimmed.is_char_boundary(match_byte) {
+        trimmed[..match_byte].chars().count()
+    } else {
+        0
+    };
+
+    let window = AGENT_MAX_LINE_CHARS;
+    let start_char = match_char
+        .saturating_sub(window / 2)
+        .min(total_chars - window);
+    let end_char = start_char + window;
+
+    let snippet: String = trimmed.chars().skip(start_char).take(window).collect();
+    let mut rendered = String::with_capacity(snippet.len() + 6);
+    if start_char > 0 {
+        rendered.push_str("...");
+    }
+    rendered.push_str(&snippet);
+    if end_char < total_chars {
+        rendered.push_str("...");
+    }
+    rendered
+}
+
+/// Print scan counters to stderr so stdout stays machine-parseable.
+pub fn print_stats(stats: &StatsSnapshot, elapsed_ms: f64) {
+    let stderr = io::stderr();
+    let mut out = stderr.lock();
+    let _ = writeln!(out, "files scanned: {}", stats.files_scanned);
+    let _ = writeln!(out, "files matched: {}", stats.files_matched);
+    let _ = writeln!(out, "matching lines: {}", stats.total_matches);
+    let _ = writeln!(
+        out,
+        "bytes searched: {} ({} bytes)",
+        format_bytes(stats.bytes_searched),
+        stats.bytes_searched
+    );
+    let _ = writeln!(out, "elapsed: {elapsed_ms:.2} ms");
+    let _ = out.flush();
+}
+
+/// Format a byte count with binary units.
+pub fn format_bytes(bytes: u64) -> String {
+    const UNITS: [&str; 5] = ["B", "KiB", "MiB", "GiB", "TiB"];
+    if bytes < 1024 {
+        return format!("{bytes} B");
+    }
+
+    let mut value = bytes as f64;
+    let mut unit = 0;
+    while value >= 1024.0 && unit < UNITS.len() - 1 {
+        value /= 1024.0;
+        unit += 1;
+    }
+    format!("{value:.2} {}", UNITS[unit])
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{agent_snippet, estimate_tokens, format_bytes, AGENT_MAX_LINE_CHARS};
+
+    #[test]
+    fn byte_formatting_uses_binary_units() {
+        assert_eq!(format_bytes(0), "0 B");
+        assert_eq!(format_bytes(1023), "1023 B");
+        assert_eq!(format_bytes(1024), "1.00 KiB");
+        assert_eq!(format_bytes(1536), "1.50 KiB");
+        assert_eq!(format_bytes(2 * 1024 * 1024), "2.00 MiB");
+    }
+
+    #[test]
+    fn token_estimates_round_up() {
+        assert_eq!(estimate_tokens(""), 1);
+        assert_eq!(estimate_tokens("abc"), 1);
+        assert_eq!(estimate_tokens("abcd"), 2);
+        assert_eq!(estimate_tokens("abcdefg"), 2);
+    }
+
+    #[test]
+    fn short_agent_lines_are_trimmed_but_not_truncated() {
+        assert_eq!(agent_snippet("  fn main() {}  ", Some(2)), "fn main() {}");
+    }
+
+    #[test]
+    fn long_agent_lines_center_on_the_match() {
+        let text = format!("{}needle{}", "a".repeat(300), "b".repeat(300));
+        let snippet = agent_snippet(&text, Some(300));
+        assert!(snippet.starts_with("..."), "{snippet}");
+        assert!(snippet.ends_with("..."), "{snippet}");
+        assert!(snippet.contains("needle"), "{snippet}");
+        assert!(
+            snippet.chars().count() <= AGENT_MAX_LINE_CHARS + 6,
+            "{} chars",
+            snippet.chars().count()
+        );
+
+        let visible = snippet.trim_matches('.');
+        let match_index = visible.find("needle").expect("match in snippet");
+        let before = visible[..match_index].chars().count();
+        let after = visible[match_index + "needle".len()..].chars().count();
+        assert!(
+            before.abs_diff(after) <= 2,
+            "match should be centered: {before} before, {after} after"
+        );
     }
 }

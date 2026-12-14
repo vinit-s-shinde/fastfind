@@ -5,14 +5,16 @@ pub mod searcher;
 pub mod walker;
 
 pub use cli::Cli;
-pub use searcher::{SearchConfig, SearchHit, SearchMode};
+pub use searcher::{
+    SearchConfig, SearchContext, SearchHit, SearchMode, SearchStats, StatsSnapshot,
+};
 
-use crate::matcher::{build_matcher, wants_case_insensitive};
+use crate::matcher::{build_matcher, wants_case_insensitive, OUTLINE_PATTERN};
 use crate::output::Renderer;
-use crate::searcher::process_entry;
+use crate::searcher::{process_entry, Scratch};
 use crate::walker::{build_walker, run_walk};
 use std::io::{self, BufWriter};
-use std::sync::atomic::AtomicUsize;
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::mpsc;
 use std::time::Instant;
 
@@ -20,19 +22,30 @@ use std::time::Instant;
 pub fn run(cli: Cli) -> Result<(), String> {
     let start = Instant::now();
 
+    // `--outline` may be used without a pattern; an empty matcher accepts
+    // every line and leaves the definition filter in charge.
+    let pattern = cli.pattern.as_deref().unwrap_or("");
     let case_insensitive = wants_case_insensitive(
-        &cli.pattern,
+        pattern,
         cli.fixed_strings,
         cli.ignore_case,
         cli.case_sensitive,
     );
 
-    let matcher = build_matcher(&cli.pattern, cli.fixed_strings, case_insensitive)
-        .map_err(|err| format!("Invalid regex pattern '{}': {}", cli.pattern, err))?;
+    let matcher = build_matcher(pattern, cli.fixed_strings, case_insensitive)
+        .map_err(|err| format!("Invalid regex pattern '{pattern}': {err}"))?;
+    let outline = if cli.outline {
+        Some(
+            build_matcher(OUTLINE_PATTERN, false, false)
+                .expect("the built-in outline pattern is a valid regex"),
+        )
+    } else {
+        None
+    };
 
     let mode = search_mode(&cli);
     let type_extensions = resolve_types(&cli.types)?;
-    let builder = build_walker(&cli.path, &cli.globs, cli.hidden, cli.no_ignore)?;
+    let builder = build_walker(&cli.path, &cli.globs, cli.hidden, cli.no_ignore, cli.follow)?;
 
     let max_results = cli
         .max_results
@@ -40,6 +53,7 @@ pub fn run(cli: Cli) -> Result<(), String> {
 
     let config = SearchConfig {
         matcher,
+        outline,
         ext_filter: cli
             .ext
             .as_deref()
@@ -47,6 +61,11 @@ pub fn run(cli: Cli) -> Result<(), String> {
         type_extensions,
         max_filesize: cli.max_filesize,
         max_results,
+        max_count: if matches!(mode, SearchMode::Content | SearchMode::Count) {
+            cli.max_count
+        } else {
+            None
+        },
         context: if mode == SearchMode::Content {
             cli.context
         } else {
@@ -55,42 +74,126 @@ pub fn run(cli: Cli) -> Result<(), String> {
         mode,
     };
 
-    let threads = std::thread::available_parallelism()
-        .map(|n| n.get())
-        .unwrap_or(4);
-
-    let (tx, rx) = mpsc::channel::<Vec<SearchHit>>();
+    let threads = cli.threads.unwrap_or_else(default_threads);
+    let worker_threads = if cli.sort { 1 } else { threads };
+    let stats = SearchStats::new();
     let match_count = AtomicUsize::new(0);
-
-    run_walk(builder, cli.sort, threads, |entry| {
-        process_entry(entry, &config, &tx, &match_count)
-    });
-    drop(tx);
-
-    let stdout = io::stdout();
-    let mut renderer = Renderer::new(BufWriter::new(stdout.lock()), cli.json, cli.agent, mode);
+    let stop = AtomicBool::new(false);
 
     if cli.sort {
+        // Sorting needs every hit in memory anyway, so an unbounded channel
+        // keeps this path simple without affecting the bounded parallel path.
+        let (tx, rx) = mpsc::channel::<Vec<SearchHit>>();
+        let ctx = SearchContext {
+            config: &config,
+            tx: &tx,
+            match_count: &match_count,
+            stop: &stop,
+            stats: &stats,
+        };
+
+        run_walk(
+            builder,
+            true,
+            worker_threads,
+            Scratch::new,
+            |entry, scratch| process_entry(entry, &ctx, scratch),
+        );
+        drop(tx);
+
         let mut hits: Vec<SearchHit> = rx.into_iter().flatten().collect();
         hits.sort_by(|a, b| {
             a.path()
                 .cmp(b.path())
                 .then_with(|| a.line_num().cmp(&b.line_num()))
         });
+
+        let stdout = io::stdout();
+        let mut renderer = Renderer::new(
+            BufWriter::new(stdout.lock()),
+            cli.json,
+            cli.agent,
+            mode,
+            cli.max_tokens,
+        );
         for hit in &hits {
             renderer.render(hit);
-        }
-    } else {
-        for group in &rx {
-            for hit in &group {
-                renderer.render(hit);
+            if renderer.stopped() {
+                break;
             }
         }
+        renderer
+            .finish(start.elapsed().as_secs_f64() * 1000.0)
+            .map_err(|err| format!("failed to write output: {err}"))?;
+    } else {
+        // Per-file batches travel through a bounded queue while a dedicated
+        // consumer drains to stdout. This keeps memory flat on huge scans.
+        let queue_capacity = worker_threads.saturating_mul(4).max(8);
+        let (tx, rx) = mpsc::sync_channel::<Vec<SearchHit>>(queue_capacity);
+
+        let json = cli.json;
+        let agent = cli.agent;
+        let max_tokens = cli.max_tokens;
+
+        std::thread::scope(|scope| -> Result<(), String> {
+            let stop_flag = &stop;
+            let consumer = scope.spawn(move || -> Result<(), String> {
+                let stdout = io::stdout();
+                let mut renderer =
+                    Renderer::new(BufWriter::new(stdout.lock()), json, agent, mode, max_tokens);
+                for group in rx {
+                    if renderer.stopped() {
+                        continue;
+                    }
+                    for hit in &group {
+                        renderer.render(hit);
+                        if renderer.stopped() {
+                            stop_flag.store(true, Ordering::Relaxed);
+                            break;
+                        }
+                    }
+                }
+                renderer
+                    .finish(start.elapsed().as_secs_f64() * 1000.0)
+                    .map_err(|err| format!("failed to write output: {err}"))
+            });
+
+            {
+                let ctx = SearchContext {
+                    config: &config,
+                    tx: &tx,
+                    match_count: &match_count,
+                    stop: &stop,
+                    stats: &stats,
+                };
+
+                run_walk(
+                    builder,
+                    false,
+                    worker_threads,
+                    Scratch::new,
+                    |entry, scratch| process_entry(entry, &ctx, scratch),
+                );
+            }
+            drop(tx);
+
+            consumer
+                .join()
+                .map_err(|_| "output thread panicked".to_string())?
+        })?;
     }
 
-    renderer
-        .finish(start.elapsed().as_secs_f64() * 1000.0)
-        .map_err(|err| format!("failed to write output: {err}"))
+    if cli.stats {
+        crate::output::print_stats(&stats.snapshot(), start.elapsed().as_secs_f64() * 1000.0);
+    }
+
+    Ok(())
+}
+
+fn default_threads() -> usize {
+    std::thread::available_parallelism()
+        .map(|count| count.get())
+        .unwrap_or(4)
 }
 
 fn search_mode(cli: &Cli) -> SearchMode {
@@ -98,6 +201,8 @@ fn search_mode(cli: &Cli) -> SearchMode {
         SearchMode::FileNames
     } else if cli.files_with_matches {
         SearchMode::FilesWithMatches
+    } else if cli.files_without_match {
+        SearchMode::FilesWithoutMatch
     } else if cli.count {
         SearchMode::Count
     } else {

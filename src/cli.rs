@@ -5,8 +5,9 @@ use std::path::PathBuf;
 #[derive(Parser, Debug)]
 #[command(name = "fastfind", version, about)]
 pub struct Cli {
-    /// Regex or text pattern to search for
-    pub pattern: String,
+    /// Regex or text pattern to search for (optional with --outline)
+    #[arg(required_unless_present = "outline")]
+    pub pattern: Option<String>,
 
     /// Directory to search
     #[arg(default_value = ".")]
@@ -24,25 +25,57 @@ pub struct Cli {
     #[arg(
         short = 'f',
         long = "files",
-        conflicts_with_all = ["files_with_matches", "count"]
+        conflicts_with_all = ["files_with_matches", "count", "files_without_match"]
     )]
     pub files: bool,
 
     /// Only print paths of files that contain matches
-    #[arg(short = 'l', long = "files-with-matches", conflicts_with = "count")]
+    #[arg(
+        short = 'l',
+        long = "files-with-matches",
+        conflicts_with_all = ["count", "files_without_match"]
+    )]
     pub files_with_matches: bool,
 
     /// Print the number of matching lines per file
-    #[arg(short = 'c', long = "count")]
+    #[arg(short = 'c', long = "count", conflicts_with = "files_without_match")]
     pub count: bool,
+
+    /// Only print paths of files that do not contain matches
+    #[arg(
+        long = "files-without-match",
+        conflicts_with_all = ["files", "files_with_matches", "count"]
+    )]
+    pub files_without_match: bool,
 
     /// Output ultra-compact lines (filepath:line:trimmed_code) for AI agents
     #[arg(short = 'a', long = "agent")]
     pub agent: bool,
 
+    /// Estimate output tokens (~4 chars/token) and stop cleanly at the budget
+    #[arg(long = "max-tokens", value_name = "N")]
+    pub max_tokens: Option<usize>,
+
+    /// Only show common symbol definitions for a quick codebase map
+    #[arg(long = "outline", conflicts_with = "files")]
+    pub outline: bool,
+
     /// Maximum number of results to return (defaults to 100 in --agent mode)
     #[arg(short = 'm', long = "max-results")]
     pub max_results: Option<usize>,
+
+    /// Stop searching each file after N matches (0 disables content/count hits)
+    #[arg(long = "max-count", value_name = "N")]
+    pub max_count: Option<usize>,
+
+    /// Number of worker threads (defaults to logical CPUs)
+    #[arg(
+        short = 'j',
+        long = "threads",
+        value_name = "N",
+        value_parser = parse_threads
+    )]
+    pub threads: Option<usize>,
 
     /// Treat the pattern as a literal string instead of a regex
     #[arg(short = 'F', long = "fixed-strings")]
@@ -85,9 +118,29 @@ pub struct Cli {
     #[arg(long = "no-ignore")]
     pub no_ignore: bool,
 
+    /// Follow symbolic links while traversing
+    #[arg(long = "follow")]
+    pub follow: bool,
+
     /// Sort results by path and line (single-threaded, deterministic)
     #[arg(long = "sort")]
     pub sort: bool,
+
+    /// Print scan statistics to stderr
+    #[arg(long = "stats")]
+    pub stats: bool,
+}
+
+/// Parse a worker-thread count, rejecting zero.
+pub fn parse_threads(raw: &str) -> Result<usize, String> {
+    let threads: usize = raw
+        .trim()
+        .parse()
+        .map_err(|_| format!("invalid thread count '{raw}': expected a positive integer"))?;
+    if threads == 0 {
+        return Err("invalid thread count '0': must be at least 1".to_string());
+    }
+    Ok(threads)
 }
 
 /// Parse a human-readable size such as `500K`, `1M`, or `2G` into bytes.
@@ -231,6 +284,14 @@ mod tests {
         assert!(Cli::try_parse_from(["fastfind", "-l", "-c", "needle", "."]).is_err());
         assert!(Cli::try_parse_from(["fastfind", "-c", "-f", "needle", "."]).is_err());
         assert!(Cli::try_parse_from(["fastfind", "-l", "-f", "needle", "."]).is_err());
+        assert!(
+            Cli::try_parse_from(["fastfind", "--files-without-match", "-l", "needle", "."])
+                .is_err()
+        );
+        assert!(
+            Cli::try_parse_from(["fastfind", "--files-without-match", "-c", "needle", "."])
+                .is_err()
+        );
     }
 
     #[test]
@@ -254,5 +315,52 @@ mod tests {
         assert!(cli.hidden);
         assert!(cli.no_ignore);
         assert_eq!(cli.types, vec!["rust", "py"]);
+    }
+
+    #[test]
+    fn ai_native_flags_parse() {
+        let cli = Cli::try_parse_from([
+            "fastfind",
+            "-a",
+            "--max-tokens",
+            "500",
+            "--outline",
+            "needle",
+            ".",
+        ])
+        .expect("valid arguments");
+        assert_eq!(cli.max_tokens, Some(500));
+        assert!(cli.outline);
+        assert_eq!(cli.pattern.as_deref(), Some("needle"));
+
+        let patternless = Cli::try_parse_from(["fastfind", "--outline"]).expect("outline alone");
+        assert!(patternless.outline);
+        assert!(patternless.pattern.is_none());
+        assert_eq!(patternless.path, PathBuf::from("."));
+
+        assert!(Cli::try_parse_from(["fastfind", "--outline", "-f", "."]).is_err());
+        assert!(Cli::try_parse_from(["fastfind", "--max-tokens", "many", "needle", "."]).is_err());
+    }
+
+    #[test]
+    fn performance_flags_parse() {
+        let cli = Cli::try_parse_from([
+            "fastfind",
+            "--max-count",
+            "3",
+            "-j",
+            "2",
+            "--follow",
+            "--stats",
+            "needle",
+            ".",
+        ])
+        .expect("valid arguments");
+        assert_eq!(cli.max_count, Some(3));
+        assert_eq!(cli.threads, Some(2));
+        assert!(cli.follow);
+        assert!(cli.stats);
+        assert!(Cli::try_parse_from(["fastfind", "-j", "0", "needle", "."]).is_err());
+        assert!(Cli::try_parse_from(["fastfind", "-j", "many", "needle", "."]).is_err());
     }
 }

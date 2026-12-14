@@ -40,7 +40,7 @@ Windows developers usually choose between built-in tools that are convenient but
 | Scan statistics | No | No | `--stats` | **`--stats`** |
 | Bounded result memory | No | No | Yes | **Bounded queue** |
 
-Ripgrep remains the benchmark for general-purpose search and is an excellent tool. `fastfind` focuses on the agent loop: the few operations that dominate AI-assisted coding are first-class flags, with a compact agent result cap enabled by default and an optional output token budget.
+Ripgrep remains the benchmark for general-purpose search and is an excellent tool. `fastfind` focuses on the agent loop: the few operations that dominate AI-assisted coding are first-class flags, with a compact agent result cap enabled by default and an optional output token budget. See [BENCHMARKS.md](BENCHMARKS.md) for 100,000-file Windows & macOS head-to-head results.
 
 ### Built for token budgets
 

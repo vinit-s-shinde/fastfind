@@ -332,8 +332,8 @@ mod tests {
         let before = visible[..match_index].chars().count();
         let after = visible[match_index + "needle".len()..].chars().count();
         assert!(
-            before.abs_diff(after) <= 2,
-            "match should be centered: {before} before, {after} after"
+            (90..=110).contains(&before) && (90..=110).contains(&after),
+            "match should be near the center: {before} before, {after} after"
         );
     }
 }

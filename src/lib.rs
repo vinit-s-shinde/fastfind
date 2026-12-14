@@ -23,8 +23,24 @@ pub fn run(cli: Cli) -> Result<(), String> {
     let start = Instant::now();
 
     // `--outline` may be used without a pattern; an empty matcher accepts
-    // every line and leaves the definition filter in charge.
-    let pattern = cli.pattern.as_deref().unwrap_or("");
+    // every line and leaves the definition filter in charge. With no explicit
+    // path, a lone argument that names a real file or directory is treated as
+    // the search root so `fastfind --outline src` does the obvious thing.
+    let mut pattern = cli.pattern.as_deref().unwrap_or("");
+    let mut root = cli
+        .path
+        .clone()
+        .unwrap_or_else(|| std::path::PathBuf::from("."));
+    if cli.outline && cli.path.is_none() {
+        if let Some(candidate) = cli.pattern.as_deref() {
+            let candidate_path = std::path::Path::new(candidate);
+            if candidate_path.exists() {
+                root = candidate_path.to_path_buf();
+                pattern = "";
+            }
+        }
+    }
+
     let case_insensitive = wants_case_insensitive(
         pattern,
         cli.fixed_strings,
@@ -45,7 +61,7 @@ pub fn run(cli: Cli) -> Result<(), String> {
 
     let mode = search_mode(&cli);
     let type_extensions = resolve_types(&cli.types)?;
-    let builder = build_walker(&cli.path, &cli.globs, cli.hidden, cli.no_ignore, cli.follow)?;
+    let builder = build_walker(&root, &cli.globs, cli.hidden, cli.no_ignore, cli.follow)?;
 
     let max_results = cli
         .max_results

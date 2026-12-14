@@ -9,9 +9,10 @@ pub struct Cli {
     #[arg(required_unless_present = "outline")]
     pub pattern: Option<String>,
 
-    /// Directory to search
-    #[arg(default_value = ".")]
-    pub path: PathBuf,
+    /// Directory to search (an existing path is inferred from a lone
+    /// argument when --outline has no pattern)
+    #[arg(value_name = "PATH")]
+    pub path: Option<PathBuf>,
 
     /// Optional file extension filter (case-insensitive, e.g., java, rs, py)
     #[arg(short = 'e', long = "ext")]
@@ -336,7 +337,7 @@ mod tests {
         let patternless = Cli::try_parse_from(["fastfind", "--outline"]).expect("outline alone");
         assert!(patternless.outline);
         assert!(patternless.pattern.is_none());
-        assert_eq!(patternless.path, PathBuf::from("."));
+        assert!(patternless.path.is_none());
 
         assert!(Cli::try_parse_from(["fastfind", "--outline", "-f", "."]).is_err());
         assert!(Cli::try_parse_from(["fastfind", "--max-tokens", "many", "needle", "."]).is_err());

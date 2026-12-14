@@ -117,9 +117,7 @@ fn find_ascii_ignore_case(haystack: &[u8], needle: &[u8]) -> Option<usize> {
         } else {
             memchr::memchr2(lower, upper, &haystack[offset..])
         };
-        let Some(pos) = found else {
-            return None;
-        };
+        let pos = found?;
         let start = offset + pos;
         let end = start + needle.len();
         if end > haystack.len() {
@@ -261,7 +259,7 @@ mod tests {
 
         let regex = build_matcher("n[a-z]+", false, false).unwrap();
         assert_eq!(regex.find_bytes(b"xx needle"), Some((3, 9)));
-        assert_eq!(regex.find_bytes(b"nothing"), None);
+        assert_eq!(regex.find_bytes(b"xyz"), None);
     }
 
     #[test]

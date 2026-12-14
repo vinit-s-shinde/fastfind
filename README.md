@@ -4,7 +4,7 @@
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 
-`fastfind` is a fast, ignore-aware CLI searcher written in Rust. It pairs parallel directory traversal with agent-first output — compact trimmed lines, file lists, per-file counts, and JSONL — plus the flags agents actually reach for: language presets, globs, context, hidden-file overrides, deterministic sorting, per-file match limits, and scan statistics.
+`fastfind` is a fast, ignore-aware CLI searcher written in Rust. It pairs parallel directory traversal with agent-first output — compact trimmed lines, file lists, per-file counts, and JSONL — plus the flags agents actually reach for: token budgets, minified-line truncation, symbol outlines, language presets, globs, context, hidden-file overrides, deterministic sorting, per-file match limits, and scan statistics.
 
 Under the hood it scans bytes, reuses per-worker buffers, memory-maps large files, and streams results through a bounded queue so a full-drive search does not balloon memory.
 
@@ -26,6 +26,9 @@ Windows developers usually choose between built-in tools that are convenient but
 | Ignore-aware traversal (`.gitignore`, `.ignore`) | No | Yes | **Yes** |
 | Smart-case by default | No | Opt-in | **Yes** |
 | Agent-sized, whitespace-trimmed output | No | Compose flags | **Built-in `-a`** |
+| Minified-line truncation around the match | No | No | **Built-in with `-a`** |
+| Token-budgeted output | No | Compose `--max-count` | **`--max-tokens`** |
+| Symbol-definition outline | No | No | **`--outline`** |
 | File lists / per-file counts | Partial | `-l` / `-c` | **`-l` / `-c`** |
 | Built-in JSONL records | No | Yes | **Yes** |
 | Language presets | No | `-t` | **`-t`** |
@@ -42,6 +45,9 @@ Ripgrep remains the benchmark for general-purpose search and is an excellent too
 ### Built for token budgets
 
 - `-a` trims whitespace, suppresses the summary footer, and caps results at 100 by default.
+- `-a` also shortens lines longer than 200 characters to a match-centered `...snippet...` window, so one minified bundle cannot consume the whole context window.
+- `--max-tokens` estimates output at roughly four characters per token and stops after the last complete record that fits. The human summary is suppressed so the budget is not quietly exceeded.
+- `--outline` keeps only common definition lines (`fn`, `function`, `class`, `struct`, `interface`, `def`, `export`, `enum`, `trait`) for a quick map of an unfamiliar repository.
 - `-l` answers *which files contain this symbol?* in one path per file.
 - `-c` answers *how many hits per file?* without dumping every matching line.
 - `--json` emits one self-contained record per line, ready for a tool call or a pipe.
@@ -153,6 +159,38 @@ fastfind -a -c --max-count 5 -t java "catch" .
 
 `--max-count` stops scanning a file after `N` matching lines and moves to the next file. It applies to content and count modes; `-l` and `--files-without-match` already stop at their first match. `--max-count 0` suppresses content and count results.
 
+### Cap output by token budget
+
+```powershell
+# Stop after roughly 2,000 output tokens
+fastfind -a --max-tokens 2000 "unwrap()" src
+
+# Keep JSONL parseable inside a token budget
+fastfind --json --max-tokens 500 -F "needle" .
+```
+
+The estimate uses four characters per token and counts the trailing newline. Records are written whole or not at all, so a JSONL stream never ends mid-object. Once the budget is reached, workers receive a stop signal and remaining files are abandoned. With `--sort`, results are collected before rendering, so the budget still truncates output but cannot undo the scan work.
+
+### Truncate minified lines automatically
+
+```powershell
+fastfind -a -F "API_KEY" dist
+```
+
+In agent mode, any line longer than 200 characters is reduced to a window centered on the match, with `...` on each truncated end. Short lines are only whitespace-trimmed. JSON output always contains the full source line.
+
+### Map definitions with an outline
+
+```powershell
+# Every common definition in the repository
+fastfind -a --outline
+
+# Only definitions that also match a pattern
+fastfind -a --outline -F "Session" src
+```
+
+`--outline` recognizes line-leading definitions such as `fn main`, `pub async fn`, `class Widget`, `struct Config`, `interface User`, `def run`, `export const`, `enum`, and `trait`. The filter is anchored to the start of the line, so mentions in comments, strings, or ordinary expressions are ignored. When no pattern is supplied, every definition line is shown. A lone argument that names an existing file or directory is treated as the search root, so `fastfind -a --outline src` maps `src`. A supplied pattern is combined with the outline filter using AND; pass an explicit path (for example `fastfind -a --outline class .`) when the first argument is a pattern.
+
 ### Control threads, symlinks, and diagnostics
 
 ```powershell
@@ -239,12 +277,12 @@ fastfind -a -j 8 "needle" .
 ## CLI reference
 
 ```text
-fastfind [OPTIONS] <PATTERN> [PATH]
+fastfind [OPTIONS] [PATTERN] [PATH]
 ```
 
 | Flag | Default | Description |
 | --- | --- | --- |
-| `<PATTERN>` | required | Regex or literal text to search for. |
+| `<PATTERN>` | required unless `--outline` | Regex or literal text to search for. |
 | `<PATH>` | `.` | Directory to search. |
 | `-e, --ext <EXT>` | none | Filter by one file extension (case-insensitive; leading `.` optional). |
 | `-t, --type <TYPE>` | none | Filter by built-in language preset. Repeatable; multiple types are OR-ed. |
@@ -252,7 +290,9 @@ fastfind [OPTIONS] <PATTERN> [PATH]
 | `-l, --files-with-matches` | off | Print each matching path once. Conflicts with `-f`, `-c`, and `--files-without-match`. |
 | `-c, --count` | off | Print matching-line counts per file. Conflicts with `-f`, `-l`, and `--files-without-match`. |
 | `--files-without-match` | off | Print paths of files with no match. Conflicts with `-f`, `-l`, and `-c`. |
-| `-a, --agent` | off | Compact `path:line:trimmed_text` output, no summary, default cap of 100. |
+| `-a, --agent` | off | Compact `path:line:trimmed_text` output, no summary, default cap of 100. Lines over 200 characters are truncated around the match. |
+| `--max-tokens <N>` | none | Approximate token budget (~4 chars/token). Emits complete records only, stops workers when reached, and suppresses the human summary. |
+| `--outline` | off | Show only line-leading symbol definitions. Pattern is optional; a supplied pattern is AND-ed with the outline filter. Conflicts with `-f`. |
 | `-m, --max-results <N>` | unlimited (100 with `-a`) | Global result cap. Content mode counts matches; file modes count file records. |
 | `--max-count <N>` | none | Stop scanning each file after `N` matching lines. Applies to content and count modes. |
 | `-j, --threads <N>` | logical CPUs | Worker-thread count. Must be at least 1. Ignored by `--sort`. |
@@ -308,7 +348,7 @@ src\ctx.txt:3:match here
 src\ctx.txt:4-three
 ```
 
-Whitespace around the matched text is trimmed, there is no footer, and results are capped at 100 by default. Raise the cap with an explicit `-m`.
+Whitespace around the matched text is trimmed, there is no footer, and results are capped at 100 by default. Raise the cap with an explicit `-m`. Lines longer than 200 characters become `...snippet...` windows centered on the match. Add `--max-tokens` for a second, output-size cap.
 
 ### JSONL (`--json`)
 
@@ -413,7 +453,9 @@ flowchart LR
 - **Memory-mapped large files.** Files above 64 KiB are scanned through a zero-copy `memmap2` mapping with newline positions found by `memchr`; smaller files use a reusable `BufReader` buffer. Mapping failure falls back to buffered reads.
 - **Per-file atomic output.** Hits are buffered per file and sent as one batch, so binary detection can discard a file's results and parallel context groups never interleave.
 - **A single result budget.** Results are reserved with an atomic counter. Content mode claims one slot per match; file modes claim one per file. Context lines never consume slots, and trailing context is flushed after the final match. `--max-count` adds an independent per-file cap.
-- **Agent-first defaults.** `-a` trims text, drops the summary footer, and caps results at 100 unless `-m` is given.
+- **Agent-first defaults.** `-a` trims text, drops the summary footer, caps results at 100 unless `-m` is given, and shortens lines over 200 characters to a match-centered window.
+- **Output-aware stopping.** `--max-tokens` is enforced by the renderer on complete records and feeds a shared stop flag back to workers, so a token-capped run does not scan the rest of the tree after the budget is exhausted.
+- **Two-dimensional filtering.** `--outline` adds an independent, line-anchored definition matcher. The user pattern selects the text to highlight; the outline matcher selects the lines that are eligible.
 - **Ignore-aware traversal.** `.gitignore`, `.ignore`, global git excludes, and parent ignore files are respected by default; `--hidden`, `--no-ignore`, and `--follow` opt out independently.
 - **Zero configuration.** Behavior is entirely determined by flags and the files on disk.
 
@@ -476,8 +518,8 @@ cargo bench --no-run
 
 At the time of writing:
 
-- **24 unit tests** cover size/thread parsing, language presets, CLI conflicts, smart-case, literal matching (ASCII, Unicode, invalid UTF-8), byte regex matching, extension/type filters, per-file caps, files-without-match, binary/UTF-8 scan behavior, and byte formatting.
-- **34 integration tests** exercise the compiled binary against temporary directories: fixed strings, context grouping, JSONL schemas, binary and non-UTF-8 files, CRLF handling, globs, size limits, max-result early exit, parallel output contiguity, sorted determinism, hidden/ignored overrides, file lists, counts, language presets, `--max-count`, `--files-without-match`, `--stats`, `-j`, `--follow`, and the large-file mmap path.
+- **32 unit tests** cover size/thread parsing, language presets, CLI conflicts, smart-case, literal matching (ASCII, Unicode, invalid UTF-8), match offsets, the outline definition pattern, byte regex matching, extension/type filters, per-file caps, files-without-match, binary/UTF-8 scan behavior, token estimates, agent truncation, and byte formatting.
+- **37 integration tests** exercise the compiled binary against temporary directories: fixed strings, context grouping, JSONL schemas, binary and non-UTF-8 files, CRLF handling, globs, size limits, max-result early exit, parallel output contiguity, sorted determinism, hidden/ignored overrides, file lists, counts, language presets, `--max-count`, `--files-without-match`, `--stats`, `-j`, `--follow`, the large-file mmap path, `--max-tokens`, match-centered agent truncation, and patternless/patterned `--outline`.
 
 GitHub Actions runs the suite on `windows-latest` and `macos-latest`, uploads release artifacts, and creates a GitHub Release with platform binaries when a `v*` tag is pushed.
 
@@ -550,6 +592,7 @@ fastfind/
 - **Line-oriented.** Patterns cannot match across line boundaries, and `-c` counts matching lines rather than total occurrences.
 - **Global cap.** `--max-results` is global, not per file. Agent mode applies a default of 100; use an explicit `-m` to change it. `-m 0` returns no results.
 - **Per-file cap.** `--max-count 0` suppresses content/count results. `-l` and `--files-without-match` stop at the first match regardless.
+- **Token budgets are estimates.** `--max-tokens` assumes roughly four characters per token and counts complete rendered records, so actual model tokenization can differ. It never splits a line or JSON object to hit the number exactly. Sorted output is rendered after collection, so the budget cannot stop the scan early.
 - **Extension-based type presets.** `-t` does not inspect file contents or shebangs.
 - **Symlinks are not followed by default.** Use `--follow`; cycles are handled by the walker, but traversal can leave the search root.
 - **Read-only.** `fastfind` never edits or replaces files.

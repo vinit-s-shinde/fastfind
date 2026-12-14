@@ -914,7 +914,7 @@ fn max_tokens_stops_output_within_budget() {
     assert!(!agent_lines.is_empty(), "{agent_out}");
     assert!(agent_lines.len() < 50, "{agent_out}");
     assert!(
-        (agent_out.chars().count() + 3) / 4 <= 30,
+        agent_out.chars().count().div_ceil(4) <= 30,
         "agent output exceeded token budget: {agent_out}"
     );
     assert!(!agent_out.contains("matches found"), "{agent_out}");
@@ -928,7 +928,7 @@ fn max_tokens_stops_output_within_budget() {
     assert!(!records.is_empty());
     assert!(records.len() < 50);
     assert!(
-        (stdout(&json).chars().count() + 3) / 4 <= 30,
+        stdout(&json).chars().count().div_ceil(4) <= 30,
         "JSON output exceeded token budget: {}",
         stdout(&json)
     );
@@ -1019,6 +1019,13 @@ fn outline_lists_definitions_only() {
     assert!(!out.contains("not_a_definition"), "{out}");
     assert!(!out.contains("mentions class Fake"), "{out}");
     assert!(!out.contains("notes.txt"), "{out}");
+
+    let inferred = fastfind(dir.path(), &["-a", "--outline", "--sort", "src"]);
+    assert!(inferred.status.success());
+    let inferred_out = stdout(&inferred);
+    assert!(inferred_out.contains("main.rs:1:pub fn main()"), "{inferred_out}");
+    assert!(inferred_out.contains("app.py:1:class Widget:"), "{inferred_out}");
+    assert!(!inferred_out.contains("notes.txt"), "{inferred_out}");
 
     let anded = fastfind(
         dir.path(),

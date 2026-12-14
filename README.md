@@ -36,11 +36,11 @@ Windows developers usually choose between built-in tools that are convenient but
 | Deterministic sorted results | `Sort-Object` | Pipe to `sort` | `--sort` | **`--sort`** |
 | Worker-thread control | No | No | `-j` | **`-j`** |
 | Memory-mapped large files | No | No | `--mmap` opt-in | **Automatic above 64 KiB** |
-| Per-file match limit | No | `-m` | **`--max-count`** |
-| Scan statistics | No | `--stats` | **`--stats`** |
-| Bounded result memory | No | Yes | **Bounded queue** |
+| Per-file match limit | No | `grep -m` | `-m` | **`--max-count`** |
+| Scan statistics | No | No | `--stats` | **`--stats`** |
+| Bounded result memory | No | No | Yes | **Bounded queue** |
 
-Ripgrep remains the benchmark for general-purpose search and is an excellent tool. `fastfind` focuses on the agent loop: the few operations that dominate AI-assisted coding are first-class flags with compact output and a token cap that is enabled by default.
+Ripgrep remains the benchmark for general-purpose search and is an excellent tool. `fastfind` focuses on the agent loop: the few operations that dominate AI-assisted coding are first-class flags, with a compact agent result cap enabled by default and an optional output token budget.
 
 ### Built for token budgets
 
@@ -189,7 +189,7 @@ fastfind -a --outline
 fastfind -a --outline -F "Session" src
 ```
 
-`--outline` recognizes line-leading definitions such as `fn main`, `pub async fn`, `class Widget`, `struct Config`, `interface User`, `def run`, `export const`, `enum`, and `trait`. The filter is anchored to the start of the line, so mentions in comments, strings, or ordinary expressions are ignored. When no pattern is supplied, every definition line is shown. A lone argument that names an existing file or directory is treated as the search root, so `fastfind -a --outline src` maps `src`. A supplied pattern is combined with the outline filter using AND; pass an explicit path (for example `fastfind -a --outline class .`) when the first argument is a pattern.
+`--outline` recognizes line-leading definitions such as `fn main`, `pub async fn`, `public class Widget`, `private struct Config`, `interface User`, `def run`, `export const`, `enum`, and `trait`. The filter is anchored to the start of the line, so mentions in comments, strings, or ordinary expressions are ignored. When no pattern is supplied, every definition line is shown. A lone argument that names an existing file or directory is treated as the search root, so `fastfind -a --outline src` maps `src`. A supplied pattern is combined with the outline filter using AND; pass an explicit path (for example `fastfind -a --outline class .`) when the first argument is a pattern.
 
 ### Control threads, symlinks, and diagnostics
 
@@ -435,12 +435,12 @@ flowchart LR
 | File | Responsibility |
 | --- | --- |
 | `src/main.rs` | Thin entrypoint: parse arguments, call `fastfind::run`, map errors to exit code `2`. |
-| `src/lib.rs` | Public API and orchestration: matcher construction, mode selection, thread/queue setup, rendering, stats. |
+| `src/lib.rs` | Public API and orchestration: matcher construction, outline/path inference, mode selection, thread/queue/stop setup, rendering, stats. |
 | `src/cli.rs` | Clap `Cli` struct, size/thread parsers, language preset lookup. |
-| `src/matcher.rs` | `regex::bytes` regexes, `memchr`/`memmem` literal matching, Unicode case fallback, smart-case detection. |
+| `src/matcher.rs` | `regex::bytes` regexes, `memchr`/`memmem` literal matching, match offsets, outline pattern, Unicode case fallback, smart-case detection. |
 | `src/walker.rs` | `WalkBuilder` + `OverrideBuilder`, parallel/sorted traversal, hidden/ignore handling, symlink following. |
-| `src/searcher.rs` | Byte-level scanning, mmap fast path, reusable per-worker buffers, binary/UTF-8 checks, context, caps, stats. |
-| `src/output.rs` | Human, `--agent`, and `--json` formatters, human summary, stderr stats. |
+| `src/searcher.rs` | Byte-level scanning, mmap fast path, reusable per-worker buffers, outline filtering, binary/UTF-8 checks, context, caps, stats. |
+| `src/output.rs` | Human, `--agent`, and `--json` formatters, token budgets, agent truncation, human summary, stderr stats. |
 | `tests/cli_tests.rs` | End-to-end binary tests for every flag and edge case. |
 | `benches/search.rs` | Literal vs regex, count vs content, mmap vs buffered. |
 | `benches/search_bench.rs` | Synthetic-repo walk and CLI count benchmarks. |
@@ -519,7 +519,7 @@ cargo bench --no-run
 At the time of writing:
 
 - **32 unit tests** cover size/thread parsing, language presets, CLI conflicts, smart-case, literal matching (ASCII, Unicode, invalid UTF-8), match offsets, the outline definition pattern, byte regex matching, extension/type filters, per-file caps, files-without-match, binary/UTF-8 scan behavior, token estimates, agent truncation, and byte formatting.
-- **37 integration tests** exercise the compiled binary against temporary directories: fixed strings, context grouping, JSONL schemas, binary and non-UTF-8 files, CRLF handling, globs, size limits, max-result early exit, parallel output contiguity, sorted determinism, hidden/ignored overrides, file lists, counts, language presets, `--max-count`, `--files-without-match`, `--stats`, `-j`, `--follow`, the large-file mmap path, `--max-tokens`, match-centered agent truncation, and patternless/patterned `--outline`.
+- **38 integration tests** exercise the compiled binary against temporary directories: fixed strings, context grouping, JSONL schemas, binary and non-UTF-8 files, CRLF handling, globs, size limits, max-result early exit, parallel output contiguity, sorted determinism, hidden/ignored overrides, file lists, counts, language presets, `--max-count`, `--files-without-match`, `--stats`, `-j`, `--follow`, the large-file mmap path, `--max-tokens` (including parallel worker shutdown), match-centered agent truncation, and patternless/patterned `--outline`.
 
 GitHub Actions runs the suite on `windows-latest` and `macos-latest`, uploads release artifacts, and creates a GitHub Release with platform binaries when a `v*` tag is pushed.
 

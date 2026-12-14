@@ -110,14 +110,8 @@ impl<W: Write> Renderer<W> {
                     let record = format!("{}:{}{}{}", path.display(), line_num, separator, snippet);
                     self.write_record(&record);
                 } else {
-                    if self.needs_separator(path, *line_num) {
-                        self.write_record("--");
-                        if self.stopped {
-                            return;
-                        }
-                    }
                     let separator = if *is_context { '-' } else { ':' };
-                    let record = format!(
+                    let line = format!(
                         "{}{}{}{} {}",
                         path.display(),
                         separator,
@@ -125,6 +119,13 @@ impl<W: Write> Renderer<W> {
                         separator,
                         text
                     );
+                    // Keep a group separator and its line atomic, so a token
+                    // budget can never leave a dangling `--` at the end.
+                    let record = if self.needs_separator(path, *line_num) {
+                        format!("--\n{line}")
+                    } else {
+                        line
+                    };
                     self.write_record(&record);
                 }
 

@@ -950,6 +950,28 @@ fn max_tokens_stops_output_within_budget() {
 }
 
 #[test]
+fn max_tokens_stops_parallel_workers_without_deadlock() {
+    let dir = TestDir::new();
+    for index in 0..200 {
+        dir.write(&format!("f{index:03}.txt"), "needle\n".repeat(5));
+    }
+
+    let output = fastfind(
+        dir.path(),
+        &["-a", "-F", "--max-tokens", "8", "needle", "."],
+    );
+    assert!(output.status.success());
+    let out = stdout(&output);
+    let lines = non_empty_lines(&output);
+    assert!(!lines.is_empty(), "{out}");
+    assert!(lines.len() < 200, "{out}");
+    assert!(
+        out.chars().count().div_ceil(4) <= 8,
+        "parallel output exceeded token budget: {out}"
+    );
+}
+
+#[test]
 fn agent_mode_truncates_long_lines_around_the_match() {
     let dir = TestDir::new();
     let long_line = format!("{}needle{}", "a".repeat(240), "b".repeat(240));
@@ -1023,8 +1045,14 @@ fn outline_lists_definitions_only() {
     let inferred = fastfind(dir.path(), &["-a", "--outline", "--sort", "src"]);
     assert!(inferred.status.success());
     let inferred_out = stdout(&inferred);
-    assert!(inferred_out.contains("main.rs:1:pub fn main()"), "{inferred_out}");
-    assert!(inferred_out.contains("app.py:1:class Widget:"), "{inferred_out}");
+    assert!(
+        inferred_out.contains("main.rs:1:pub fn main()"),
+        "{inferred_out}"
+    );
+    assert!(
+        inferred_out.contains("app.py:1:class Widget:"),
+        "{inferred_out}"
+    );
     assert!(!inferred_out.contains("notes.txt"), "{inferred_out}");
 
     let anded = fastfind(

@@ -133,7 +133,7 @@ fn find_ascii_ignore_case(haystack: &[u8], needle: &[u8]) -> Option<usize> {
 
 /// Definitions matched by `--outline`. The pattern is anchored to the start of
 /// a line so mentions inside comments, strings, or expressions are ignored.
-pub const OUTLINE_PATTERN: &str = r"^\s*(?:(?:pub(?:\s*\([^)]*\))?|async|unsafe|const|default|abstract|final|static|sealed|declare|export)\s+)*(?:fn|function|class|struct|interface|def|enum|trait|export)\s";
+pub const OUTLINE_PATTERN: &str = r"^\s*(?:(?:pub(?:\s*\([^)]*\))?|public|private|protected|internal|async|unsafe|const|static|final|abstract|sealed|default|declare|export|open|override|virtual|partial|inline|suspend|data|readonly)\s+)*(?:fn|function|class|struct|interface|def|enum|trait|export|object)\s";
 
 pub fn build_matcher(
     pattern: &str,
@@ -275,6 +275,10 @@ mod tests {
             "export const API_URL = \"\";",
             "export default class Client {}",
             "function stated() {}",
+            "    public static final class Registry {}",
+            "private struct Hidden;",
+            "internal interface Contract {",
+            "data class Point(val x: Int)",
         ] {
             assert!(outline.is_match(line), "expected outline match: {line}");
         }
@@ -282,6 +286,7 @@ mod tests {
             "let value = fn_call();",
             "// fn not_a_definition",
             "this line mentions class Foo",
+            "public notice about classes",
             "const fn_ptr = 0;",
         ] {
             assert!(!outline.is_match(line), "unexpected outline match: {line}");

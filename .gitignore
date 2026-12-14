@@ -1,8 +1,2 @@
 /target/
 Cargo.lock
-
-# Local AI agent instructions (do not push to GitHub)
-.agents/
-AGENTS.md
-CLAUDE.md
-.cursor/

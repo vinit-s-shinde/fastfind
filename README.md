@@ -20,22 +20,22 @@ One binary. No config files. Predictable output.
 
 Windows developers usually choose between built-in tools that are convenient but limited, and general-purpose search tools that are powerful but produce output an agent has to reshape. `fastfind` sits in the middle: a focused search surface whose defaults are tuned for code agents.
 
-| Need | Windows built-ins | ripgrep | **fastfind** |
-| --- | --- | --- | --- |
-| Multi-core content search | No | Yes | **Yes** |
-| Ignore-aware traversal (`.gitignore`, `.ignore`) | No | Yes | **Yes** |
-| Smart-case by default | No | Opt-in | **Yes** |
-| Agent-sized, whitespace-trimmed output | No | Compose flags | **Built-in `-a`** |
-| Minified-line truncation around the match | No | No | **Built-in with `-a`** |
-| Token-budgeted output | No | Compose `--max-count` | **`--max-tokens`** |
-| Symbol-definition outline | No | No | **`--outline`** |
-| File lists / per-file counts | Partial | `-l` / `-c` | **`-l` / `-c`** |
-| Built-in JSONL records | No | Yes | **Yes** |
-| Language presets | No | `-t` | **`-t`** |
-| Context lines | `Select-String` | `-C` | **`-C`** |
-| Deterministic sorted results | `Sort-Object` | `--sort` | **`--sort`** |
-| Worker-thread control | No | `-j` | **`-j`** |
-| Memory-mapped large files | No | `--mmap` opt-in | **Automatic above 64 KiB** |
+| Need | Windows built-ins | macOS built-ins | ripgrep | **fastfind** |
+| --- | --- | --- | --- | --- |
+| Multi-core content search | No | No (`grep`/`find` single-threaded) | Yes | **Yes** |
+| Ignore-aware traversal (`.gitignore`, `.ignore`) | No | No | Yes | **Yes** |
+| Smart-case by default | No | No (`-i` opt-in) | Opt-in | **Yes** |
+| Agent-sized, whitespace-trimmed output | No | No | Compose flags | **Built-in `-a`** |
+| Minified-line truncation around the match | No | No | No | **Built-in with `-a`** |
+| Token-budgeted output | No | No | Compose `--max-count` | **`--max-tokens`** |
+| Symbol-definition outline | No | No | No | **`--outline`** |
+| File lists / per-file counts | Partial | `grep -l` / `grep -c` | `-l` / `-c` | **`-l` / `-c`** |
+| Built-in JSONL records | No | No | Yes | **Yes** |
+| Language presets | No | No | `-t` | **`-t`** |
+| Context lines | `Select-String` | `grep -C` | `-C` | **`-C`** |
+| Deterministic sorted results | `Sort-Object` | Pipe to `sort` | `--sort` | **`--sort`** |
+| Worker-thread control | No | No | `-j` | **`-j`** |
+| Memory-mapped large files | No | No | `--mmap` opt-in | **Automatic above 64 KiB** |
 | Per-file match limit | No | `-m` | **`--max-count`** |
 | Scan statistics | No | `--stats` | **`--stats`** |
 | Bounded result memory | No | Yes | **Bounded queue** |
@@ -283,7 +283,7 @@ fastfind [OPTIONS] [PATTERN] [PATH]
 | Flag | Default | Description |
 | --- | --- | --- |
 | `<PATTERN>` | required unless `--outline` | Regex or literal text to search for. |
-| `<PATH>` | `.` | Directory to search. |
+| `<PATH>` | `.` | Directory or file to search. With `--outline`, a lone existing path is inferred as the search root. |
 | `-e, --ext <EXT>` | none | Filter by one file extension (case-insensitive; leading `.` optional). |
 | `-t, --type <TYPE>` | none | Filter by built-in language preset. Repeatable; multiple types are OR-ed. |
 | `-f, --files` | off | Search file names/paths instead of file contents. Conflicts with `-l`, `-c`, and `--files-without-match`. |

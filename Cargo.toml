@@ -1,6 +1,6 @@
 [package]
 name = "fastfind"
-version = "0.1.0"
+version = "1.0.0"
 edition = "2021"
 description = "High-performance, multi-core CLI code and file searcher optimized for developers and AI coding agents"
 license = "Apache-2.0"

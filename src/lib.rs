@@ -1,10 +1,15 @@
 pub mod cli;
+pub mod edit;
+pub mod err;
+pub mod map;
 pub mod matcher;
 pub mod output;
+pub mod read;
 pub mod searcher;
+pub mod syntax;
 pub mod walker;
 
-pub use cli::Cli;
+pub use cli::{Cli, Commands};
 pub use searcher::{
     SearchConfig, SearchContext, SearchHit, SearchMode, SearchStats, StatsSnapshot,
 };
@@ -18,8 +23,37 @@ use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::mpsc;
 use std::time::Instant;
 
-/// Execute a parsed CLI invocation.
+/// Execute a parsed CLI invocation, returning the process exit code.
+pub fn execute(mut cli: Cli) -> Result<i32, String> {
+    if let Some(command) = cli.command.take() {
+        match command {
+            Commands::Map(args) => {
+                map::run(args)?;
+                Ok(0)
+            }
+            Commands::Read(args) => read::run(args),
+            Commands::Edit(args) => {
+                edit::run(args)?;
+                Ok(0)
+            }
+            Commands::Err(args) => err::run(args),
+        }
+    } else {
+        run_search(&cli)?;
+        Ok(0)
+    }
+}
+
+/// Execute a parsed CLI invocation, treating any non-zero subcommand status
+/// as a standard error.
 pub fn run(cli: Cli) -> Result<(), String> {
+    match execute(cli)? {
+        0 => Ok(()),
+        code => Err(format!("command exited with status {code}")),
+    }
+}
+
+fn run_search(cli: &Cli) -> Result<(), String> {
     let start = Instant::now();
 
     // `--outline` may be used without a pattern; an empty matcher accepts
@@ -59,7 +93,7 @@ pub fn run(cli: Cli) -> Result<(), String> {
         None
     };
 
-    let mode = search_mode(&cli);
+    let mode = search_mode(cli);
     let type_extensions = resolve_types(&cli.types)?;
     let builder = build_walker(&root, &cli.globs, cli.hidden, cli.no_ignore, cli.follow)?;
 

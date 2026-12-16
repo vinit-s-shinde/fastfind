@@ -39,6 +39,10 @@ Windows developers usually choose between built-in tools that are convenient but
 | Per-file match limit | No | `grep -m` | `-m` | **`--max-count`** |
 | Scan statistics | No | No | `--stats` | **`--stats`** |
 | Bounded result memory | No | No | Yes | **Bounded queue** |
+| Tree-sitter code map | No | No | No | **`map`** |
+| Batch file/range reader | Partial | `sed` / `head` | `-A`/`-B` | **`read`** |
+| Validated atomic edits | No | No | `--replace` | **`edit`** |
+| Deduplicated error filtering | No | No | `--message-format` | **`err`** |
 
 Ripgrep remains the benchmark for general-purpose search and is an excellent tool. `fastfind` focuses on the agent loop: the few operations that dominate AI-assisted coding are first-class flags, with a compact agent result cap enabled by default and an optional output token budget. See [BENCHMARKS.md](BENCHMARKS.md) for 100,000-file Windows & macOS head-to-head results.
 
@@ -241,6 +245,33 @@ fastfind -a --hidden --no-ignore "secret" .
 
 By default, hidden entries and files matched by `.ignore` / `.gitignore` are skipped. `--hidden` and `--no-ignore` are independent overrides.
 
+### AI-agent subcommands
+
+In addition to flat `fastfind <PATTERN> [PATH]` searches, four subcommands cover the rest of the agent loop. Subcommands cannot be combined with flat search flags; use `--` when searching for a literal subcommand word such as `map`.
+
+```powershell
+# 1. Structural code map with tree-sitter (parallel walk; respects .gitignore; skips .git, target, node_modules, build, .gradle, binaries)
+fastfind map src --max-lines 120
+fastfind map . --json --max-filesize 2M
+
+# 2. Batch file and inclusive line-range reader (1-indexed)
+fastfind read src/main.rs:1-40 Cargo.toml
+fastfind read --json src/main.rs:8-20 src/lib.rs:1
+
+# 3. Validated atomic batch edits from JSON (- or --patch-file)
+fastfind edit --patch-file edits.json
+'[{"file":"src/main.rs","search":"old()","replace":"new()"}]' | fastfind edit --stdin
+
+# 4. Run a command and show deduplicated actionable errors with 2 lines of context
+fastfind err -- cargo check --all-targets
+fastfind err --warnings -- npm run build
+```
+
+- **`map [PATH]`** walks in parallel, reusing one tree-sitter parser per worker, and extracts imports, classes, interfaces, structs, enums, traits, `impl` blocks, and function/method signatures (with bodies stripped) for Rust, Java, Python, TypeScript, and JavaScript. Unsupported text/config files (`.toml`, `.json`, `.md`, `.astro`) report only path and line count. Files larger than `--max-filesize SIZE` (default `2M`, alias `--max-file-size`) are skipped before reading. Files are prioritized by symbol count, then recency; `--max-lines N` (default `300`) limits output, and `--json` emits one JSON object per file with `symbols`.
+- **`read <TARGETS>...`** memory-maps non-empty files (with a buffered fallback) and scans lines lazily with `memchr`, printing `== target ==` headers plus `LINE | CONTENT`. Ranges stop scanning once `END` is reached unless its length must be checked, and only selected lines are decoded as lossy UTF-8. `--json` emits `{"type":"line","path", "line", "text"}` records. Missing files are reported on stderr while remaining targets are still read (exit code `2`); out-of-range slices are clamped with a warning without panicking.
+- **`edit`** validates every edit across all target files before writing anything. `search` must match exactly once; if there is no exact match, a whitespace-normalized fallback is tried. Zero or multiple matches abort all writes and report the conflicting line numbers. Successful edits are written atomically via a temp file in the same directory and a rename, checked with tree-sitter for newly introduced syntax errors (warnings only), and shown as a compact unified diff on stdout. Large diffs fall back to a linear `-/+` rendering instead of allocating a huge LCS matrix.
+- **`err -- <COMMAND>...`** combines stdout and stderr, strips ANSI escape sequences by scanning bytes with `memchr` (borrowing clean output without allocating and copying only when escapes are removed), progress bars, download/build noise, and repetitive warning blocks unless `--warnings` is passed. Actionable lines (`error[E...]`, `ERROR`, `TS####`, `Exception`, and `file:line:col`) are grouped with two lines of context, deduplicated, and printed to stdout. The wrapped command's exit code is preserved.
+
 ### Structured output for tooling
 
 ```powershell
@@ -278,6 +309,10 @@ fastfind -a -j 8 "needle" .
 
 ```text
 fastfind [OPTIONS] [PATTERN] [PATH]
+fastfind map [PATH] [--max-lines N] [--max-filesize SIZE] [--json]
+fastfind read <TARGETS>... [--json]
+fastfind edit (--stdin | --patch-file <PATH>)
+fastfind err [--warnings] -- <COMMAND>...
 ```
 
 | Flag | Default | Description |
@@ -311,14 +346,17 @@ fastfind [OPTIONS] [PATTERN] [PATH]
 | `-h, --help` | | Print help. |
 | `-V, --version` | | Print version. |
 
+Subcommand flags: `map` accepts `--max-lines <N>` (default `300`), `--max-filesize <SIZE>` (default `2M`, alias `--max-file-size`), and `--json`; `read` accepts `--json`; `edit` requires one of `--stdin` or `--patch-file <PATH>`; `err` accepts `--warnings` before `-- <COMMAND>...`.
+
 ### Exit codes
 
 | Code | Meaning |
 | --- | --- |
-| `0` | Search completed. This includes zero matches. |
-| `2` | Invalid arguments, regex, glob, language type, or size; or a fatal output error. |
+| `0` | Search completed (including zero matches), or the subcommand succeeded. |
+| `2` | Invalid arguments, regex, glob, language type, or size; a fatal output/edit error; or `read` encountered a missing file. |
+| child code | `err` exits with the wrapped command's exit code. |
 
-Unlike `grep`, no matches is still a successful run. Scripts should inspect stdout or JSON records rather than relying on exit code `1`.
+Unlike `grep`, no matches is still a successful run. Scripts should inspect stdout or JSON records rather than relying on exit code `1`. `edit` conflicts and validation failures exit with code `2` and leave all target files untouched.
 
 ---
 
@@ -424,8 +462,10 @@ Unknown types fail with exit code `2` and print the list of supported names.
 
 ```mermaid
 flowchart LR
-    CLI["cli.rs<br/>flags · parsing · type presets"] --> MATCH["matcher.rs<br/>bytes regex · memchr · smart-case"]
+    CLI["cli.rs<br/>flags · parsing · subcommands · type presets"] --> MATCH["matcher.rs<br/>bytes regex · memchr · smart-case"]
     CLI --> WALK["walker.rs<br/>ignore traversal · globs · threads · symlinks"]
+    CLI --> AGENT["map.rs · read.rs · edit.rs · err.rs<br/>AI-agent subcommands"]
+    SYNTAX["syntax.rs<br/>tree-sitter grammars · error checks"] --> AGENT
     MATCH --> SEARCH["searcher.rs<br/>mmap · reusable buffers · byte scans"]
     WALK --> SEARCH
     SEARCH --> QUEUE["bounded per-file queue"]
@@ -434,14 +474,19 @@ flowchart LR
 
 | File | Responsibility |
 | --- | --- |
-| `src/main.rs` | Thin entrypoint: parse arguments, call `fastfind::run`, map errors to exit code `2`. |
-| `src/lib.rs` | Public API and orchestration: matcher construction, outline/path inference, mode selection, thread/queue/stop setup, rendering, stats. |
-| `src/cli.rs` | Clap `Cli` struct, size/thread parsers, language preset lookup. |
+| `src/main.rs` | Thin entrypoint: parse arguments, call `fastfind::execute`, exit with its status or map errors to exit code `2`. |
+| `src/lib.rs` | Public API and orchestration: subcommand dispatch, matcher construction, outline/path inference, mode selection, thread/queue/stop setup, rendering, stats. |
+| `src/cli.rs` | Clap `Cli` struct, subcommands (`map`, `read`, `edit`, `err`), size/thread parsers, language preset lookup. |
 | `src/matcher.rs` | `regex::bytes` regexes, `memchr`/`memmem` literal matching, match offsets, outline pattern, Unicode case fallback, smart-case detection. |
 | `src/walker.rs` | `WalkBuilder` + `OverrideBuilder`, parallel/sorted traversal, hidden/ignore handling, symlink following. |
 | `src/searcher.rs` | Byte-level scanning, mmap fast path, reusable per-worker buffers, outline filtering, binary/UTF-8 checks, context, caps, stats. |
 | `src/output.rs` | Human, `--agent`, and `--json` formatters, token budgets, agent truncation, human summary, stderr stats. |
-| `tests/cli_tests.rs` | End-to-end binary tests for every flag and edge case. |
+| `src/syntax.rs` | Shared tree-sitter grammar registry, parsing, signature normalization, error-line detection. |
+| `src/map.rs` | Parallel ignore-aware structural walker with per-worker parser reuse, `--max-filesize` read cap, symbol extraction, `--max-lines` prioritization, text/JSON map renderers. |
+| `src/read.rs` | Batch target/range parser, `memmap2`/buffered reader, lazy `memchr` line scanner with range early exit, human/JSONL output. |
+| `src/edit.rs` | Edit JSON parsing, unique/whitespace-fallback validation, conflict reporting, tree-sitter warning check, atomic temp-file writes, guarded-LCS/linear-fallback unified diff. |
+| `src/err.rs` | Child-process capture, byte-based `memchr` ANSI stripping, noise/warning filtering, actionable-error anchoring, context grouping/deduplication, exit-code passthrough. |
+| `tests/` | End-to-end binary suites: shared helpers in `common/mod.rs`, plus `search_tests`, `agent_tests`, `map_tests`, `read_tests`, `edit_tests`, and `err_tests`. |
 | `benches/search.rs` | Literal vs regex, count vs content, mmap vs buffered. |
 | `benches/search_bench.rs` | Synthetic-repo walk and CLI count benchmarks. |
 
@@ -454,12 +499,13 @@ flowchart LR
 - **Per-file atomic output.** Hits are buffered per file and sent as one batch, so binary detection can discard a file's results and parallel context groups never interleave.
 - **A single result budget.** Results are reserved with an atomic counter. Content mode claims one slot per match; file modes claim one per file. Context lines never consume slots, and trailing context is flushed after the final match. `--max-count` adds an independent per-file cap.
 - **Agent-first defaults.** `-a` trims text, drops the summary footer, caps results at 100 unless `-m` is given, and shortens lines over 200 characters to a match-centered window.
+- **Bounded subcommand memory.** `map` walks in parallel with one reused tree-sitter parser per worker, skips files above `--max-filesize` before reading, and caps in-flight reads at the limit. `edit`'s unified diff falls back from an LCS matrix to linear `-/+` blocks when `old_len * new_len` exceeds 250,000 cells.
 - **Output-aware stopping.** `--max-tokens` is enforced by the renderer on complete records and feeds a shared stop flag back to workers, so a token-capped run does not scan the rest of the tree after the budget is exhausted.
 - **Two-dimensional filtering.** `--outline` adds an independent, line-anchored definition matcher. The user pattern selects the text to highlight; the outline matcher selects the lines that are eligible.
 - **Ignore-aware traversal.** `.gitignore`, `.ignore`, global git excludes, and parent ignore files are respected by default; `--hidden`, `--no-ignore`, and `--follow` opt out independently.
 - **Zero configuration.** Behavior is entirely determined by flags and the files on disk.
 
-The crate is also a library: `fastfind::run(Cli)` executes a parsed invocation, and the modules are public for integration or reuse.
+The crate is also a library: `fastfind::run(Cli)` executes a parsed invocation, `fastfind::execute(Cli)` returns the process exit code (preserving wrapped-command status for `err`), and the modules are public for integration or reuse.
 
 ---
 
@@ -474,6 +520,8 @@ This repository ships a benchmark harness but does not publish benchmark numbers
 - Reusable per-worker line buffers, so count/list scans allocate no `String` per line.
 - Streaming reads for small files and early exits for `-l`, `--files-without-match`, and `--max-count`.
 - A bounded per-file queue with a dedicated output consumer, replacing unbounded result accumulation.
+- Parallel `map` traversal with a reused tree-sitter parser per worker and `--max-filesize` (default `2M`) to keep oversized generated files out of memory.
+- A speed-focused release profile (`opt-level = 3`, fat LTO, one codegen unit, stripped) that compiles the tree-sitter grammar crates for size (`opt-level = "z"`).
 - `--max-filesize` and `-t` to skip generated, vendored, or binary blobs.
 
 ### Benchmark harness
@@ -518,8 +566,8 @@ cargo bench --no-run
 
 At the time of writing:
 
-- **32 unit tests** cover size/thread parsing, language presets, CLI conflicts, smart-case, literal matching (ASCII, Unicode, invalid UTF-8), match offsets, the outline definition pattern, byte regex matching, extension/type filters, per-file caps, files-without-match, binary/UTF-8 scan behavior, token estimates, agent truncation, and byte formatting.
-- **38 integration tests** exercise the compiled binary against temporary directories: fixed strings, context grouping, JSONL schemas, binary and non-UTF-8 files, CRLF handling, globs, size limits, max-result early exit, parallel output contiguity, sorted determinism, hidden/ignored overrides, file lists, counts, language presets, `--max-count`, `--files-without-match`, `--stats`, `-j`, `--follow`, the large-file mmap path, `--max-tokens` (including parallel worker shutdown), match-centered agent truncation, and patternless/patterned `--outline`.
+- **66 unit tests** cover size/thread parsing, language presets, subcommand parsing, smart-case, literal matching (ASCII, Unicode, invalid UTF-8), match offsets, the outline definition pattern, byte regex matching, extension/type filters, per-file caps, files-without-match, binary/UTF-8 scan behavior, token estimates, agent truncation, byte formatting, tree-sitter parsing/error detection, symbol extraction across Rust/Java/Python/TypeScript/JavaScript, map hard-skip/prioritization, read range parsing/clamping/raw line scanning/CRLF lossy decoding, edit validation/conflict/whitespace fallback/diff/large-diff fallback/syntax warnings, and error filtering/grouping/CRLF/disjoint groups/empty-command rejection/byte-based ANSI stripping.
+- **59 integration tests** exercise the compiled binary against temporary directories: fixed strings, context grouping, JSONL schemas, binary and non-UTF-8 files, CRLF handling, globs, size limits, max-result early exit, parallel output contiguity, sorted determinism, hidden/ignored overrides, file lists, counts, language presets, `--max-count`, `--files-without-match`, `--stats`, `-j`, `--follow`, the large-file mmap path, `--max-tokens` (including parallel worker shutdown), match-centered agent truncation, patternless/patterned `--outline`, plus `map` extraction/skips/JSON/limits/size caps/parallel determinism/empty-single-missing paths/case-insensitive hard skips, `read` batching/clamping/missing files/JSON/empty-single-line/CRLF/invalid UTF-8/malformed targets/JSON escaping, `edit` atomic success/conflict abort/whitespace fallback/stdin/syntax warnings/sequential path spellings/ambiguous whitespace/missing files/empty-noop/preexisting syntax errors/invalid schema/non-UTF-8 abort, and `err` filtering/deduplication/warnings/exit-code preservation/spawn failure/noise-only output/quiet failures/merged-split groups/stdout+stderr/ANSI-TS-file-line anchors.
 
 GitHub Actions runs the suite on `windows-latest` and `macos-latest`, uploads release artifacts, and creates a GitHub Release with platform binaries when a `v*` tag is pushed.
 
@@ -559,17 +607,29 @@ fastfind/
 │       └── release.yml        # Windows + macOS tests, artifacts, tagged release
 ├── src/
 │   ├── main.rs                # thin CLI entrypoint
-│   ├── lib.rs                 # public API and search orchestration
-│   ├── cli.rs                 # Clap flags, sizes, threads, language presets
+│   ├── lib.rs                 # public API, search orchestration, subcommand dispatch
+│   ├── cli.rs                 # Clap flags, subcommands, sizes, threads, language presets
 │   ├── matcher.rs             # bytes regex / literal / smart-case engine
 │   ├── walker.rs              # ignore-aware traversal, threads, symlinks
 │   ├── searcher.rs            # mmap/byte scanning, buffers, context, caps
-│   └── output.rs              # human / agent / JSONL renderers and stats
+│   ├── output.rs              # human / agent / JSONL renderers and stats
+│   ├── syntax.rs              # tree-sitter grammar registry and error checks
+│   ├── map.rs                 # parallel structural code map (symbols, size cap, limits, JSON)
+│   ├── read.rs                # batch file/range line reader
+│   ├── edit.rs                # validated atomic search/replace with guarded diff
+│   └── err.rs                 # filtered, grouped command error output
 ├── benches/
 │   ├── search.rs              # literal/regex, count/content, mmap/buffered
 │   └── search_bench.rs        # synthetic repo walk and CLI comparison
 └── tests/
-    └── cli_tests.rs           # end-to-end binary tests
+    ├── common/
+    │   └── mod.rs             # shared TestDir and CLI test helpers
+    ├── search_tests.rs        # core search, filters, traversal, binary handling
+    ├── agent_tests.rs         # agent mode, context, JSON, caps, outline, counts
+    ├── map_tests.rs           # fastfind map
+    ├── read_tests.rs          # fastfind read
+    ├── edit_tests.rs          # fastfind edit
+    └── err_tests.rs           # fastfind err
 ```
 
 ---
@@ -595,7 +655,10 @@ fastfind/
 - **Token budgets are estimates.** `--max-tokens` assumes roughly four characters per token and counts complete rendered records, so actual model tokenization can differ. It never splits a line or JSON object to hit the number exactly. Sorted output is rendered after collection, so the budget cannot stop the scan early.
 - **Extension-based type presets.** `-t` does not inspect file contents or shebangs.
 - **Symlinks are not followed by default.** Use `--follow`; cycles are handled by the walker, but traversal can leave the search root.
-- **Read-only.** `fastfind` never edits or replaces files.
+- **Search never edits.** Flat search and the `map`/`read`/`err` subcommands are read-only; `edit` is the only command that writes files, and it validates the entire patch before atomically replacing any target.
+- **Tree-sitter maps cover five language families.** `map` parses Rust, Java, Python, TypeScript/TSX, and JavaScript/JSX; other supported text/config files report only path and line count. Signature extraction is structural but intentionally outline-level, not a full symbol index.
+- **Edit matching is literal and uniqueness-enforced.** The exact search text must occur once; a whitespace-normalized fallback is attempted only when the exact search is absent. `edit` does not apply fuzzy or semantic refactors. Syntax warnings from tree-sitter do not block writes.
+- **`err` filters output heuristically.** It recognizes common compiler/runtime error anchors and strips common build/download/progress noise; unusual command output without recognized anchors falls back to cleaned filtered output. Use `--warnings` to keep warning blocks.
 - **`--sort` is single-threaded** by design, even when `-j` is given. Use it when determinism matters more than throughput.
 - **Stats use stderr.** `--stats` never contaminates stdout or JSONL.
 - **Mmap assumes stable files.** Truncating or rewriting a file during a memory-mapped scan has the same undefined-read caveat as other mmap-based search tools.

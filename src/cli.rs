@@ -1,9 +1,15 @@
-use clap::Parser;
+use clap::{Args, Parser, Subcommand};
 use std::path::PathBuf;
 
 /// High-performance, multi-core CLI code and file searcher.
 #[derive(Parser, Debug)]
-#[command(name = "fastfind", version, about)]
+#[command(
+    name = "fastfind",
+    version,
+    about,
+    args_conflicts_with_subcommands = true,
+    subcommand_negates_reqs = true
+)]
 pub struct Cli {
     /// Regex or text pattern to search for (optional with --outline)
     #[arg(required_unless_present = "outline")]
@@ -130,6 +136,94 @@ pub struct Cli {
     /// Print scan statistics to stderr
     #[arg(long = "stats")]
     pub stats: bool,
+
+    /// AI-agent toolkit subcommand
+    #[command(subcommand)]
+    pub command: Option<Commands>,
+}
+
+/// AI-agent toolkit subcommands.
+#[derive(Subcommand, Debug)]
+pub enum Commands {
+    /// Outline code structure with tree-sitter
+    Map(MapArgs),
+    /// Read one or more files or line ranges in a single run
+    Read(ReadArgs),
+    /// Apply validated, atomic search/replace edits from JSON
+    Edit(EditArgs),
+    /// Run a command and print deduplicated actionable errors
+    Err(ErrArgs),
+}
+
+/// Arguments for `fastfind map [PATH]`.
+#[derive(Args, Debug, Clone)]
+pub struct MapArgs {
+    /// Directory or file to map
+    #[arg(default_value = ".")]
+    pub path: PathBuf,
+
+    /// Maximum number of output lines/symbols (default 300)
+    #[arg(long = "max-lines", value_name = "N", default_value_t = 300)]
+    pub max_lines: usize,
+
+    /// Skip files larger than SIZE (default 2M)
+    #[arg(
+        long = "max-filesize",
+        alias = "max-file-size",
+        value_name = "SIZE",
+        default_value = "2M",
+        value_parser = parse_size
+    )]
+    pub max_filesize: u64,
+
+    /// Emit newline-delimited JSON records
+    #[arg(long = "json")]
+    pub json: bool,
+}
+
+/// Arguments for `fastfind read <TARGETS>...`.
+#[derive(Args, Debug, Clone)]
+pub struct ReadArgs {
+    /// Files or inclusive ranges: path/to/file or path/to/file:START-END
+    #[arg(required = true, value_name = "TARGETS")]
+    pub targets: Vec<String>,
+
+    /// Emit newline-delimited JSON line records
+    #[arg(long = "json")]
+    pub json: bool,
+}
+
+/// Arguments for `fastfind edit`.
+#[derive(Args, Debug, Clone)]
+pub struct EditArgs {
+    /// Read the JSON edit array from stdin
+    #[arg(
+        long,
+        required_unless_present = "patch_file",
+        conflicts_with = "patch_file"
+    )]
+    pub stdin: bool,
+
+    /// Read the JSON edit array from a file
+    #[arg(long = "patch-file", value_name = "PATH")]
+    pub patch_file: Option<PathBuf>,
+}
+
+/// Arguments for `fastfind err -- <COMMAND>...`.
+#[derive(Args, Debug, Clone)]
+pub struct ErrArgs {
+    /// Include warning blocks in the filtered output
+    #[arg(long = "warnings")]
+    pub warnings: bool,
+
+    /// Command to run (place after --)
+    #[arg(
+        required = true,
+        trailing_var_arg = true,
+        allow_hyphen_values = true,
+        value_name = "COMMAND"
+    )]
+    pub command: Vec<String>,
 }
 
 /// Parse a worker-thread count, rejecting zero.
@@ -363,5 +457,83 @@ mod tests {
         assert!(cli.stats);
         assert!(Cli::try_parse_from(["fastfind", "-j", "0", "needle", "."]).is_err());
         assert!(Cli::try_parse_from(["fastfind", "-j", "many", "needle", "."]).is_err());
+    }
+
+    #[test]
+    fn ai_agent_subcommands_parse() {
+        let map = Cli::try_parse_from(["fastfind", "map", "src", "--max-lines", "50", "--json"])
+            .expect("map args");
+        match map.command {
+            Some(Commands::Map(args)) => {
+                assert_eq!(args.path, PathBuf::from("src"));
+                assert_eq!(args.max_lines, 50);
+                assert_eq!(args.max_filesize, 2 * 1024 * 1024);
+                assert!(args.json);
+            }
+            other => panic!("expected map command, got {other:?}"),
+        }
+
+        let default_map = Cli::try_parse_from(["fastfind", "map"]).expect("map default");
+        match default_map.command {
+            Some(Commands::Map(args)) => {
+                assert_eq!(args.path, PathBuf::from("."));
+                assert_eq!(args.max_lines, 300);
+                assert_eq!(args.max_filesize, 2 * 1024 * 1024);
+                assert!(!args.json);
+            }
+            other => panic!("expected map command, got {other:?}"),
+        }
+
+        let custom_map =
+            Cli::try_parse_from(["fastfind", "map", "--max-filesize", "512K"]).expect("map cap");
+        match custom_map.command {
+            Some(Commands::Map(args)) => {
+                assert_eq!(args.max_filesize, 512 * 1024);
+            }
+            other => panic!("expected map command, got {other:?}"),
+        }
+        assert!(Cli::try_parse_from(["fastfind", "map", "--max-filesize", "nope"]).is_err());
+
+        let read = Cli::try_parse_from(["fastfind", "read", "a.rs:1-2", "b.rs", "--json"])
+            .expect("read args");
+        match read.command {
+            Some(Commands::Read(args)) => {
+                assert_eq!(args.targets, vec!["a.rs:1-2", "b.rs"]);
+                assert!(args.json);
+            }
+            other => panic!("expected read command, got {other:?}"),
+        }
+
+        let edit =
+            Cli::try_parse_from(["fastfind", "edit", "--patch-file", "edits.json"]).expect("edit");
+        match edit.command {
+            Some(Commands::Edit(args)) => {
+                assert!(!args.stdin);
+                assert_eq!(args.patch_file, Some(PathBuf::from("edits.json")));
+            }
+            other => panic!("expected edit command, got {other:?}"),
+        }
+        assert!(Cli::try_parse_from(["fastfind", "edit", "--stdin"]).is_ok());
+        assert!(Cli::try_parse_from(["fastfind", "edit"]).is_err());
+        assert!(Cli::try_parse_from(["fastfind", "edit", "--stdin", "--patch-file", "x"]).is_err());
+
+        let err = Cli::try_parse_from([
+            "fastfind",
+            "err",
+            "--warnings",
+            "--",
+            "cargo",
+            "check",
+            "--all-targets",
+        ])
+        .expect("err args");
+        match err.command {
+            Some(Commands::Err(args)) => {
+                assert!(args.warnings);
+                assert_eq!(args.command, vec!["cargo", "check", "--all-targets"]);
+            }
+            other => panic!("expected err command, got {other:?}"),
+        }
+        assert!(Cli::try_parse_from(["fastfind", "err"]).is_err());
     }
 }

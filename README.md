@@ -1,10 +1,10 @@
 # fastfind
 
-**Multi-core code search built for developers and AI coding agents.**
+**Multi-core code search and a 5-in-1 AI coding toolkit — search, map, read, edit, err — built for developers and coding agents.**
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 
-`fastfind` is a fast, ignore-aware CLI searcher written in Rust. It pairs parallel directory traversal with agent-first output — compact trimmed lines, file lists, per-file counts, and JSONL — plus the flags agents actually reach for: token budgets, minified-line truncation, symbol outlines, language presets, globs, context, hidden-file overrides, deterministic sorting, per-file match limits, and scan statistics.
+`fastfind` is a fast, ignore-aware CLI searcher written in Rust. It pairs parallel directory traversal with agent-first output — compact trimmed lines, file lists, per-file counts, and JSONL — plus the flags agents actually reach for: token budgets, minified-line truncation, symbol outlines, language presets, globs, context, hidden-file overrides, deterministic sorting, per-file match limits, and scan statistics. Four subcommands (`map`, `read`, `edit`, `err`) add parallel tree-sitter structure outlines, batch line-addressed reads, validated atomic edits, and condensed build/compiler errors.
 
 Under the hood it scans bytes, reuses per-worker buffers, memory-maps large files, and streams results through a bounded queue so a full-drive search does not balloon memory.
 
@@ -44,7 +44,7 @@ Windows developers usually choose between built-in tools that are convenient but
 | Validated atomic edits | No | No | `--replace` | **`edit`** |
 | Deduplicated error filtering | No | No | `--message-format` | **`err`** |
 
-Ripgrep remains the benchmark for general-purpose search and is an excellent tool. `fastfind` focuses on the agent loop: the few operations that dominate AI-assisted coding are first-class flags, with a compact agent result cap enabled by default and an optional output token budget. See [BENCHMARKS.md](BENCHMARKS.md) for 100,000-file Windows & macOS head-to-head results.
+Ripgrep remains the benchmark for general-purpose search and is an excellent tool. `fastfind` focuses on the agent loop: the few operations that dominate AI-assisted coding are first-class flags and subcommands, with a compact agent result cap enabled by default and an optional output token budget. See [BENCHMARKS.md](BENCHMARKS.md) for the measured mixed-corpus Windows results, pending macOS/Linux rows, methodology, and clearly labeled historical 100,000-file results.
 
 ### Built for token budgets
 
@@ -69,7 +69,7 @@ Ripgrep remains the benchmark for general-purpose search and is an excellent too
 
 ## Quick start
 
-**Prerequisite:** a recent stable Rust toolchain (2021 edition). The project is developed Windows-first and portable to macOS and Linux. On Windows, the MSVC target also needs a working linker — see [Building on Windows](#building-on-windows).
+**Prerequisite:** a recent stable Rust toolchain (2021 edition). `fastfind` builds on Windows, macOS, and Linux; macOS and Linux also need a working C compiler (`xcode-select --install`, `gcc`, or `clang`) for the tree-sitter grammar crates. On Windows, the MSVC target needs a working linker — see [Building on Windows](#building-on-windows).
 
 ```powershell
 # Build from the repository root
@@ -84,7 +84,15 @@ cargo install --path .
 fastfind --help
 ```
 
-Run your first search (install first, or use `.\target\release\fastfind.exe`):
+On macOS and Linux:
+
+```bash
+# Build and install from a local checkout (or use --git <url>)
+cargo install --path .
+fastfind --version
+```
+
+Run your first search (install first, or use `.\target\release\fastfind.exe` on Windows or `./target/release/fastfind` on macOS/Linux):
 
 ```powershell
 fastfind -a "fn main" src
@@ -511,7 +519,20 @@ The crate is also a library: `fastfind::run(Cli)` executes a parsed invocation, 
 
 ## Performance and scaling
 
-This repository ships a benchmark harness but does not publish benchmark numbers yet, so treat speed claims qualitatively. The implementation gets its throughput from:
+Benchmark results are generated from the shared `site/src/data/benchmarks.json` summary and published in [BENCHMARKS.md](BENCHMARKS.md) and on the [benchmarks page](site/src/pages/benchmarks/index.astro). The current mixed-corpus run (`mixed-heavy-v1`: 1,931 files / 66.7 MB — 601 source files with 1,374,113 lines, 204 configs, 1,101 ignored dependency files, 4 × 5 MB generated/minified files, 20 binary blobs, max depth 25) was measured locally on Windows 11 (8 logical cores); macOS and Linux remain pending the first run of the cross-platform GitHub Actions matrix.
+
+| Measurement (Windows) | fastfind | OS baseline |
+| --- | ---: | ---: |
+| Warm startup (`--version`, 10-run median) | 9.28 ms · 4.8 MB | pwsh 418.75 ms (45.1× slower); Windows PowerShell 5.1 1,440.64 ms (155.2× slower) |
+| Full literal count (`-c -F`) | 133.07 ms · 23.6 MB | findstr 2,553.41 ms (19.2× slower); pwsh `Select-String` 58,789.44 ms (441.8× slower) |
+| Extension-filtered literal count (`-c -e rs -F`) | 46.07 ms · 7.4 MB | — |
+| Complex regex count (`-c`) | 170.20 ms · 17.4 MB | pwsh regex 1,532.93 ms (9.0× slower) |
+| Agent search (`-a -F`, capped at 100) | 32.43 ms · 6.4 MB | Early exit; not directly comparable to a full count |
+| Count without ignore rules (`-c -F --no-ignore`) | 140.99 ms · 19.4 MB | Same file set as the OS baselines |
+| Structure map (`map --max-lines 300`) | 2,020.94 ms · 70.5 MB | findstr definition regex 1,809.02 ms (1.1× faster approximation, no AST); pwsh definition regex 18,908.79 ms (9.4× slower); pwsh traversal-only walk 1,511.06 ms |
+| Batch read (`read <12 targets>`) | 10.23 ms · 5.1 MB | pwsh `Get-Content` 569.10 ms (55.6× slower); JSONL read 12.34 ms · 5.1 MB |
+
+The OS built-in baselines are not ignore-aware and scan `node_modules/`, `target/`, and `dist/`; the `--no-ignore` row shows the like-for-like file set. The previous 100,000-file Windows/macOS numbers are kept as clearly labeled historical data in [BENCHMARKS.md](BENCHMARKS.md) and are not comparable with the mixed-corpus tables. The implementation gets its throughput from:
 
 - Parallel traversal across logical CPUs using the `ignore` crate, with `-j` to cap concurrency.
 - `memchr` / `memmem` SIMD-backed substring search for fixed strings.
@@ -526,7 +547,24 @@ This repository ships a benchmark harness but does not publish benchmark numbers
 
 ### Benchmark harness
 
-Two criterion suites are wired into Cargo:
+The repository ships two benchmark layers:
+
+**End-to-end cross-platform benchmark** — `benches/benchmark.py` generates a deterministic mixed corpus and measures warm startup, search, `map`, `read`, and peak memory against OS built-ins. `run` writes per-OS JSON and Markdown to `bench-results/`; `merge` combines the per-OS files into the canonical `site/src/data/benchmarks.json` summary and regenerates `BENCHMARKS.md`:
+
+```powershell
+# Build the release binary first
+cargo build --release
+
+# Full run (use python3 on macOS/Linux; --quick for a smoke run)
+python benches/benchmark.py run --binary target/release/fastfind
+
+# Merge per-OS results into BENCHMARKS.md + site/src/data/benchmarks.json
+python benches/benchmark.py merge --input-dir bench-results
+```
+
+`.github/workflows/benchmark.yml` is manual-only (`workflow_dispatch`). It builds and runs the same harness one OS at a time (`max-parallel: 1`, each on its own fresh `windows-latest`, `macos-latest`, or `ubuntu-latest` VM) to reduce cross-job noise. Each OS job uploads `bench-results/<os>.json` and `.md`; a merge job downloads all artifacts, renders `BENCHMARKS.md` and `site/src/data/benchmarks.json`, uploads the report artifact, and auto-commits the updated report and site JSON back to the branch so the site deploy picks them up. The commit uses `GITHUB_TOKEN`, so it does not trigger other workflows; `release.yml` and `security.yml` also ignore site-only and benchmark-data-only pushes. Until a platform has run, its environment is kept in the shared JSON as explicitly pending.
+
+**Criterion micro-benchmarks** remain wired into Cargo:
 
 ```powershell
 # Build benchmarks without running them (useful in CI)
@@ -547,7 +585,7 @@ cargo bench --bench search_bench
 | `count_vs_content` | `-c` count-only vs full matching-line construction |
 | `mmap_vs_buffered` | forced `memmap2` vs `BufReader` on the same file |
 
-`benches/search_bench.rs` generates a synthetic repository with ignored noise, benchmarks a raw parallel walk, and, when `target/release/fastfind.exe` exists, compares it with a `fastfind -c` CLI invocation. Criterion writes HTML and estimates under `target/criterion/`.
+`benches/search_bench.rs` generates a synthetic repository with ignored noise, benchmarks a raw parallel walk, and, when `target/release/fastfind` exists, compares it with a `fastfind -c` CLI invocation. Criterion writes HTML and estimates under `target/criterion/`.
 
 The main trade-offs are explicit: `--sort` disables parallel traversal; content mode must validate UTF-8 to render text; `-c` reads each candidate file to the end unless `--max-count` stops it; and memory-mapped scans assume the underlying file is not truncated concurrently, the same trade-off other grep-class tools make.
 
@@ -569,13 +607,13 @@ At the time of writing:
 - **66 unit tests** cover size/thread parsing, language presets, subcommand parsing, smart-case, literal matching (ASCII, Unicode, invalid UTF-8), match offsets, the outline definition pattern, byte regex matching, extension/type filters, per-file caps, files-without-match, binary/UTF-8 scan behavior, token estimates, agent truncation, byte formatting, tree-sitter parsing/error detection, symbol extraction across Rust/Java/Python/TypeScript/JavaScript, map hard-skip/prioritization, read range parsing/clamping/raw line scanning/CRLF lossy decoding, edit validation/conflict/whitespace fallback/diff/large-diff fallback/syntax warnings, and error filtering/grouping/CRLF/disjoint groups/empty-command rejection/byte-based ANSI stripping.
 - **59 integration tests** exercise the compiled binary against temporary directories: fixed strings, context grouping, JSONL schemas, binary and non-UTF-8 files, CRLF handling, globs, size limits, max-result early exit, parallel output contiguity, sorted determinism, hidden/ignored overrides, file lists, counts, language presets, `--max-count`, `--files-without-match`, `--stats`, `-j`, `--follow`, the large-file mmap path, `--max-tokens` (including parallel worker shutdown), match-centered agent truncation, patternless/patterned `--outline`, plus `map` extraction/skips/JSON/limits/size caps/parallel determinism/empty-single-missing paths/case-insensitive hard skips, `read` batching/clamping/missing files/JSON/empty-single-line/CRLF/invalid UTF-8/malformed targets/JSON escaping, `edit` atomic success/conflict abort/whitespace fallback/stdin/syntax warnings/sequential path spellings/ambiguous whitespace/missing files/empty-noop/preexisting syntax errors/invalid schema/non-UTF-8 abort, and `err` filtering/deduplication/warnings/exit-code preservation/spawn failure/noise-only output/quiet failures/merged-split groups/stdout+stderr/ANSI-TS-file-line anchors.
 
-GitHub Actions runs the suite on `windows-latest` and `macos-latest`, uploads release artifacts, and creates a GitHub Release with platform binaries when a `v*` tag is pushed.
+GitHub Actions runs the test suite on `windows-latest` and `macos-latest` and creates a GitHub Release with platform binaries when a `v*` tag is pushed (`.github/workflows/release.yml`). The cross-platform benchmark matrix runs manually on `windows-latest`, `macos-latest`, and `ubuntu-latest` one OS at a time (`.github/workflows/benchmark.yml`), then auto-commits the merged report and site data. `.github/workflows/security.yml` runs weekly `cargo audit`, strict Clippy, and a static scan for unexpected build scripts, network APIs, secret patterns, unsafe sprawl, and Trojan Source characters. Site-only and benchmark-data-only pushes are ignored by `release.yml` and `security.yml` so updating docs or benchmark output does not re-run Rust builds or scans.
 
 ---
 
 ## Building on Windows
 
-`fastfind` targets Rust 2021 and is developed Windows-first. The MSVC toolchain needs a linker:
+`fastfind` targets Rust 2021 and builds on Windows, macOS, and Linux. On macOS and Linux the tree-sitter grammar crates compile small C sources, so `xcode-select --install` (macOS) or `gcc`/`clang` (Linux) must be available. On Windows, the MSVC toolchain needs a linker:
 
 ```powershell
 rustc -Vv
@@ -599,12 +637,16 @@ The second option is useful on machines where only the Rust toolchain is install
 ```text
 fastfind/
 ├── README.md
+├── BENCHMARKS.md              # generated benchmark report (mixed corpus + historical legacy)
 ├── Cargo.toml
 ├── Cargo.lock
 ├── LICENSE
+├── netlify.toml               # Netlify build config for the Astro docs site
 ├── .github/
 │   └── workflows/
-│       └── release.yml        # Windows + macOS tests, artifacts, tagged release
+│       ├── release.yml        # Windows + macOS tests, artifacts, tagged release
+│       ├── benchmark.yml      # manual 3-OS benchmark matrix + auto-commit merge job
+│       └── security.yml       # cargo audit, clippy, static security scan
 ├── src/
 │   ├── main.rs                # thin CLI entrypoint
 │   ├── lib.rs                 # public API, search orchestration, subcommand dispatch
@@ -619,24 +661,27 @@ fastfind/
 │   ├── edit.rs                # validated atomic search/replace with guarded diff
 │   └── err.rs                 # filtered, grouped command error output
 ├── benches/
+│   ├── benchmark.py           # cross-platform benchmark harness (run + merge)
+│   ├── legacy-benchmarks.json # historical 100k-file results data source
 │   ├── search.rs              # literal/regex, count/content, mmap/buffered
 │   └── search_bench.rs        # synthetic repo walk and CLI comparison
-└── tests/
-    ├── common/
-    │   └── mod.rs             # shared TestDir and CLI test helpers
-    ├── search_tests.rs        # core search, filters, traversal, binary handling
-    ├── agent_tests.rs         # agent mode, context, JSON, caps, outline, counts
-    ├── map_tests.rs           # fastfind map
-    ├── read_tests.rs          # fastfind read
-    ├── edit_tests.rs          # fastfind edit
-    └── err_tests.rs           # fastfind err
+├── tests/
+│   ├── common/
+│   │   └── mod.rs             # shared TestDir and CLI test helpers
+│   ├── search_tests.rs        # core search, filters, traversal, binary handling
+│   ├── agent_tests.rs         # agent mode, context, JSON, caps, outline, counts
+│   ├── map_tests.rs           # fastfind map
+│   ├── read_tests.rs          # fastfind read
+│   ├── edit_tests.rs          # fastfind edit
+│   └── err_tests.rs           # fastfind err
+└── site/                      # Astro + Starlight docs site (shared benchmark JSON + pages)
 ```
 
 ---
 
 ## Roadmap
 
-- Reproducible benchmark results on a published reference corpus.
+- Publish macOS and Linux mixed-corpus benchmark rows once the cross-platform workflow runs in CI.
 - Optional per-file memory cap for pathological single files.
 - Additional encodings (UTF-16) behind an opt-in flag.
 - Symlink cycle diagnostics and traversal-boundary controls.

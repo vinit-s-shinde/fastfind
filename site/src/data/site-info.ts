@@ -1,5 +1,5 @@
 export type SocialLink = {
-	/** Longer descriptive label, e.g. `"Go to fastfind's GitHub repo"` */
+	/** Longer descriptive label, e.g. `"Go to ripseek's GitHub repo"` */
 	text: string;
 	/** Short label with the name of the platform, e.g. `"GitHub"` */
 	label: string;
@@ -26,13 +26,13 @@ type SiteInfo = {
 };
 
 const siteInfo: SiteInfo = {
-	name: 'fastfind',
+	name: 'ripseek',
 	title: 'Fast Code Search & AI Agent Toolkit',
 	description:
-		'fastfind is a multi-core Rust CLI for instant code search, AST mapping, batch reading, atomic editing, and error condensing — built for developers and AI coding agents.',
+		'ripseek is a multi-core Rust CLI for instant code search, AST mapping, batch reading, atomic editing, and error condensing — built for developers and AI coding agents.',
 	keywords: [
-		'fastfind',
-		'fastfind CLI',
+		'ripseek',
+		'ripseek CLI',
 		'Rust code search',
 		'code search for AI agents',
 		'multi-core code search',
@@ -47,15 +47,15 @@ const siteInfo: SiteInfo = {
 	],
 	image: {
 		src: '/og/social.png',
-		alt: 'fastfind - Sub-second code search for AI & devs',
+		alt: 'ripseek - Sub-second code search for AI & devs',
 	},
 	socialLinks: [
 		{
 			platform: 'github',
 			icon: 'social/github',
 			label: 'GitHub',
-			text: "Go to fastfind's GitHub repo",
-			href: 'https://github.com/vinit-s-shinde/fastfind',
+			text: "Go to ripseek's GitHub repo",
+			href: 'https://github.com/vinit-s-shinde/ripseek',
 			showInHeader: true,
 		},
 	],

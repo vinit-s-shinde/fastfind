@@ -6,7 +6,7 @@ const base = import.meta.env.BASE_URL.endsWith('/')
 	? import.meta.env.BASE_URL
 	: `${import.meta.env.BASE_URL}/`;
 
-const githubUrl = 'https://github.com/vinit-s-shinde/fastfind';
+const githubUrl = 'https://github.com/vinit-s-shinde/ripseek';
 const releasesUrl = `${githubUrl}/releases/tag/v1.0.0`;
 const links = [
 	{ href: `${base}docs/`, label: 'Docs' },
@@ -15,16 +15,16 @@ const links = [
 ];
 ---
 
-<div class="fastfind-sl-header-shell">
-	<nav aria-label="Primary" class="fastfind-sl-container">
-		<div class="fastfind-sl-nav-inner">
-			<div class="fastfind-sl-left">
-				<a href={base} data-astro-prefetch title="fastfind Home" class="fastfind-sl-logo">
-					<span class="sr-only">fastfind logo</span>
+<div class="ripseek-sl-header-shell">
+	<nav aria-label="Primary" class="ripseek-sl-container">
+		<div class="ripseek-sl-nav-inner">
+			<div class="ripseek-sl-left">
+				<a href={base} data-astro-prefetch title="ripseek Home" class="ripseek-sl-logo">
+					<span class="sr-only">ripseek logo</span>
 					<AstroLogo aria-hidden="true" />
 				</a>
 
-				<div class="fastfind-sl-links">
+				<div class="ripseek-sl-links">
 					{links.map((link) => (
 						<a href={link.href} data-astro-prefetch>
 							{link.label}
@@ -34,7 +34,7 @@ const links = [
 						href={githubUrl}
 						target="_blank"
 						rel="noopener noreferrer"
-						class="fastfind-sl-github-link"
+						class="ripseek-sl-github-link"
 					>
 						<svg
 							width="20"
@@ -52,14 +52,14 @@ const links = [
 				</div>
 			</div>
 
-			<div class="fastfind-sl-right">
+			<div class="ripseek-sl-right">
 				<SiteSearch />
 				<button
 					type="button"
-					class="fastfind-sl-hamburger"
+					class="ripseek-sl-hamburger"
 					aria-label="Show Menu"
 					aria-expanded="false"
-					data-fastfind-sl-menu-btn
+					data-ripseek-sl-menu-btn
 				>
 					<svg
 						width="24"
@@ -81,8 +81,8 @@ const links = [
 		</div>
 	</nav>
 
-	<div class="fastfind-sl-drawer" data-fastfind-sl-drawer hidden>
-		<nav aria-label="Mobile Primary" class="fastfind-sl-drawer-nav">
+	<div class="ripseek-sl-drawer" data-ripseek-sl-drawer hidden>
+		<nav aria-label="Mobile Primary" class="ripseek-sl-drawer-nav">
 			<a href={`${base}docs/`} data-astro-prefetch>Docs</a>
 			<a href={`${base}benchmarks/`} data-astro-prefetch>Benchmarks</a>
 			<a href={`${base}releases/`} data-astro-prefetch>Releases</a>
@@ -94,8 +94,8 @@ const links = [
 
 <script>
 	function initSlNavDrawer() {
-		const btn = document.querySelector('[data-fastfind-sl-menu-btn]');
-		const drawer = document.querySelector('[data-fastfind-sl-drawer]') as HTMLElement | null;
+		const btn = document.querySelector('[data-ripseek-sl-menu-btn]');
+		const drawer = document.querySelector('[data-ripseek-sl-drawer]') as HTMLElement | null;
 		if (!btn || !drawer || btn.hasAttribute('data-initialized')) return;
 		btn.setAttribute('data-initialized', 'true');
 
@@ -116,7 +116,7 @@ const links = [
 </script>
 
 <style>
-	.fastfind-sl-header-shell {
+	.ripseek-sl-header-shell {
 		position: relative;
 		width: 100%;
 		height: 5rem;
@@ -129,7 +129,7 @@ const links = [
 			0 1px 2px -1px rgb(0 0 0 / 0.1);
 	}
 
-	.fastfind-sl-container {
+	.ripseek-sl-container {
 		box-sizing: border-box;
 		width: 100%;
 		height: 5rem;
@@ -141,12 +141,12 @@ const links = [
 	}
 
 	@media (min-width: 768px) {
-		.fastfind-sl-container {
+		.ripseek-sl-container {
 			padding-inline: 2rem;
 		}
 	}
 
-	.fastfind-sl-nav-inner {
+	.ripseek-sl-nav-inner {
 		width: 100%;
 		display: flex;
 		align-items: center;
@@ -157,13 +157,13 @@ const links = [
 			'Helvetica Neue', Arial, sans-serif;
 	}
 
-	.fastfind-sl-left {
+	.ripseek-sl-left {
 		display: flex;
 		align-items: center;
 		gap: 2.5rem;
 	}
 
-	.fastfind-sl-logo {
+	.ripseek-sl-logo {
 		display: inline-flex;
 		align-items: center;
 		line-height: 1;
@@ -171,20 +171,20 @@ const links = [
 		text-decoration: none;
 	}
 
-	.fastfind-sl-logo :global(div) {
+	.ripseek-sl-logo :global(div) {
 		display: inline-flex;
 		align-items: center;
 		line-height: 1;
 	}
 
-	.fastfind-sl-logo :global(img) {
+	.ripseek-sl-logo :global(img) {
 		height: 44px;
 		width: auto;
 		display: block;
 		margin-block: -4px;
 	}
 
-	.fastfind-sl-links {
+	.ripseek-sl-links {
 		display: none;
 		align-items: center;
 		gap: 2rem;
@@ -193,12 +193,12 @@ const links = [
 	}
 
 	@media (min-width: 1024px) {
-		.fastfind-sl-links {
+		.ripseek-sl-links {
 			display: flex;
 		}
 	}
 
-	.fastfind-sl-links a {
+	.ripseek-sl-links a {
 		color: #bfc1c9;
 		font-size: 16px;
 		font-weight: 300;
@@ -208,24 +208,24 @@ const links = [
 		transition: color 300ms cubic-bezier(0, 0, 0.2, 1);
 	}
 
-	.fastfind-sl-links a:hover {
+	.ripseek-sl-links a:hover {
 		color: #ffffff;
 	}
 
-	.fastfind-sl-github-link {
+	.ripseek-sl-github-link {
 		display: inline-flex;
 		align-items: center;
 		gap: 0.4rem;
 	}
 
-	.fastfind-sl-right {
+	.ripseek-sl-right {
 		display: flex;
 		align-items: center;
 		gap: 1.25rem;
 		flex-shrink: 0;
 	}
 
-	.fastfind-sl-hamburger {
+	.ripseek-sl-hamburger {
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
@@ -237,17 +237,17 @@ const links = [
 		transition: color 200ms ease;
 	}
 
-	.fastfind-sl-hamburger:hover {
+	.ripseek-sl-hamburger:hover {
 		color: #ffffff;
 	}
 
 	@media (min-width: 1024px) {
-		.fastfind-sl-hamburger {
+		.ripseek-sl-hamburger {
 			display: none;
 		}
 	}
 
-	.fastfind-sl-drawer {
+	.ripseek-sl-drawer {
 		position: fixed;
 		top: 5rem;
 		left: 0;
@@ -265,7 +265,7 @@ const links = [
 			opacity 200ms ease;
 	}
 
-	.fastfind-sl-drawer:not([hidden]) {
+	.ripseek-sl-drawer:not([hidden]) {
 		display: block;
 		transform: translateX(0);
 		opacity: 1;
@@ -273,12 +273,12 @@ const links = [
 	}
 
 	@media (min-width: 1024px) {
-		.fastfind-sl-drawer {
+		.ripseek-sl-drawer {
 			display: none !important;
 		}
 	}
 
-	.fastfind-sl-drawer-nav {
+	.ripseek-sl-drawer-nav {
 		display: flex;
 		flex-direction: column;
 		padding-bottom: 3rem;
@@ -288,7 +288,7 @@ const links = [
 		font-weight: 300;
 	}
 
-	.fastfind-sl-drawer-nav a {
+	.ripseek-sl-drawer-nav a {
 		padding: 1.5rem;
 		color: #bfc1c9;
 		text-decoration: none;
@@ -296,7 +296,7 @@ const links = [
 		transition: color 300ms ease-out;
 	}
 
-	.fastfind-sl-drawer-nav a:hover {
+	.ripseek-sl-drawer-nav a:hover {
 		color: #ffffff;
 	}
 </style>

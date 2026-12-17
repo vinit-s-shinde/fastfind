@@ -21,7 +21,7 @@ const base = import.meta.env.BASE_URL.endsWith('/')
 	? import.meta.env.BASE_URL
 	: `${import.meta.env.BASE_URL}/`;
 
-const repo = 'https://github.com/vinit-s-shinde/fastfind';
+const repo = 'https://github.com/vinit-s-shinde/ripseek';
 const workflowUrl = `${repo}/blob/main/.github/workflows/benchmark.yml`;
 const actionsUrl = `${repo}/actions/workflows/benchmark.yml`;
 const benchmarksMdUrl = `${repo}/blob/main/BENCHMARKS.md`;
@@ -38,7 +38,7 @@ const measuredPhrase = measuredLabels.length
 const pendingPhrase = pendingLabels.length
 	? `, with ${pendingLabels.join(' and ')} pending CI`
 	: '';
-const metaDescription = `fastfind benchmarks: ${formatInt(corpus.totalFiles)} files (${corpusSize}) ${measuredPhrase} against native baselines${pendingPhrase}.`;
+const metaDescription = `ripseek benchmarks: ${formatInt(corpus.totalFiles)} files (${corpusSize}) ${measuredPhrase} against native baselines${pendingPhrase}.`;
 
 const languageLabels: Record<string, string> = {
 	rust: 'Rust',
@@ -110,40 +110,40 @@ const environmentMeta = (env: MeasuredEnvironment) => {
 		parts.push(`${env.environment.cpu}${cores}`);
 	}
 	if (env.environment.rustc) parts.push(env.environment.rustc);
-	if (env.environment.fastfind) parts.push(env.environment.fastfind);
+	if (env.environment.ripseek) parts.push(env.environment.ripseek);
 	return parts.join(' · ');
 };
 
 const measuredViews = measuredEnvironments.map((env) => {
-	const ffStartup = rowById(env.startup, 'fastfind_version');
+	const rsStartup = rowById(env.startup, 'ripseek_version');
 	const pwshStartup = rowById(env.startup, 'pwsh_startup');
 	const powershellStartup = rowById(env.startup, 'powershell_startup');
-	const ffCount = rowById(env.search, 'ff_count_literal');
+	const rsCount = rowById(env.search, 'rs_count_literal');
 	const findstr = rowById(env.search, 'findstr_literal');
-	const ffMap = rowById(env.map, 'ff_map_text');
+	const rsMap = rowById(env.map, 'rs_map_text');
 	const pwshDefs = rowById(env.map, 'pwsh_definitions');
-	const ffRead = rowById(env.read, 'ff_read_text');
+	const rsRead = rowById(env.read, 'rs_read_text');
 	const pwshRead = rowById(env.read, 'pwsh_read');
 
 	const highlights = [
 		{
 			label: 'Warm startup',
-			value: formatMs(ffStartup?.medianMs),
+			value: formatMs(rsStartup?.medianMs),
 			detail: `vs ${formatMs(pwshStartup?.medianMs)} pwsh and ${formatMs(powershellStartup?.medianMs)} Windows PowerShell`,
 		},
 		{
 			label: 'Count search',
-			value: formatMs(ffCount?.medianMs),
-			detail: `${fasterFactor(findstr?.medianMs, ffCount?.medianMs)} faster than findstr /S /N /C`,
+			value: formatMs(rsCount?.medianMs),
+			detail: `${fasterFactor(findstr?.medianMs, rsCount?.medianMs)} faster than findstr /S /N /C`,
 		},
 		{
 			label: 'Batch read',
-			value: formatMs(ffRead?.medianMs),
-			detail: `${fasterFactor(pwshRead?.medianMs, ffRead?.medianMs)} faster than PowerShell Get-Content`,
+			value: formatMs(rsRead?.medianMs),
+			detail: `${fasterFactor(pwshRead?.medianMs, rsRead?.medianMs)} faster than PowerShell Get-Content`,
 		},
 		{
 			label: 'AST map',
-			value: formatMs(ffMap?.medianMs),
+			value: formatMs(rsMap?.medianMs),
 			detail: `tree-sitter outline vs ${formatMs(pwshDefs?.medianMs)} PowerShell regex approximation`,
 		},
 	];
@@ -160,12 +160,12 @@ const measuredViews = measuredEnvironments.map((env) => {
 	bgClass="bg-astro-dark-900"
 	title="Benchmarks"
 	description={metaDescription}
-	image={{ src: '/og/social.png', alt: 'fastfind Benchmarks' }}
+	image={{ src: '/og/social.png', alt: 'ripseek Benchmarks' }}
 >
 	<div class="lg:py-18 grid-container relative py-12 sm:py-14 md:py-16 xl:py-20">
 		<div class="bleed-full bg-grid absolute inset-0"></div>
 		<div class="relative flex flex-col items-center gap-4 text-center">
-			<h1 class="heading-3 mx-auto max-w-screen-lg sm:heading-2 lg:heading-1">fastfind benchmarks</h1>
+			<h1 class="heading-3 mx-auto max-w-screen-lg sm:heading-2 lg:heading-1">ripseek benchmarks</h1>
 			<p class="max-w-3xl text-base font-light text-astro-gray-200 md:text-lg">
 				End-to-end timings on a {corpusSize} mixed corpus — startup, search, map, and batch read
 				against the OS built-ins they replace.
@@ -317,7 +317,7 @@ const measuredViews = measuredEnvironments.map((env) => {
 
 				<BenchmarkTable
 					title="Startup and memory"
-					description="Warm invocations of fastfind --version against the host shells. Peak memory is the OS-reported peak working set."
+					description="Warm invocations of ripseek --version against the host shells. Peak memory is the OS-reported peak working set."
 					rows={env.startup}
 					footnote="One warmup run is discarded before timing. Shell baselines include the shell process itself."
 				/>
@@ -326,7 +326,7 @@ const measuredViews = measuredEnvironments.map((env) => {
 					title="Search"
 					description="Count, agent-mode, extension-filtered, regex, and --no-ignore scans against findstr and PowerShell Select-String."
 					rows={env.search}
-					footnote="fastfind rows respect .gitignore unless --no-ignore is shown. OS built-ins are not ignore-aware, so their timings include node_modules/, target/, and dist/. Agent mode (-a) stops at the default 100-result cap and is an early-exit workload, not identical work to a full count."
+					footnote="ripseek rows respect .gitignore unless --no-ignore is shown. OS built-ins are not ignore-aware, so their timings include node_modules/, target/, and dist/. Agent mode (-a) stops at the default 100-result cap and is an early-exit workload, not identical work to a full count."
 				/>
 
 				<BenchmarkTable
@@ -340,7 +340,7 @@ const measuredViews = measuredEnvironments.map((env) => {
 					title="Read"
 					description="Twelve files and inclusive 1-indexed line slices in one invocation versus a PowerShell pipeline."
 					rows={env.read}
-					footnote="Each baseline run uses one shell process with one Get-Content / Select-Object pass per target. fastfind memory-maps each target and emits only the requested lines."
+					footnote="Each baseline run uses one shell process with one Get-Content / Select-Object pass per target. ripseek memory-maps each target and emits only the requested lines."
 				/>
 			</section>
 		))}
@@ -420,7 +420,7 @@ const measuredViews = measuredEnvironments.map((env) => {
 						<code class="font-mono text-xs">node_modules/</code>,
 						<code class="font-mono text-xs">target/</code>, and
 						<code class="font-mono text-xs">dist/</code> too. The
-						<code class="font-mono text-xs">fastfind --no-ignore</code> row shows the same file set for a
+						<code class="font-mono text-xs">ripseek --no-ignore</code> row shows the same file set for a
 						like-for-like throughput comparison.
 					</li>
 					<li>
@@ -488,7 +488,7 @@ const measuredViews = measuredEnvironments.map((env) => {
 												<td
 													class:list={[
 														'px-6 py-3.5 font-medium whitespace-nowrap',
-														row.tool === 'fastfind' ? 'text-astro-gray-100' : 'text-astro-gray-300',
+														row.tool === 'ripseek' ? 'text-astro-gray-100' : 'text-astro-gray-300',
 													]}
 												>
 													{row.tool}
@@ -530,8 +530,8 @@ const measuredViews = measuredEnvironments.map((env) => {
 				<pre class="overflow-x-auto rounded-lg border border-astro-gray-500/40 bg-astro-dark-900/90 p-4 font-mono text-xs leading-relaxed text-astro-gray-200"><code>{`cargo build --release
 
 # Windows (use python3 on macOS and Linux)
-python benches/benchmark.py run --binary target/release/fastfind
-python benches/benchmark.py run --binary target/release/fastfind --quick
+python benches/benchmark.py run --binary target/release/ripseek
+python benches/benchmark.py run --binary target/release/ripseek --quick
 
 # Merge per-OS JSON and regenerate BENCHMARKS.md + site/src/data/benchmarks.json
 python benches/benchmark.py merge --input-dir bench-results`}</code></pre>

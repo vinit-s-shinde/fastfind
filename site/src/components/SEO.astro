@@ -69,11 +69,11 @@ function formatCanonicalURL(url: string | URL) {
 }
 
 const formattedCanonical = canonicalURL ? formatCanonicalURL(canonicalURL) : '';
-const homeUrl = new URL('/', Astro.site || 'https://fastfind.netlify.app/').href;
+const homeUrl = new URL('/', Astro.site || 'https://ripseek.netlify.app/').href;
 const websiteId = `${homeUrl}#website`;
 const orgId = `${homeUrl}#organization`;
 const webpageId = `${formattedCanonical}#webpage`;
-const repoUrl = 'https://github.com/vinit-s-shinde/fastfind';
+const repoUrl = 'https://github.com/vinit-s-shinde/ripseek';
 const licenseUrl = `${repoUrl}/blob/main/LICENSE`;
 
 // Clean text for meta & JSON-LD
@@ -81,8 +81,8 @@ const cleanText = (val: string) => val.replace(/<[^>]*>/g, ' ').replace(/\s+/g, 
 const cleanTitle = cleanText(title);
 const cleanDesc = cleanText(description);
 const defaultKeywords = [
-	'fastfind',
-	'fastfind CLI',
+	'ripseek',
+	'ripseek CLI',
 	'Rust code search',
 	'code search for AI agents',
 	'multi-core code search',
@@ -105,10 +105,10 @@ const globalSchemaGraph: Record<string, unknown>[] = [
 		'@type': 'WebSite',
 		'@id': websiteId,
 		url: homeUrl,
-		name: name || 'fastfind',
-		alternateName: ['fastfind CLI', 'fastfind Rust search'],
+		name: name || 'ripseek',
+		alternateName: ['ripseek CLI', 'ripseek Rust search'],
 		description:
-			'fastfind is a multi-core Rust CLI for instant code search, AST mapping, batch reading, atomic editing, and error condensing.',
+			'ripseek is a multi-core Rust CLI for instant code search, AST mapping, batch reading, atomic editing, and error condensing.',
 		keywords: keywordsContent,
 		inLanguage: 'en-US',
 		publisher: { '@id': orgId },
@@ -116,8 +116,8 @@ const globalSchemaGraph: Record<string, unknown>[] = [
 	{
 		'@type': 'SoftwareApplication',
 		'@id': `${homeUrl}#software`,
-		name: 'fastfind',
-		alternateName: ['fastfind CLI', 'fastfind Rust search'],
+		name: 'ripseek',
+		alternateName: ['ripseek CLI', 'ripseek Rust search'],
 		applicationCategory: 'DeveloperApplication',
 		applicationSubCategory: 'Code Search & AI Agent Toolkit',
 		operatingSystem: 'Windows, macOS, Linux',
@@ -140,15 +140,15 @@ const globalSchemaGraph: Record<string, unknown>[] = [
 	{
 		'@type': 'Organization',
 		'@id': orgId,
-		name: 'fastfind contributors',
-		alternateName: ['fastfind'],
+		name: 'ripseek contributors',
+		alternateName: ['ripseek'],
 		url: homeUrl,
 		logo: {
 			'@type': 'ImageObject',
-			url: `${homeUrl}fastfind-gradient-full.svg`,
+			url: `${homeUrl}ripseek-gradient-full.svg`,
 		},
 		description:
-			'Open-source contributors behind fastfind, a multi-core Rust code search CLI and AI agent toolkit.',
+			'Open-source contributors behind ripseek, a multi-core Rust code search CLI and AI agent toolkit.',
 		founder: {
 			'@type': 'Person',
 			name: 'Vinit Shinde',
@@ -193,8 +193,8 @@ const jsonLd = JSON.stringify({
 {formattedCanonical && <link rel="canonical" href={formattedCanonical} />}
 <meta name="description" content={cleanDesc} />
 <meta name="keywords" content={keywordsContent} />
-<meta name="author" content="fastfind contributors" />
-<meta name="application-name" content="fastfind" />
+<meta name="author" content="ripseek contributors" />
+<meta name="application-name" content="ripseek" />
 
 {/* OpenGraph Tags */}
 <meta property="og:title" content={og.title} />

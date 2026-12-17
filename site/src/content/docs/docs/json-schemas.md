@@ -3,7 +3,7 @@ title: JSON Output & Tooling Schemas
 description: Exact JSONL schemas for search, map, and read, the edit JSON input and diff output, --stats stderr format, exit codes, and parsing recipes for PowerShell, jq, and Python.
 ---
 
-`fastfind` emits newline-delimited JSON (JSONL) for `search`, `map`, and `read` when `--json` is passed, consumes JSON for `edit`, and prints text for `err`. The contract is intentionally small: **one standalone JSON object per stdout line**, no surrounding array, no summary footer, and diagnostics on stderr.
+`ripseek` emits newline-delimited JSON (JSONL) for `search`, `map`, and `read` when `--json` is passed, consumes JSON for `edit`, and prints text for `err`. The contract is intentionally small: **one standalone JSON object per stdout line**, no surrounding array, no summary footer, and diagnostics on stderr.
 
 Rules that apply across all commands:
 
@@ -13,7 +13,7 @@ Rules that apply across all commands:
 - **Paths use the platform's display spelling** (`src/main.rs` on Unix, `src\main.rs` on Windows) unless a command strips a leading `./` or range suffix as noted below.
 - **Exit codes:** `0` means the command completed (including a search with zero matches); `2` means a validation, argument, target, conflict, or fatal I/O error; `err` returns the wrapped command's exit code. See [Exit codes](#exit-codes).
 
-## Search JSONL (`fastfind --json`)
+## Search JSONL (`ripseek --json`)
 
 Each stdout line is one of four record types:
 
@@ -26,7 +26,7 @@ Each stdout line is one of four record types:
 
 ```json
 {"path":"src/main.rs","line":3,"text":"fn main() {","type":"match"}
-{"path":"src/main.rs","line":4,"text":"    let cli = fastfind::Cli::parse();","type":"context"}
+{"path":"src/main.rs","line":4,"text":"    let cli = ripseek::Cli::parse();","type":"context"}
 {"path":"src/main.rs","type":"file"}
 {"path":"src/main.rs","count":1,"type":"count"}
 ```
@@ -36,7 +36,7 @@ Each stdout line is one of four record types:
 - **`--sort`** emits records in deterministic path-then-line order. Without `--sort`, parallel worker completion order is nondeterministic.
 - **`--stats`** writes its counters to stderr, so stdout remains valid JSONL.
 
-## Map JSONL (`fastfind map --json`)
+## Map JSONL (`ripseek map --json`)
 
 Each stdout line is one file object; `--max-lines` caps the number of **file objects** in JSON mode (not symbol lines, unlike text mode).
 
@@ -59,7 +59,7 @@ Each stdout line is one file object; `--max-lines` caps the number of **file obj
 - **Files are prioritized** by symbol count descending, then modification time descending, then path ascending before truncation.
 - **Text/config files** are reported with `"supported": false` and only a path/line count. Other extensions are omitted entirely.
 
-## Read JSONL (`fastfind read --json`)
+## Read JSONL (`ripseek read --json`)
 
 Each stdout line is one selected line. `--json` omits `== target ==` headers and blank separators.
 
@@ -101,7 +101,7 @@ elapsed: 133.07 ms
 
 Counters reflect work actually performed. Early exits (`-l`, `--files-without-match`, `--max-count`, `--max-results`, `--max-tokens`) stop scanning a file or the walk sooner, so totals can be lower than a full scan.
 
-## Edit input and output (`fastfind edit`)
+## Edit input and output (`ripseek edit`)
 
 `edit` accepts JSON input from exactly one of `--stdin` or `--patch-file <PATH>`; it has no `--json` output flag.
 
@@ -144,7 +144,7 @@ On success, changed files print a compact unified diff to stdout; unchanged file
 - Lines start with ` ` (context), `-` (removed), or `+` (added). Very large changed middles (more than 250,000 LCS cells) switch to a linear all-removals-then-all-additions rendering.
 - Newly introduced tree-sitter syntax errors for supported files print `warning: <file>: edit introduced syntax error(s) at line(s) ...` to stderr; they do not block the write. Warnings are advisory — run your compiler and tests.
 
-## Err output (`fastfind err`)
+## Err output (`ripseek err`)
 
 `err` has no JSON mode. It writes condensed, filtered text to stdout (possibly empty) and preserves the wrapped command's exit code. If the spawned command fails to start or the command list is empty, it exits `2` with an error. See [CLI Reference](/docs/cli-reference/#err) for the filtering rules.
 
@@ -164,41 +164,41 @@ Unlike `grep`, zero matches does **not** exit `1`. Scripts and agents should par
 
 ```powershell
 # Parse JSONL into objects and format matches
-fastfind --json -F "needle" src |
+ripseek --json -F "needle" src |
   ForEach-Object { $_ | ConvertFrom-Json } |
   Where-Object type -eq 'match' |
   ForEach-Object { "{0}:{1}: {2}" -f $_.path, $_.line, $_.text }
 
 # Capture stats from stderr while keeping stdout as JSONL
-fastfind --json --stats -F "needle" src > matches.jsonl 2> stats.txt
+ripseek --json --stats -F "needle" src > matches.jsonl 2> stats.txt
 
 # Map symbols from JSONL
-fastfind map . --json |
+ripseek map . --json |
   ForEach-Object { $_ | ConvertFrom-Json } |
   Where-Object supported |
   ForEach-Object { $f = $_; $f.symbols | ForEach-Object { "{0}:{1} {2} {3}" -f $f.path, $_.line, $_.kind, $_.signature } }
 
 # Pipe an edit payload through stdin
-'[{"file":"src/main.rs","search":"old()","replace":"new()"}]' | fastfind edit --stdin
+'[{"file":"src/main.rs","search":"old()","replace":"new()"}]' | ripseek edit --stdin
 ```
 
 ### jq (macOS / Linux)
 
 ```bash
 # Matches as path:line:text
-fastfind --json -F 'needle' src |
+ripseek --json -F 'needle' src |
   jq -r 'select(.type == "match") | "\(.path):\(.line):\(.text)"'
 
 # Sum matching-line counts across count records
-fastfind -c --json -F 'TODO' . |
+ripseek -c --json -F 'TODO' . |
   jq -s 'map(.count) | add // 0'
 
 # Flatten map symbols
-fastfind map . --json |
+ripseek map . --json |
   jq -r '. as $f | $f.symbols[] | "\($f.path):\(.line) \(.kind) \(.signature)"'
 
 # Read lines
-fastfind read --json src/main.rs:8-20 src/lib.rs:1 |
+ripseek read --json src/main.rs:8-20 src/lib.rs:1 |
   jq -r '"\(.path):\(.line): \(.text)"'
 ```
 
@@ -209,7 +209,7 @@ import json
 import subprocess
 
 result = subprocess.run(
-    ["fastfind", "--json", "-F", "needle", "src"],
+    ["ripseek", "--json", "-F", "needle", "src"],
     capture_output=True,
     text=True,
     check=True,
@@ -220,4 +220,4 @@ for line in result.stdout.splitlines():
         print(f"{record['path']}:{record['line']}: {record['text']}")
 ```
 
-For pipe edits, serialize a list of dictionaries with keys `file`, `search`, and `replace` to `subprocess.run(["fastfind", "edit", "--stdin"], input=json.dumps(edits), text=True)` and inspect the returned exit code and diff. For agents that call `fastfind` as a tool, the same schemas are documented in [AI Agent Integration](/docs/ai-agents/); see [CLI Reference](/docs/cli-reference/) for the full flag tables.
+For pipe edits, serialize a list of dictionaries with keys `file`, `search`, and `replace` to `subprocess.run(["ripseek", "edit", "--stdin"], input=json.dumps(edits), text=True)` and inspect the returned exit code and diff. For agents that call `ripseek` as a tool, the same schemas are documented in [AI Agent Integration](/docs/ai-agents/); see [CLI Reference](/docs/cli-reference/) for the full flag tables.

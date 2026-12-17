@@ -1,8 +1,8 @@
 use clap::Parser;
 
 fn main() {
-    let cli = fastfind::Cli::parse();
-    match fastfind::execute(cli) {
+    let cli = ripseek::Cli::parse();
+    match ripseek::execute(cli) {
         Ok(0) => {}
         Ok(code) => std::process::exit(code),
         Err(message) => {

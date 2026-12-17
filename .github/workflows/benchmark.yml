@@ -23,15 +23,15 @@ jobs:
           - os: windows-latest
             label: windows
             python: python
-            binary: target/release/fastfind.exe
+            binary: target/release/ripseek.exe
           - os: macos-latest
             label: macos
             python: python3
-            binary: target/release/fastfind
+            binary: target/release/ripseek
           - os: ubuntu-latest
             label: linux
             python: python3
-            binary: target/release/fastfind
+            binary: target/release/ripseek
 
     steps:
       - name: Checkout repository

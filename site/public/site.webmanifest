@@ -1,6 +1,6 @@
 {
-  "name": "fastfind - Fast Code Search & AI Agent Toolkit",
-  "short_name": "fastfind",
+  "name": "ripseek - Fast Code Search & AI Agent Toolkit",
+  "short_name": "ripseek",
   "description": "Multi-core Rust CLI for instant code search, AST mapping, batch reading, atomic editing, and error condensing — built for developers and AI coding agents.",
   "start_url": "/",
   "scope": "/",

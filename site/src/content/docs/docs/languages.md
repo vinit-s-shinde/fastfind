@@ -1,9 +1,9 @@
 ---
 title: Supported Languages & Symbol Maps
-description: All 22 fastfind language presets, the six tree-sitter grammar variants behind map and edit checks, symbol kinds, extraction rules, supported text/config files, and what gets skipped.
+description: All 22 ripseek language presets, the six tree-sitter grammar variants behind map and edit checks, symbol kinds, extraction rules, supported text/config files, and what gets skipped.
 ---
 
-`fastfind` has two language-aware systems that serve different purposes:
+`ripseek` has two language-aware systems that serve different purposes:
 
 1. **Search presets (`-t, --type`)** filter candidate files by extension so searches stay fast and focused. There are **22 canonical presets** with aliases.
 2. **Tree-sitter parsing (`map` and `edit` syntax checks)** understands six grammar variants across five language families: Rust, Java, Python, TypeScript, TSX, and JavaScript. `map` turns those parse trees into structural outlines.
@@ -47,13 +47,13 @@ Notes:
 
 ```bash
 # Presets can be combined (TypeScript + TSX files)
-fastfind -a -t ts -t tsx "createContext" .
+ripseek -a -t ts -t tsx "createContext" .
 
 # Preset and extension filters are AND-ed
-fastfind -a -t typescript -e tsx "createContext" .
+ripseek -a -t typescript -e tsx "createContext" .
 
 # A preset that map does not parse still works for search
-fastfind -a -t go "func main" .
+ripseek -a -t go "func main" .
 ```
 
 ## What `map` parses with tree-sitter
@@ -142,20 +142,20 @@ src/config.rs (4 symbols)
 - **`--max-lines` (default `300`):** in text mode counts rendered lines including each file header and each symbol line; in JSON mode counts file objects.
 - **Symlinks:** `map` does not follow symlinks (no `--follow` flag).
 
-### Using `map` with `fastfind map`
+### Using `map` with `ripseek map`
 
 ```bash
 # Survey a repo (default max-lines 300; cap tighter for agents)
-fastfind map . --max-lines 150
+ripseek map . --max-lines 150
 
 # Limit huge generated files and keep configs visible
-fastfind map . --max-filesize 512K
+ripseek map . --max-filesize 512K
 
 # One source file
-fastfind map src/lib.rs
+ripseek map src/lib.rs
 
 # Machine-readable JSONL, one object per file
-fastfind map . --json --max-filesize 2M
+ripseek map . --json --max-filesize 2M
 ```
 
 The same `syntax.rs` grammar registry powers `edit`'s advisory check: after applying edits to a supported source file, `edit` reparses original and updated text and warns on stderr about **newly introduced** tree-sitter `ERROR` lines. That check is heuristic and does not replace the compiler.

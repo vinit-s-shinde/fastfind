@@ -1,6 +1,6 @@
 ---
-import fastfindWhite from '~/assets/fastfind-white-full.svg';
-import fastfindBlack from '~/assets/fastfind-black-full.svg';
+import ripseekWhite from '~/assets/ripseek-white-full.svg';
+import ripseekBlack from '~/assets/ripseek-black-full.svg';
 
 interface Props {
 	class?: string;
@@ -9,13 +9,13 @@ interface Props {
 }
 
 const { class: className, variant = 'white', ...rest } = Astro.props;
-const logoSrc = variant === 'black' ? fastfindBlack.src : fastfindWhite.src;
+const logoSrc = variant === 'black' ? ripseekBlack.src : ripseekWhite.src;
 ---
 
 <div class:list={['inline-flex items-center', className]} {...rest}>
 	<img
 		src={logoSrc}
-		alt="fastfind"
+		alt="ripseek"
 		width="360"
 		height="100"
 		class="h-[44px] w-auto block -my-1"

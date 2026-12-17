@@ -77,12 +77,12 @@ function extractSections(
 export const GET: APIRoute = async () => {
 	const entries: SearchEntry[] = [
 		{
-			title: 'fastfind Home',
+			title: 'ripseek Home',
 			url: '/',
 			category: 'Page',
 			excerpt:
 				'Sub-second code search for AI & devs. Multi-core Rust CLI and 5-in-1 AI coding toolkit: search, map, read, edit, err.',
-			body: 'fastfind multi-core Rust CLI code search AI coding agents 5-in-1 toolkit search map read edit err startup memory benchmarks grep ripgrep findstr measured 9.28 ms',
+			body: 'ripseek multi-core Rust CLI code search AI coding agents 5-in-1 toolkit search map read edit err startup memory benchmarks grep ripgrep findstr measured 9.28 ms',
 		},
 		{
 			title: 'Benchmarks',
@@ -90,7 +90,7 @@ export const GET: APIRoute = async () => {
 			category: 'Page',
 			excerpt:
 				'Mixed-corpus benchmarks on Windows against findstr, PowerShell, and grep — startup, search, map, and batch read, with macOS and Linux CI pending and legacy 100k-file results clearly labeled.',
-			body: 'fastfind benchmarks Windows macOS Linux findstr PowerShell grep startup RAM memory 9.28 ms 133.07 ms 1,931 files 1.4 million lines tree-sitter map read 10.23 ms legacy 100k historical',
+			body: 'ripseek benchmarks Windows macOS Linux findstr PowerShell grep startup RAM memory 9.28 ms 133.07 ms 1,931 files 1.4 million lines tree-sitter map read 10.23 ms legacy 100k historical',
 		},
 	];
 

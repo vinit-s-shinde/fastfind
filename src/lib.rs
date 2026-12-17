@@ -59,7 +59,7 @@ fn run_search(cli: &Cli) -> Result<(), String> {
     // `--outline` may be used without a pattern; an empty matcher accepts
     // every line and leaves the definition filter in charge. With no explicit
     // path, a lone argument that names a real file or directory is treated as
-    // the search root so `fastfind --outline src` does the obvious thing.
+    // the search root so `ripseek --outline src` does the obvious thing.
     let mut pattern = cli.pattern.as_deref().unwrap_or("");
     let mut root = cli
         .path

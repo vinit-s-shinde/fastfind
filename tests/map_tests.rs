@@ -1,6 +1,6 @@
 mod common;
 
-use common::{fastfind, json_lines, stderr, stdout, TestDir};
+use common::{json_lines, ripseek, stderr, stdout, TestDir};
 use std::collections::HashSet;
 
 #[test]
@@ -56,7 +56,7 @@ export function helper(x) { return x; }
     dir.write("ignored.rs", "pub fn ignored() {}\n");
     dir.write("binary.rs", b"pub fn binary() {}\0\xFF".as_slice());
 
-    let output = fastfind(dir.path(), &["map", ".", "--json"]);
+    let output = ripseek(dir.path(), &["map", ".", "--json"]);
     assert!(output.status.success(), "{}", stderr(&output));
     let records = json_lines(&output);
     assert!(!records.is_empty());
@@ -129,7 +129,7 @@ export function helper(x) { return x; }
         left >= right
     }));
 
-    let limited = fastfind(dir.path(), &["map", ".", "--max-lines", "2"]);
+    let limited = ripseek(dir.path(), &["map", ".", "--max-lines", "2"]);
     assert!(limited.status.success(), "{}", stderr(&limited));
     assert!(
         stdout(&limited).lines().count() <= 2,
@@ -137,7 +137,7 @@ export function helper(x) { return x; }
         stdout(&limited)
     );
 
-    let human = fastfind(dir.path(), &["map", "."]);
+    let human = ripseek(dir.path(), &["map", "."]);
     assert!(human.status.success(), "{}", stderr(&human));
     let human_out = stdout(&human);
     assert!(human_out.contains("main.rs (7 symbols)"), "{human_out}");
@@ -163,7 +163,7 @@ fn map_enforces_max_filesize_and_default_cap() {
         })
     }
 
-    let default_run = fastfind(dir.path(), &["map", ".", "--json"]);
+    let default_run = ripseek(dir.path(), &["map", ".", "--json"]);
     assert!(default_run.status.success(), "{}", stderr(&default_run));
     let records = json_lines(&default_run);
     assert!(has_suffix(&records, "small.rs"), "{records:?}");
@@ -175,7 +175,7 @@ fn map_enforces_max_filesize_and_default_cap() {
 
     let exact_len = "pub fn small() {}\n".len();
     let exact_cap = exact_len.to_string();
-    let exact = fastfind(
+    let exact = ripseek(
         dir.path(),
         &["map", ".", "--json", "--max-filesize", exact_cap.as_str()],
     );
@@ -184,7 +184,7 @@ fn map_enforces_max_filesize_and_default_cap() {
     assert!(has_suffix(&exact_records, "small.rs"), "{exact_records:?}");
 
     let below_cap = (exact_len - 1).to_string();
-    let below = fastfind(
+    let below = ripseek(
         dir.path(),
         &["map", ".", "--json", "--max-filesize", below_cap.as_str()],
     );
@@ -193,7 +193,7 @@ fn map_enforces_max_filesize_and_default_cap() {
     assert!(!has_suffix(&below_records, "small.rs"), "{below_records:?}");
     assert!(has_suffix(&below_records, "tiny.json"), "{below_records:?}");
 
-    let invalid = fastfind(dir.path(), &["map", "--max-filesize", "not-a-size"]);
+    let invalid = ripseek(dir.path(), &["map", "--max-filesize", "not-a-size"]);
     assert!(!invalid.status.success());
     assert!(
         stderr(&invalid).contains("invalid size"),
@@ -206,14 +206,14 @@ fn map_enforces_max_filesize_and_default_cap() {
 fn map_handles_single_file_empty_file_empty_dir_and_missing_path() {
     let dir = TestDir::new();
 
-    let empty_dir = fastfind(dir.path(), &["map", ".", "--json"]);
+    let empty_dir = ripseek(dir.path(), &["map", ".", "--json"]);
     assert!(empty_dir.status.success(), "{}", stderr(&empty_dir));
     assert!(
         stdout(&empty_dir).trim().is_empty(),
         "{}",
         stdout(&empty_dir)
     );
-    let empty_human = fastfind(dir.path(), &["map", "."]);
+    let empty_human = ripseek(dir.path(), &["map", "."]);
     assert!(empty_human.status.success(), "{}", stderr(&empty_human));
     assert!(
         stdout(&empty_human).trim().is_empty(),
@@ -222,7 +222,7 @@ fn map_handles_single_file_empty_file_empty_dir_and_missing_path() {
     );
 
     dir.write("src/one.rs", "pub fn one() {}\npub fn two() {}\n");
-    let single = fastfind(dir.path(), &["map", "src/one.rs", "--json"]);
+    let single = ripseek(dir.path(), &["map", "src/one.rs", "--json"]);
     assert!(single.status.success(), "{}", stderr(&single));
     let records = json_lines(&single);
     assert_eq!(records.len(), 1, "{records:?}");
@@ -237,14 +237,14 @@ fn map_handles_single_file_empty_file_empty_dir_and_missing_path() {
     assert_eq!(records[0]["line_count"], 2);
     assert_eq!(records[0]["symbols"].as_array().unwrap().len(), 2);
 
-    let human_single = fastfind(dir.path(), &["map", "src/one.rs"]);
+    let human_single = ripseek(dir.path(), &["map", "src/one.rs"]);
     assert!(human_single.status.success(), "{}", stderr(&human_single));
     let human_out = stdout(&human_single);
     assert!(human_out.contains("one.rs (2 symbols)"), "{human_out}");
     assert!(human_out.contains("1 | pub fn one()"), "{human_out}");
 
     dir.write("empty.rs", "");
-    let empty_file = fastfind(dir.path(), &["map", "empty.rs", "--json"]);
+    let empty_file = ripseek(dir.path(), &["map", "empty.rs", "--json"]);
     assert!(empty_file.status.success(), "{}", stderr(&empty_file));
     let empty_records = json_lines(&empty_file);
     assert_eq!(empty_records.len(), 1, "{empty_records:?}");
@@ -252,7 +252,7 @@ fn map_handles_single_file_empty_file_empty_dir_and_missing_path() {
     assert_eq!(empty_records[0]["supported"], true);
     assert!(empty_records[0]["symbols"].as_array().unwrap().is_empty());
 
-    let human_empty = fastfind(dir.path(), &["map", "empty.rs"]);
+    let human_empty = ripseek(dir.path(), &["map", "empty.rs"]);
     assert!(human_empty.status.success(), "{}", stderr(&human_empty));
     assert!(
         stdout(&human_empty).contains("empty.rs (0 symbols)"),
@@ -261,7 +261,7 @@ fn map_handles_single_file_empty_file_empty_dir_and_missing_path() {
     );
 
     dir.write("notes.txt", "not mapped\n");
-    let unsupported = fastfind(dir.path(), &["map", "notes.txt", "--json"]);
+    let unsupported = ripseek(dir.path(), &["map", "notes.txt", "--json"]);
     assert!(unsupported.status.success(), "{}", stderr(&unsupported));
     assert!(
         stdout(&unsupported).trim().is_empty(),
@@ -269,10 +269,10 @@ fn map_handles_single_file_empty_file_empty_dir_and_missing_path() {
         stdout(&unsupported)
     );
 
-    let zero = fastfind(dir.path(), &["map", ".", "--max-lines", "0"]);
+    let zero = ripseek(dir.path(), &["map", ".", "--max-lines", "0"]);
     assert!(zero.status.success(), "{}", stderr(&zero));
     assert!(stdout(&zero).trim().is_empty(), "{}", stdout(&zero));
-    let zero_json = fastfind(dir.path(), &["map", ".", "--json", "--max-lines", "0"]);
+    let zero_json = ripseek(dir.path(), &["map", ".", "--json", "--max-lines", "0"]);
     assert!(zero_json.status.success(), "{}", stderr(&zero_json));
     assert!(
         stdout(&zero_json).trim().is_empty(),
@@ -280,7 +280,7 @@ fn map_handles_single_file_empty_file_empty_dir_and_missing_path() {
         stdout(&zero_json)
     );
 
-    let missing = fastfind(dir.path(), &["map", "does-not-exist"]);
+    let missing = ripseek(dir.path(), &["map", "does-not-exist"]);
     assert_eq!(missing.status.code(), Some(2));
     assert!(
         stderr(&missing).contains("path does not exist"),
@@ -301,9 +301,9 @@ fn map_parallel_collects_many_files_deterministically() {
         dir.write(&format!("src/file_{index:02}.rs"), source);
     }
 
-    let first = fastfind(dir.path(), &["map", ".", "--json", "--max-lines", "100"]);
+    let first = ripseek(dir.path(), &["map", ".", "--json", "--max-lines", "100"]);
     assert!(first.status.success(), "{}", stderr(&first));
-    let second = fastfind(dir.path(), &["map", ".", "--json", "--max-lines", "100"]);
+    let second = ripseek(dir.path(), &["map", ".", "--json", "--max-lines", "100"]);
     assert!(second.status.success(), "{}", stderr(&second));
     assert_eq!(
         stdout(&first),
@@ -334,7 +334,7 @@ fn map_hard_skips_directories_case_insensitively() {
     dir.write("src/target/nested_skip.rs", "pub fn skip() {}\n");
     dir.write(".git/config.rs", "pub fn skip() {}\n");
 
-    let output = fastfind(dir.path(), &["map", ".", "--json"]);
+    let output = ripseek(dir.path(), &["map", ".", "--json"]);
     assert!(output.status.success(), "{}", stderr(&output));
     let records = json_lines(&output);
     let paths: Vec<String> = records

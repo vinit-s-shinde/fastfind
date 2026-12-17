@@ -56,7 +56,7 @@ export interface EnvironmentInfo {
 	cpu?: string;
 	cpuCount?: number;
 	rustc?: string;
-	fastfind?: string;
+	ripseek?: string;
 	python?: string;
 	generatedAt?: string;
 	runUrl?: string | null;

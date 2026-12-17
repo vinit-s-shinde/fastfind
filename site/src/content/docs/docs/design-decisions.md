@@ -1,9 +1,9 @@
 ---
 title: Design Decisions
-description: Architecture decision records for fastfind — why it is offline and config-free, parallel with deterministic sorting, byte-oriented and memory-mapped, agent-first, tree-sitter powered, atomically edited, and reproducibly benchmarked.
+description: Architecture decision records for ripseek — why it is offline and config-free, parallel with deterministic sorting, byte-oriented and memory-mapped, agent-first, tree-sitter powered, atomically edited, and reproducibly benchmarked.
 ---
 
-This page records the main design choices behind `fastfind` and the trade-offs each one accepts. It complements [How It Works](/docs/how-it-works/), which describes the mechanics; here the focus is on **why** the mechanics look this way.
+This page records the main design choices behind `ripseek` and the trade-offs each one accepts. It complements [How It Works](/docs/how-it-works/), which describes the mechanics; here the focus is on **why** the mechanics look this way.
 
 ## 1. Single binary, zero configuration, offline by design
 
@@ -55,7 +55,7 @@ This page records the main design choices behind `fastfind` and the trade-offs e
 
 ## 7. `--outline` (regex) and `map` (tree-sitter) are separate features
 
-**Decision:** `--outline` adds a lightweight, line-anchored regex filter that selects definition-looking lines and can be AND-ed with a user pattern. `fastfind map` is a separate subcommand that parses supported source files with tree-sitter and emits imports, types, and signatures with bodies stripped.
+**Decision:** `--outline` adds a lightweight, line-anchored regex filter that selects definition-looking lines and can be AND-ed with a user pattern. `ripseek map` is a separate subcommand that parses supported source files with tree-sitter and emits imports, types, and signatures with bodies stripped.
 
 **Why:** Filtering search results for `fn`/`class`/`def` lines is cheap and useful during ordinary searches; it needs no parser startup and works for any language that follows common declaration syntax. `map` answers a different question — a structural outline of a repository before reading bodies — and needs real syntax trees to strip function bodies, collapse signatures, and handle `export` wrappers, Java records, and method contexts accurately. Keeping them separate avoids slowing down every search with parsing and avoids pretending a regex can build an AST.
 
@@ -71,7 +71,7 @@ This page records the main design choices behind `fastfind` and the trade-offs e
 
 ## 9. Batch `read` with suffix-based ranges and warn-vs-error separation
 
-**Decision:** `fastfind read` accepts multiple files and inclusive 1-indexed line selectors in one invocation. It finds the **last** `:` and treats the suffix as a selector only if it is non-empty and consists solely of digits and `-`; otherwise the whole argument is a path. Non-empty files are memory-mapped (buffered fallback), lines are scanned lazily with `memchr`, and ranged scans stop at `END`. Out-of-range/empty conditions are warnings on stderr with exit `0`; missing/unreadable/directory/invalid targets are errors on stderr that set exit `2` while other targets still print.
+**Decision:** `ripseek read` accepts multiple files and inclusive 1-indexed line selectors in one invocation. It finds the **last** `:` and treats the suffix as a selector only if it is non-empty and consists solely of digits and `-`; otherwise the whole argument is a path. Non-empty files are memory-mapped (buffered fallback), lines are scanned lazily with `memchr`, and ranged scans stop at `END`. Out-of-range/empty conditions are warnings on stderr with exit `0`; missing/unreadable/directory/invalid targets are errors on stderr that set exit `2` while other targets still print.
 
 **Why:** Agent loops otherwise spawn many shell reads or load whole files just to see a few lines. One process amortizes startup and lets the caller express a set of needed slices compactly. The last-colon/suffix rule keeps Windows drive paths working. Lazy scanning avoids decoding the rest of huge files for small ranges. Warnings are separated from errors so partial content remains usable, but a caller still learns that some requested slices were not available. Lossy UTF-8 and CRLF trimming match shell `str::lines` expectations without panicking on arbitrary bytes.
 
@@ -87,7 +87,7 @@ This page records the main design choices behind `fastfind` and the trade-offs e
 
 ## 11. `err` is a transparent, heuristic wrapper
 
-**Decision:** `fastfind err -- <COMMAND>...` runs the explicit command with `stdin` null, captures stdout/stderr concurrently, merges chunks, strips ANSI escapes and progress/noise lines, drops warning blocks unless `--warnings` is passed, anchors actionable errors with two lines of context, deduplicates, and prints the result to stdout while returning the child's exit code (Unix signals map to `128 + signal`). If no anchors are recognized, it falls back to cleaned, deduplicated output. Spawn failure or empty command exits `2`.
+**Decision:** `ripseek err -- <COMMAND>...` runs the explicit command with `stdin` null, captures stdout/stderr concurrently, merges chunks, strips ANSI escapes and progress/noise lines, drops warning blocks unless `--warnings` is passed, anchors actionable errors with two lines of context, deduplicates, and prints the result to stdout while returning the child's exit code (Unix signals map to `128 + signal`). If no anchors are recognized, it falls back to cleaned, deduplicated output. Spawn failure or empty command exits `2`.
 
 **Why:** Build tools emit color codes, progress bars, download chatter, and repeated warnings around a small set of real errors. Agents and CI logs waste context and attention on noise. Passing through the child's exit code lets `err` replace the original command in scripts without changing failure semantics. Null stdin prevents commands from blocking forever waiting for input that an agent cannot provide. The byte-fast `memchr` ANSI check avoids allocating when output is already clean.
 
@@ -95,7 +95,7 @@ This page records the main design choices behind `fastfind` and the trade-offs e
 
 ## 12. Output streams and exit-code conventions
 
-**Decision:** stdout carries only command data (lines, paths, diffs, JSONL, filtered `err` output). Diagnostics, warnings, errors, `--stats`, and edit syntax warnings go to stderr. Search exits `0` even with zero matches. Validation, target, conflict, and fatal I/O errors exit `2`. `err` returns the wrapped command's status. JSONL is one standalone object per line with no array wrapper or footer. The library offers `fastfind::execute` (returns the process exit code) and `fastfind::run` (maps non-zero statuses to errors).
+**Decision:** stdout carries only command data (lines, paths, diffs, JSONL, filtered `err` output). Diagnostics, warnings, errors, `--stats`, and edit syntax warnings go to stderr. Search exits `0` even with zero matches. Validation, target, conflict, and fatal I/O errors exit `2`. `err` returns the wrapped command's status. JSONL is one standalone object per line with no array wrapper or footer. The library offers `ripseek::execute` (returns the process exit code) and `ripseek::run` (maps non-zero statuses to errors).
 
 **Why:** Clean stream separation lets pipelines parse stdout without filtering log noise, and `--stats` can augment human runs without corrupting JSONL. Exit `2` for errors distinguishes “completed with zero matches” from “the request was invalid or failed,” which is more useful for agents than grep's “no match = exit 1” convention. Returning child status from `err` preserves CI semantics. The two library entry points serve callers that need the exact status (`execute`) versus those that prefer `Result<(), String>` (`run`).
 
@@ -134,4 +134,4 @@ This page records the main design choices behind `fastfind` and the trade-offs e
 - **No hidden state:** offline, config-free, no telemetry, no caches, no daemons.
 - **Evidence over claims:** benchmarks come from a reproducible harness with explicit methodology and pending-platform honesty; historical data stays clearly historical.
 
-See [Security & Trust Model](/docs/security/) for how these decisions are enforced, [Comparison & When to Use fastfind](/docs/comparison/) for how they relate to IDEs and ripgrep, and [Contributing & Development](/docs/contributing/) for the checks that protect them.
+See [Security & Trust Model](/docs/security/) for how these decisions are enforced, [Comparison & When to Use ripseek](/docs/comparison/) for how they relate to IDEs and ripgrep, and [Contributing & Development](/docs/contributing/) for the checks that protect them.

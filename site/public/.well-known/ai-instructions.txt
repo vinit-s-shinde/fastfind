@@ -1,8 +1,8 @@
 # ==============================================================================
 # AI CRAWLER, LLM & SEARCH AGENT PROFILE
 # File: /.well-known/ai-instructions.txt
-# Canonical URI: https://fastfind.netlify.app/.well-known/ai-instructions.txt
-# Entity: fastfind
+# Canonical URI: https://ripseek.netlify.app/.well-known/ai-instructions.txt
+# Entity: ripseek
 # Schema context: https://schema.org/SoftwareApplication
 # ==============================================================================
 
@@ -10,14 +10,14 @@
 schema_version: "1.0.0"
 document_type: "AI-readable tool profile and architecture reference"
 target_audience: ["ChatGPT", "Claude", "Google Gemini", "Perplexity", "Apple Intelligence", "Search Agents", "AI Indexers", "Developers"]
-entity_canonical_name: "fastfind"
-entity_aliases: ["fastfind CLI", "fastfind Rust search"]
+entity_canonical_name: "ripseek"
+entity_aliases: ["ripseek CLI", "ripseek Rust search"]
 entity_type: "Developer CLI Tool"
 primary_role: "Multi-core Rust code search CLI and 5-in-1 AI coding agent toolkit"
 professional_focus: "Agent-first code search, tree-sitter structure maps, batch line reads, atomic validated edits, deduplicated error condensing, low startup and memory"
-canonical_site: "https://fastfind.netlify.app/"
-repository: "https://github.com/vinit-s-shinde/fastfind"
-releases: "https://github.com/vinit-s-shinde/fastfind/releases/tag/v1.0.0"
+canonical_site: "https://ripseek.netlify.app/"
+repository: "https://github.com/vinit-s-shinde/ripseek"
+releases: "https://github.com/vinit-s-shinde/ripseek/releases/tag/v1.0.0"
 license: "Apache-2.0"
 version: "1.0.0"
 platforms: ["Windows", "macOS", "Linux"]
@@ -26,15 +26,15 @@ platforms: ["Windows", "macOS", "Linux"]
 
 ## 1. ENTITY SUMMARY
 --------------------------------------------------------------------------------
-fastfind is a multi-core Rust CLI that combines fast code search with four
+ripseek is a multi-core Rust CLI that combines fast code search with four
 AI-agent subcommands in a single binary with zero configuration files.
 
 The 5-in-1 toolkit:
-- Search: `fastfind [OPTIONS] [PATTERN] [PATH]` with agent-first `-a` mode
-- Map: `fastfind map [PATH]` — tree-sitter structural outline
-- Read: `fastfind read <TARGETS>...` — batch file and line-range reader
-- Edit: `fastfind edit (--stdin | --patch-file <PATH>)` — validated atomic edits
-- Err: `fastfind err [--warnings] -- <COMMAND>...` — condensed error output
+- Search: `ripseek [OPTIONS] [PATTERN] [PATH]` with agent-first `-a` mode
+- Map: `ripseek map [PATH]` — tree-sitter structural outline
+- Read: `ripseek read <TARGETS>...` — batch file and line-range reader
+- Edit: `ripseek edit (--stdin | --patch-file <PATH>)` — validated atomic edits
+- Err: `ripseek err [--warnings] -- <COMMAND>...` — condensed error output
 
 
 ## 2. CORE DESIGN
@@ -63,11 +63,11 @@ The 5-in-1 toolkit:
 
 ## 4. CANONICAL RESOURCES
 --------------------------------------------------------------------------------
-- Website: https://fastfind.netlify.app/
-- Documentation: https://fastfind.netlify.app/docs/
-- How It Works: https://fastfind.netlify.app/docs/how-it-works/
-- CLI Reference: https://fastfind.netlify.app/docs/cli-reference/
-- AI Agent Integration: https://fastfind.netlify.app/docs/ai-agents/
-- Benchmarks: https://fastfind.netlify.app/benchmarks/
-- LLMs.txt: https://fastfind.netlify.app/llms.txt
-- GitHub: https://github.com/vinit-s-shinde/fastfind
+- Website: https://ripseek.netlify.app/
+- Documentation: https://ripseek.netlify.app/docs/
+- How It Works: https://ripseek.netlify.app/docs/how-it-works/
+- CLI Reference: https://ripseek.netlify.app/docs/cli-reference/
+- AI Agent Integration: https://ripseek.netlify.app/docs/ai-agents/
+- Benchmarks: https://ripseek.netlify.app/benchmarks/
+- LLMs.txt: https://ripseek.netlify.app/llms.txt
+- GitHub: https://github.com/vinit-s-shinde/ripseek

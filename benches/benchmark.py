@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Cross-platform benchmark harness for fastfind.
+"""Cross-platform benchmark harness for ripseek.
 
 The harness has two modes:
 
-    python benches/benchmark.py run   --binary target/release/fastfind
+    python benches/benchmark.py run   --binary target/release/ripseek
     python benches/benchmark.py merge --input-dir bench-results
 
 ``run`` generates a deterministic mixed-size corpus, measures warm startup,
@@ -819,7 +819,7 @@ def resolve_binary(raw: str) -> Path:
     if not path.is_absolute():
         path = (Path.cwd() / path).resolve()
     if not path.exists():
-        raise SystemExit(f"fastfind binary not found: {path}")
+        raise SystemExit(f"ripseek binary not found: {path}")
     return path
 
 
@@ -880,7 +880,7 @@ def rust_version() -> str:
         return "unknown"
 
 
-def fastfind_version(binary: Path) -> str:
+def ripseek_version(binary: Path) -> str:
     try:
         return subprocess.check_output(
             [str(binary), "--version"], text=True, stderr=subprocess.DEVNULL
@@ -902,8 +902,8 @@ def powershell_command() -> list[str] | None:
 def startup_cases(binary: Path) -> list[dict[str, Any]]:
     cases: list[dict[str, Any]] = [
         {
-            "id": "fastfind_version",
-            "tool": "fastfind",
+            "id": "ripseek_version",
+            "tool": "ripseek",
             "mode": "--version",
             "command": [str(binary), "--version"],
             "family": "startup",
@@ -922,7 +922,7 @@ def startup_cases(binary: Path) -> list[dict[str, Any]]:
                     "command": [*shell, "exit"],
                     "family": "startup",
                     "baseline": False,
-                    "compareTo": "fastfind_version",
+                    "compareTo": "ripseek_version",
                 }
             )
         if shutil.which("powershell") and not any(
@@ -942,7 +942,7 @@ def startup_cases(binary: Path) -> list[dict[str, Any]]:
                     ],
                     "family": "startup",
                     "baseline": False,
-                    "compareTo": "fastfind_version",
+                    "compareTo": "ripseek_version",
                 }
             )
     else:
@@ -954,7 +954,7 @@ def startup_cases(binary: Path) -> list[dict[str, Any]]:
                 "command": ["grep", "--version"],
                 "family": "startup",
                 "baseline": False,
-                "compareTo": "fastfind_version",
+                "compareTo": "ripseek_version",
             }
         )
     return cases
@@ -963,26 +963,26 @@ def startup_cases(binary: Path) -> list[dict[str, Any]]:
 def search_cases(binary: Path) -> list[dict[str, Any]]:
     cases: list[dict[str, Any]] = [
         {
-            "id": "ff_agent",
-            "tool": "fastfind",
+            "id": "rs_agent",
+            "tool": "ripseek",
             "mode": "-a -F (agent, capped 100)",
             "command": [str(binary), "-a", "-F", TOKEN, "."],
             "family": "agent",
             "baseline": True,
-            "compareTo": "ff_count_literal",
+            "compareTo": "rs_count_literal",
             "note": "Early-exit mode; compare with the full count row, not as identical work.",
         },
         {
-            "id": "ff_count_literal",
-            "tool": "fastfind",
+            "id": "rs_count_literal",
+            "tool": "ripseek",
             "mode": "-c -F (count, literal)",
             "command": [str(binary), "-c", "-F", TOKEN, "."],
             "family": "literal",
             "baseline": True,
         },
         {
-            "id": "ff_count_literal_no_ignore",
-            "tool": "fastfind",
+            "id": "rs_count_literal_no_ignore",
+            "tool": "ripseek",
             "mode": "-c -F --no-ignore",
             "command": [str(binary), "-c", "-F", TOKEN, "--no-ignore", "."],
             "family": "literal_full",
@@ -990,16 +990,16 @@ def search_cases(binary: Path) -> list[dict[str, Any]]:
             "note": "Same file set as the OS built-ins: ignored dependency trees included.",
         },
         {
-            "id": "ff_count_regex",
-            "tool": "fastfind",
+            "id": "rs_count_regex",
+            "tool": "ripseek",
             "mode": "-c (complex regex)",
             "command": [str(binary), "-c", REGEX, "."],
             "family": "regex",
             "baseline": True,
         },
         {
-            "id": "ff_count_ext",
-            "tool": "fastfind",
+            "id": "rs_count_ext",
+            "tool": "ripseek",
             "mode": "-c -e rs -F (extension filter)",
             "command": [str(binary), "-c", "-e", "rs", "-F", TOKEN, "."],
             "family": "ext",
@@ -1017,7 +1017,7 @@ def search_cases(binary: Path) -> list[dict[str, Any]]:
                     "command": ["findstr", "/S", "/N", f"/C:{TOKEN}", "*"],
                     "family": "literal",
                     "baseline": False,
-                    "compareTo": "ff_count_literal",
+                    "compareTo": "rs_count_literal",
                     "note": "Not ignore-aware; scans node_modules and target too.",
                 },
             ]
@@ -1036,7 +1036,7 @@ def search_cases(binary: Path) -> list[dict[str, Any]]:
                     ],
                     "family": "literal",
                     "baseline": False,
-                    "compareTo": "ff_count_literal",
+                    "compareTo": "rs_count_literal",
                     "note": "Not ignore-aware; scans node_modules and target too.",
                 }
             )
@@ -1051,7 +1051,7 @@ def search_cases(binary: Path) -> list[dict[str, Any]]:
                     ],
                     "family": "regex",
                     "baseline": False,
-                    "compareTo": "ff_count_regex",
+                    "compareTo": "rs_count_regex",
                     "note": "Not ignore-aware; scans node_modules and target too.",
                 }
             )
@@ -1065,7 +1065,7 @@ def search_cases(binary: Path) -> list[dict[str, Any]]:
                     "command": ["grep", "-rcF", TOKEN, "."],
                     "family": "literal",
                     "baseline": False,
-                    "compareTo": "ff_count_literal",
+                    "compareTo": "rs_count_literal",
                     "note": "Not ignore-aware; scans node_modules and target too.",
                 },
                 {
@@ -1075,7 +1075,7 @@ def search_cases(binary: Path) -> list[dict[str, Any]]:
                     "command": ["grep", "-rcE", GREP_REGEX, "."],
                     "family": "regex",
                     "baseline": False,
-                    "compareTo": "ff_count_regex",
+                    "compareTo": "rs_count_regex",
                     "note": "Not ignore-aware; scans node_modules and target too.",
                 },
             ]
@@ -1086,16 +1086,16 @@ def search_cases(binary: Path) -> list[dict[str, Any]]:
 def map_cases(binary: Path) -> list[dict[str, Any]]:
     cases: list[dict[str, Any]] = [
         {
-            "id": "ff_map_text",
-            "tool": "fastfind",
+            "id": "rs_map_text",
+            "tool": "ripseek",
             "mode": "map --max-lines 300",
             "command": [str(binary), "map", ".", "--max-lines", "300"],
             "family": "map",
             "baseline": True,
         },
         {
-            "id": "ff_map_json",
-            "tool": "fastfind",
+            "id": "rs_map_json",
+            "tool": "ripseek",
             "mode": "map --json --max-lines 300",
             "command": [str(binary), "map", ".", "--json", "--max-lines", "300"],
             "family": "map_json",
@@ -1127,7 +1127,7 @@ def map_cases(binary: Path) -> list[dict[str, Any]]:
                 ],
                 "family": "map",
                 "baseline": False,
-                "compareTo": "ff_map_text",
+                "compareTo": "rs_map_text",
                 "note": "Line-oriented approximation; no AST, no signatures, no bodies stripped.",
             }
         )
@@ -1145,7 +1145,7 @@ def map_cases(binary: Path) -> list[dict[str, Any]]:
                     ],
                     "family": "map",
                     "baseline": False,
-                    "compareTo": "ff_map_text",
+                    "compareTo": "rs_map_text",
                     "note": "Line-oriented approximation; no AST, no signatures, no bodies stripped.",
                 }
             )
@@ -1177,7 +1177,7 @@ def map_cases(binary: Path) -> list[dict[str, Any]]:
                 ],
                 "family": "map",
                 "baseline": False,
-                "compareTo": "ff_map_text",
+                "compareTo": "rs_map_text",
                 "note": "Line-oriented approximation; no AST, no signatures, no bodies stripped.",
             }
         )
@@ -1199,16 +1199,16 @@ def read_cases(binary: Path, targets: Sequence[dict[str, Any]]) -> list[dict[str
     specs = [f"{target['path']}:{target['start']}-{target['end']}" for target in targets]
     cases: list[dict[str, Any]] = [
         {
-            "id": "ff_read_text",
-            "tool": "fastfind",
+            "id": "rs_read_text",
+            "tool": "ripseek",
             "mode": f"read <{len(specs)} targets>",
             "command": [str(binary), "read", *specs],
             "family": "read",
             "baseline": True,
         },
         {
-            "id": "ff_read_json",
-            "tool": "fastfind",
+            "id": "rs_read_json",
+            "tool": "ripseek",
             "mode": f"read --json <{len(specs)} targets>",
             "command": [str(binary), "read", "--json", *specs],
             "family": "read_json",
@@ -1238,7 +1238,7 @@ def read_cases(binary: Path, targets: Sequence[dict[str, Any]]) -> list[dict[str
                     "command": [*shell, script],
                     "family": "read",
                     "baseline": False,
-                    "compareTo": "ff_read_text",
+                    "compareTo": "rs_read_text",
                     "note": "One shell process; each file is read with Get-Content.",
                 }
             )
@@ -1256,7 +1256,7 @@ def read_cases(binary: Path, targets: Sequence[dict[str, Any]]) -> list[dict[str
                 "command": ["bash", "-c", "\n".join(lines)],
                 "family": "read",
                 "baseline": False,
-                "compareTo": "ff_read_text",
+                "compareTo": "rs_read_text",
                 "note": "One shell process; one sed invocation per file.",
             }
         )
@@ -1281,7 +1281,7 @@ def environment_info(binary: Path) -> dict[str, Any]:
         "cpu": cpu_label(),
         "cpuCount": os.cpu_count(),
         "rustc": rust_version(),
-        "fastfind": fastfind_version(binary),
+        "ripseek": ripseek_version(binary),
         "python": platform.python_version(),
         "generatedAt": utc_now(),
         "runUrl": os.environ.get("BENCHMARK_RUN_URL"),
@@ -1543,7 +1543,7 @@ def render_rows(rows: Sequence[dict[str, Any]], include_command: bool = False) -
         "| " + " | ".join(separator) + " |",
     ]
     for row in rows:
-        tool = f"**{row['tool']}**" if row.get("tool") == "fastfind" else row.get("tool", "?")
+        tool = f"**{row['tool']}**" if row.get("tool") == "ripseek" else row.get("tool", "?")
         mode = f"`{row.get('mode', '')}`"
         values = [tool, mode]
         if include_command:
@@ -1575,12 +1575,12 @@ def render_environment(env: dict[str, Any]) -> list[str]:
         f"## {label} (`{runner}`)",
         "",
         f"- **CPU:** {environment.get('cpu', 'unknown')} ({environment.get('cpuCount', '?')} logical cores)",
-        f"- **Toolchain:** {environment.get('rustc', 'unknown')} · {environment.get('fastfind', 'fastfind')}",
+        f"- **Toolchain:** {environment.get('rustc', 'unknown')} · {environment.get('ripseek', 'ripseek')}",
         f"- **Measured:** {env.get('generatedAt', 'unknown')}",
         "",
         "### Startup and memory",
         "",
-        "Ten warm runs of `fastfind --version` versus the host shell or `grep --version`. Median wall-clock time; peak memory is the OS-reported peak working set (Windows) or maximum RSS (Unix).",
+        "Ten warm runs of `ripseek --version` versus the host shell or `grep --version`. Median wall-clock time; peak memory is the OS-reported peak working set (Windows) or maximum RSS (Unix).",
         "",
     ]
     lines.extend(render_rows(env.get("startup", [])))
@@ -1589,7 +1589,7 @@ def render_environment(env: dict[str, Any]) -> list[str]:
     lines.extend(
         [
             "",
-            "> `fastfind` rows respect `.gitignore` unless `--no-ignore` is shown. The OS built-ins are not ignore-aware, so their timings include `node_modules/`, `target/`, and `dist/`. Agent mode (`-a`) stops after the default 100-result cap, so compare it with the full count row as a different workload.",
+            "> `ripseek` rows respect `.gitignore` unless `--no-ignore` is shown. The OS built-ins are not ignore-aware, so their timings include `node_modules/`, `target/`, and `dist/`. Agent mode (`-a`) stops after the default 100-result cap, so compare it with the full count row as a different workload.",
             "",
             "### Map",
             "",
@@ -1622,7 +1622,7 @@ def render_markdown(summary: dict[str, Any]) -> str:
     total_mb = corpus.get("totalBytes", 0) / (1024 * 1024)
     source_lines = corpus.get("sourceLines", 0)
     lines = [
-        "# fastfind Benchmarks",
+        "# ripseek Benchmarks",
         "",
         "Cross-platform, end-to-end benchmarks generated by [`benches/benchmark.py`](benches/benchmark.py) locally and on GitHub Actions runners. The same JSON summary drives this file and the [benchmarks page](site/src/pages/benchmarks/index.astro).",
         "",
@@ -1668,7 +1668,7 @@ def render_markdown(summary: dict[str, Any]) -> str:
             "- **Search, map, read:** one warm-up run, then the configured number of runs (default three); the median is reported.",
             "- **Peak memory:** `PeakWorkingSetSize` on Windows and `ru_maxrss` from `wait4` on macOS/Linux. Values are per measured process; shell baselines include the shell process.",
             "- **End-to-end commands:** every row includes process startup, traversal, matching, and output formatting. Output is discarded to `/dev/null` (or `NUL`) so the comparison is not dominated by terminal rendering.",
-            "- **OS built-ins are not ignore-aware:** `findstr`, PowerShell `Select-String`, and `grep -r` scan `node_modules/`, `target/`, and `dist/` too. The `fastfind --no-ignore` row shows the same file set for a like-for-like throughput comparison.",
+            "- **OS built-ins are not ignore-aware:** `findstr`, PowerShell `Select-String`, and `grep -r` scan `node_modules/`, `target/`, and `dist/` too. The `ripseek --no-ignore` row shows the same file set for a like-for-like throughput comparison.",
             "- **`-a` is an early-exit mode:** it stops at 100 results by default, so its time is not directly comparable to a full-corpus count.",
             "- **Runners vary:** hardware and runner load change between machines; GitHub-hosted runners also share hosts. Treat small differences as noise and compare orders of magnitude, not single-digit percentages.",
             "",
@@ -1711,10 +1711,10 @@ def render_markdown(summary: dict[str, Any]) -> str:
             "cargo build --release",
             "",
             "# Full run (Windows, macOS, or Linux)",
-            "python3 benches/benchmark.py run --binary target/release/fastfind",
+            "python3 benches/benchmark.py run --binary target/release/ripseek",
             "",
             "# Quick smoke run while editing the harness",
-            "python3 benches/benchmark.py run --binary target/release/fastfind --quick",
+            "python3 benches/benchmark.py run --binary target/release/ripseek --quick",
             "",
             "# Merge per-OS results and regenerate BENCHMARKS.md + site data",
             "python3 benches/benchmark.py merge --input-dir bench-results",
@@ -1779,10 +1779,10 @@ def build_parser() -> argparse.ArgumentParser:
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     run = subparsers.add_parser("run", help="Generate the corpus and benchmark the host OS")
-    run.add_argument("--binary", default="target/release/fastfind", help="Path to the fastfind binary")
+    run.add_argument("--binary", default="target/release/ripseek", help="Path to the ripseek binary")
     run.add_argument(
         "--corpus-dir",
-        default=os.environ.get("FASTFIND_BENCH_CORPUS", "target/bench-corpus"),
+        default=os.environ.get("RIPSEEK_BENCH_CORPUS", "target/bench-corpus"),
         help="Corpus directory (default: target/bench-corpus)",
     )
     run.add_argument(

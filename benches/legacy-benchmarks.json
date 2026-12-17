@@ -1,17 +1,17 @@
 {
   "label": "Previous 100,000-file corpus (v1.0.0)",
   "workflow": ".github/workflows/benchmark.yml",
-  "runUrl": "https://github.com/vinit-s-shinde/fastfind/actions/runs/49346418353",
+  "runUrl": "https://github.com/vinit-s-shinde/ripseek/actions/runs/49346418353",
   "corpus": "50,000 multi-language source files, 50,000 ignored node_modules files, 10 large ~2 MB files, 20 binary blobs",
   "environments": [
     {
       "os": "windows",
       "label": "Windows (windows-latest)",
       "rows": [
-        { "tool": "fastfind", "mode": "-c -F (count, literal)", "time": "3,028.32 ms", "comparison": "1.0x baseline" },
-        { "tool": "fastfind", "mode": "-c (complex regex)", "time": "2,769.53 ms", "comparison": "—" },
-        { "tool": "fastfind", "mode": "-c -e rs -F (ext filter)", "time": "484.49 ms", "comparison": "6.3x faster (filtered)" },
-        { "tool": "fastfind", "mode": "-a -F (agent, capped 100)", "time": "11.82 ms", "comparison": "3,827x faster than findstr" },
+        { "tool": "ripseek", "mode": "-c -F (count, literal)", "time": "3,028.32 ms", "comparison": "1.0x baseline" },
+        { "tool": "ripseek", "mode": "-c (complex regex)", "time": "2,769.53 ms", "comparison": "—" },
+        { "tool": "ripseek", "mode": "-c -e rs -F (ext filter)", "time": "484.49 ms", "comparison": "6.3x faster (filtered)" },
+        { "tool": "ripseek", "mode": "-a -F (agent, capped 100)", "time": "11.82 ms", "comparison": "3,827x faster than findstr" },
         { "tool": "PowerShell", "mode": "Get-ChildItem | Select-String", "time": "16,856.22 ms", "comparison": "5.6x slower" },
         { "tool": "findstr", "mode": "/S /N /C", "time": "45,237.65 ms", "comparison": "14.9x slower" }
       ]
@@ -20,10 +20,10 @@
       "os": "macos",
       "label": "macOS (macos-latest)",
       "rows": [
-        { "tool": "fastfind", "mode": "-c -F (count, literal)", "time": "8,183.21 ms", "comparison": "1.0x baseline" },
-        { "tool": "fastfind", "mode": "-c (complex regex)", "time": "6,345.14 ms", "comparison": "—" },
-        { "tool": "fastfind", "mode": "-c -e rs -F (ext filter)", "time": "551.93 ms", "comparison": "14.8x faster (filtered)" },
-        { "tool": "fastfind", "mode": "-a -F (agent, capped 100)", "time": "10.94 ms", "comparison": "1,307x faster than grep -rnF" },
+        { "tool": "ripseek", "mode": "-c -F (count, literal)", "time": "8,183.21 ms", "comparison": "1.0x baseline" },
+        { "tool": "ripseek", "mode": "-c (complex regex)", "time": "6,345.14 ms", "comparison": "—" },
+        { "tool": "ripseek", "mode": "-c -e rs -F (ext filter)", "time": "551.93 ms", "comparison": "14.8x faster (filtered)" },
+        { "tool": "ripseek", "mode": "-a -F (agent, capped 100)", "time": "10.94 ms", "comparison": "1,307x faster than grep -rnF" },
         { "tool": "grep", "mode": "-rnF (literal)", "time": "14,308.33 ms", "comparison": "1.7x slower" },
         { "tool": "grep", "mode": "-rnE (regex)", "time": "28,431.99 ms", "comparison": "4.5x slower (vs regex)" }
       ]

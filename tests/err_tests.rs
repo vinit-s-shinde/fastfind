@@ -1,6 +1,6 @@
 mod common;
 
-use common::{fastfind, stderr, stdout, TestDir};
+use common::{ripseek, stderr, stdout, TestDir};
 
 #[test]
 fn err_filters_groups_and_preserves_exit_code() {
@@ -110,20 +110,20 @@ fn run_err(dir: &TestDir, options: &[&str], command: &[String]) -> std::process:
     args.extend_from_slice(options);
     args.push("--");
     args.extend(command.iter().map(String::as_str));
-    fastfind(dir.path(), &args)
+    ripseek(dir.path(), &args)
 }
 
 #[test]
 fn err_reports_spawn_failure_and_handles_quiet_outcomes() {
     let dir = TestDir::new();
 
-    let missing = fastfind(dir.path(), &["err", "--", "fastfind-no-such-command-xyz"]);
+    let missing = ripseek(dir.path(), &["err", "--", "ripseek-no-such-command-xyz"]);
     assert_eq!(missing.status.code(), Some(2));
     assert!(stdout(&missing).is_empty(), "{}", stdout(&missing));
     let missing_err = stderr(&missing);
     assert!(missing_err.contains("failed to run"), "{missing_err}");
     assert!(
-        missing_err.contains("fastfind-no-such-command-xyz"),
+        missing_err.contains("ripseek-no-such-command-xyz"),
         "{missing_err}"
     );
 

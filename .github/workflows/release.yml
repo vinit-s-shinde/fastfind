@@ -52,17 +52,17 @@ jobs:
       - name: Build release binary
         run: cargo build --release --target x86_64-pc-windows-msvc
 
-      - name: Upload fastfind.exe artifact
+      - name: Upload ripseek.exe artifact
         uses: actions/upload-artifact@v6
         with:
-          name: fastfind-windows-x86_64
-          path: target/x86_64-pc-windows-msvc/release/fastfind.exe
+          name: ripseek-windows-x86_64
+          path: target/x86_64-pc-windows-msvc/release/ripseek.exe
 
       - name: Attach Windows binary to Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: target/x86_64-pc-windows-msvc/release/fastfind.exe
+          files: target/x86_64-pc-windows-msvc/release/ripseek.exe
           generate_release_notes: true
           fail_on_unmatched_files: true
 
@@ -93,17 +93,59 @@ jobs:
         run: cargo build --release
 
       - name: Rename macOS binary
-        run: cp target/release/fastfind target/release/fastfind-macos
+        run: cp target/release/ripseek target/release/ripseek-macos
 
       - name: Upload macOS artifact
         uses: actions/upload-artifact@v6
         with:
-          name: fastfind-macos
-          path: target/release/fastfind-macos
+          name: ripseek-macos
+          path: target/release/ripseek-macos
 
       - name: Attach macOS binary to Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: target/release/fastfind-macos
+          files: target/release/ripseek-macos
+          fail_on_unmatched_files: true
+
+  build-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo dependencies
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/bin/
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+            target/
+          key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.toml') }}
+
+      - name: Run tests
+        run: cargo test --locked || cargo test
+
+      - name: Build release binary
+        run: cargo build --release
+
+      - name: Rename Linux binary
+        run: cp target/release/ripseek target/release/ripseek-linux
+
+      - name: Upload Linux artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: ripseek-linux
+          path: target/release/ripseek-linux
+
+      - name: Attach Linux binary to Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: target/release/ripseek-linux
           fail_on_unmatched_files: true

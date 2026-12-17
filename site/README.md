@@ -1,6 +1,6 @@
-# fastfind website
+# ripseek website
 
-Marketing and documentation site for [fastfind](https://github.com/vinit-s-shinde/fastfind), built with [Astro](https://astro.build) and [Starlight](https://starlight.astro.build).
+Marketing and documentation site for [ripseek](https://github.com/vinit-s-shinde/ripseek), built with [Astro](https://astro.build) and [Starlight](https://starlight.astro.build).
 
 ## Development
 

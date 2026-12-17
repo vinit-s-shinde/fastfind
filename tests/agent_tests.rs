@@ -1,6 +1,6 @@
 mod common;
 
-use common::{fastfind, json_lines, non_empty_lines, stdout, TestDir};
+use common::{json_lines, non_empty_lines, ripseek, stdout, TestDir};
 use std::collections::HashSet;
 
 #[test]
@@ -11,7 +11,7 @@ fn context_lines_include_surrounding_lines() {
         "alpha\none\nmatch here\nthree\nfour\nmatch again\nsix\n",
     );
 
-    let output = fastfind(dir.path(), &["-F", "-C", "1", "match", "."]);
+    let output = ripseek(dir.path(), &["-F", "-C", "1", "match", "."]);
     assert!(output.status.success());
     let out = stdout(&output);
     assert!(out.contains("ctx.txt-2- one"), "{out}");
@@ -32,7 +32,7 @@ fn context_lines_do_not_count_toward_max_results() {
         "alpha\none\nmatch here\nthree\nfour\nmatch again\nsix\n",
     );
 
-    let output = fastfind(dir.path(), &["-F", "-C", "1", "-m", "1", "match", "."]);
+    let output = ripseek(dir.path(), &["-F", "-C", "1", "-m", "1", "match", "."]);
     assert!(output.status.success());
     let out = stdout(&output);
     assert!(out.contains("ctx.txt:3: match here"), "{out}");
@@ -46,7 +46,7 @@ fn context_groups_are_separated_when_disjoint() {
     let dir = TestDir::new();
     dir.write("ctx.txt", "one\nmatch\ntwo\nthree\nfour\nmatch\nfive\n");
 
-    let output = fastfind(dir.path(), &["-F", "-C", "0", "match", "."]);
+    let output = ripseek(dir.path(), &["-F", "-C", "0", "match", "."]);
     assert!(output.status.success());
     let out = stdout(&output);
     assert!(out.contains("--"), "{out}");
@@ -57,7 +57,7 @@ fn agent_mode_context_is_trimmed_and_compact() {
     let dir = TestDir::new();
     dir.write("ctx.txt", "  before  \n   match here   \n  after  \n");
 
-    let output = fastfind(dir.path(), &["-a", "-F", "-C", "1", "match", "."]);
+    let output = ripseek(dir.path(), &["-a", "-F", "-C", "1", "match", "."]);
     assert!(output.status.success());
     let out = stdout(&output);
     assert!(out.contains("ctx.txt:1-before"), "{out}");
@@ -71,7 +71,7 @@ fn json_output_is_valid_jsonl() {
     let dir = TestDir::new();
     dir.write("data.txt", "needle\nhaystack needle\n");
 
-    let output = fastfind(dir.path(), &["-F", "--json", "needle", "."]);
+    let output = ripseek(dir.path(), &["-F", "--json", "needle", "."]);
     assert!(output.status.success());
     let records = json_lines(&output);
     assert_eq!(records.len(), 2);
@@ -88,7 +88,7 @@ fn json_output_marks_context_records() {
     let dir = TestDir::new();
     dir.write("ctx.txt", "before\nneedle\nafter\n");
 
-    let output = fastfind(dir.path(), &["-F", "--json", "-C", "1", "needle", "."]);
+    let output = ripseek(dir.path(), &["-F", "--json", "-C", "1", "needle", "."]);
     assert!(output.status.success());
     let records = json_lines(&output);
     assert_eq!(records.len(), 3);
@@ -105,7 +105,7 @@ fn json_output_for_file_hits() {
     let dir = TestDir::new();
     dir.write("main.rs", "fn main() {}\n");
 
-    let output = fastfind(dir.path(), &["-f", "-F", "--json", "main.rs", "."]);
+    let output = ripseek(dir.path(), &["-f", "-F", "--json", "main.rs", "."]);
     assert!(output.status.success());
     let records = json_lines(&output);
     assert_eq!(records.len(), 1);
@@ -119,7 +119,7 @@ fn max_results_slots_are_released_when_binary_files_are_skipped() {
     dir.write("a_binary.bin", b"needle\nmore\0binary\n".as_slice());
     dir.write("b_plain.txt", "needle\n");
 
-    let output = fastfind(
+    let output = ripseek(
         dir.path(),
         &["-a", "-F", "--sort", "-m", "2", "needle", "."],
     );
@@ -140,7 +140,7 @@ fn parallel_context_groups_stay_contiguous_per_file() {
         );
     }
 
-    let output = fastfind(dir.path(), &["-a", "-F", "-C", "1", "needle", "."]);
+    let output = ripseek(dir.path(), &["-a", "-F", "-C", "1", "needle", "."]);
     assert!(output.status.success());
     let out = stdout(&output);
 
@@ -165,7 +165,7 @@ fn agent_mode_caps_results_at_one_hundred_by_default() {
     let contents = "needle\n".repeat(150);
     dir.write("many.txt", contents);
 
-    let output = fastfind(dir.path(), &["-a", "-F", "needle", "."]);
+    let output = ripseek(dir.path(), &["-a", "-F", "needle", "."]);
     assert!(output.status.success());
     let out = stdout(&output);
     let count = out.lines().filter(|line| !line.is_empty()).count();
@@ -177,7 +177,7 @@ fn max_results_early_exit_and_zero_limit() {
     let dir = TestDir::new();
     dir.write("many.txt", "needle\n".repeat(50));
 
-    let capped = fastfind(dir.path(), &["-a", "-F", "-m", "5", "needle", "."]);
+    let capped = ripseek(dir.path(), &["-a", "-F", "-m", "5", "needle", "."]);
     assert!(capped.status.success());
     let capped_out = stdout(&capped);
     assert_eq!(
@@ -185,7 +185,7 @@ fn max_results_early_exit_and_zero_limit() {
         5
     );
 
-    let zero = fastfind(dir.path(), &["-F", "-m", "0", "needle", "."]);
+    let zero = ripseek(dir.path(), &["-F", "-m", "0", "needle", "."]);
     assert!(zero.status.success());
     let zero_out = stdout(&zero);
     assert!(!zero_out.contains("needle"), "{zero_out}");
@@ -199,7 +199,7 @@ fn files_with_matches_prints_each_path_once() {
     dir.write("b.txt", "nothing here\n");
     dir.write("c.txt", "needle here\n");
 
-    let output = fastfind(dir.path(), &["-a", "-l", "-F", "--sort", "needle", "."]);
+    let output = ripseek(dir.path(), &["-a", "-l", "-F", "--sort", "needle", "."]);
     assert!(output.status.success());
     let out = stdout(&output);
     assert_eq!(out.matches("a.txt").count(), 1, "{out}");
@@ -211,7 +211,7 @@ fn files_with_matches_prints_each_path_once() {
         "{out}"
     );
 
-    let human = fastfind(dir.path(), &["-l", "-F", "needle", "."]);
+    let human = ripseek(dir.path(), &["-l", "-F", "needle", "."]);
     assert!(human.status.success());
     assert!(
         stdout(&human).contains("2 files found"),
@@ -219,7 +219,7 @@ fn files_with_matches_prints_each_path_once() {
         stdout(&human)
     );
 
-    let json = fastfind(
+    let json = ripseek(
         dir.path(),
         &["--files-with-matches", "-F", "--json", "needle", "."],
     );
@@ -235,7 +235,7 @@ fn files_with_matches_skips_binary_files() {
     dir.write("binary.bin", b"\0needle\n".as_slice());
     dir.write("plain.txt", "needle\n");
 
-    let output = fastfind(dir.path(), &["-a", "-l", "-F", "needle", "."]);
+    let output = ripseek(dir.path(), &["-a", "-l", "-F", "needle", "."]);
     assert!(output.status.success());
     let out = stdout(&output);
     assert!(out.contains("plain.txt"), "{out}");
@@ -249,7 +249,7 @@ fn count_reports_matching_lines_per_file() {
     dir.write("b.txt", "needle\nneedle\nneedle\n");
     dir.write("c.txt", "nothing\n");
 
-    let output = fastfind(dir.path(), &["-a", "-c", "-F", "--sort", "needle", "."]);
+    let output = ripseek(dir.path(), &["-a", "-c", "-F", "--sort", "needle", "."]);
     assert!(output.status.success());
     let out = stdout(&output);
     let lines: Vec<&str> = out.lines().filter(|line| !line.is_empty()).collect();
@@ -258,7 +258,7 @@ fn count_reports_matching_lines_per_file() {
     assert!(lines[1].ends_with("b.txt:3"), "{out}");
     assert!(!out.contains("c.txt"), "{out}");
 
-    let human = fastfind(dir.path(), &["-c", "-F", "needle", "."]);
+    let human = ripseek(dir.path(), &["-c", "-F", "needle", "."]);
     assert!(human.status.success());
     assert!(
         stdout(&human).contains("5 matches found in 2 files"),
@@ -266,7 +266,7 @@ fn count_reports_matching_lines_per_file() {
         stdout(&human)
     );
 
-    let json = fastfind(dir.path(), &["-c", "-F", "--json", "needle", "."]);
+    let json = ripseek(dir.path(), &["-c", "-F", "--json", "needle", "."]);
     assert!(json.status.success());
     let records = json_lines(&json);
     assert_eq!(records.len(), 2);
@@ -284,7 +284,7 @@ fn count_skips_binary_files() {
     dir.write("binary.bin", b"needle\nmore\0binary\n".as_slice());
     dir.write("plain.txt", "needle\nneedle\n");
 
-    let output = fastfind(dir.path(), &["-a", "-c", "-F", "needle", "."]);
+    let output = ripseek(dir.path(), &["-a", "-c", "-F", "needle", "."]);
     assert!(output.status.success());
     let out = stdout(&output);
     assert!(out.contains("plain.txt:2"), "{out}");
@@ -298,7 +298,7 @@ fn file_level_modes_cap_records_at_max_results() {
         dir.write(&format!("f{index}.txt"), "needle\n");
     }
 
-    let listed = fastfind(dir.path(), &["-a", "-l", "-F", "-m", "2", "needle", "."]);
+    let listed = ripseek(dir.path(), &["-a", "-l", "-F", "-m", "2", "needle", "."]);
     assert!(listed.status.success());
     assert_eq!(
         stdout(&listed)
@@ -310,7 +310,7 @@ fn file_level_modes_cap_records_at_max_results() {
         stdout(&listed)
     );
 
-    let counted = fastfind(dir.path(), &["-a", "-c", "-F", "-m", "2", "needle", "."]);
+    let counted = ripseek(dir.path(), &["-a", "-c", "-F", "-m", "2", "needle", "."]);
     assert!(counted.status.success());
     assert_eq!(
         stdout(&counted)
@@ -331,7 +331,7 @@ fn files_without_match_lists_non_matching_files() {
     dir.write("c.txt", "also nothing\n");
     dir.write("binary.bin", b"nothing\0here\n".as_slice());
 
-    let output = fastfind(
+    let output = ripseek(
         dir.path(),
         &["-a", "--files-without-match", "-F", "--sort", "needle", "."],
     );
@@ -347,7 +347,7 @@ fn files_without_match_lists_non_matching_files() {
         stdout(&output)
     );
 
-    let json = fastfind(
+    let json = ripseek(
         dir.path(),
         &["--files-without-match", "-F", "--json", "needle", "."],
     );
@@ -356,7 +356,7 @@ fn files_without_match_lists_non_matching_files() {
     assert_eq!(records.len(), 2);
     assert!(records.iter().all(|record| record["type"] == "file"));
 
-    let human = fastfind(dir.path(), &["--files-without-match", "-F", "needle", "."]);
+    let human = ripseek(dir.path(), &["--files-without-match", "-F", "needle", "."]);
     assert!(human.status.success());
     assert!(
         stdout(&human).contains("2 files found"),
@@ -364,7 +364,7 @@ fn files_without_match_lists_non_matching_files() {
         stdout(&human)
     );
 
-    let conflicting = fastfind(
+    let conflicting = ripseek(
         dir.path(),
         &["--files-without-match", "-l", "-F", "needle", "."],
     );
@@ -380,7 +380,7 @@ fn max_tokens_stops_output_within_budget() {
     }
     dir.write("many.txt", contents);
 
-    let agent = fastfind(
+    let agent = ripseek(
         dir.path(),
         &["-a", "-F", "--max-tokens", "30", "needle", "."],
     );
@@ -395,7 +395,7 @@ fn max_tokens_stops_output_within_budget() {
     );
     assert!(!agent_out.contains("matches found"), "{agent_out}");
 
-    let json = fastfind(
+    let json = ripseek(
         dir.path(),
         &["--json", "-F", "--max-tokens", "30", "needle", "."],
     );
@@ -409,7 +409,7 @@ fn max_tokens_stops_output_within_budget() {
         stdout(&json)
     );
 
-    let human = fastfind(dir.path(), &["-F", "--max-tokens", "1000", "needle", "."]);
+    let human = ripseek(dir.path(), &["-F", "--max-tokens", "1000", "needle", "."]);
     assert!(human.status.success());
     assert!(
         !stdout(&human).contains("matches found"),
@@ -417,7 +417,7 @@ fn max_tokens_stops_output_within_budget() {
         stdout(&human)
     );
 
-    let zero = fastfind(
+    let zero = ripseek(
         dir.path(),
         &["-a", "-F", "--max-tokens", "0", "needle", "."],
     );
@@ -432,7 +432,7 @@ fn max_tokens_stops_parallel_workers_without_deadlock() {
         dir.write(&format!("f{index:03}.txt"), "needle\n".repeat(5));
     }
 
-    let output = fastfind(
+    let output = ripseek(
         dir.path(),
         &["-a", "-F", "--max-tokens", "8", "needle", "."],
     );
@@ -453,7 +453,7 @@ fn agent_mode_truncates_long_lines_around_the_match() {
     let long_line = format!("{}needle{}", "a".repeat(240), "b".repeat(240));
     dir.write("minified.js", format!("{long_line}\nshort needle line\n"));
 
-    let output = fastfind(dir.path(), &["-a", "-F", "needle", "."]);
+    let output = ripseek(dir.path(), &["-a", "-F", "needle", "."]);
     assert!(output.status.success());
     let out = stdout(&output);
 
@@ -501,7 +501,7 @@ fn outline_lists_definitions_only() {
         "the class Foo is mentioned here\nthe fn keyword is prose\n",
     );
 
-    let output = fastfind(dir.path(), &["-a", "--outline", "--sort"]);
+    let output = ripseek(dir.path(), &["-a", "--outline", "--sort"]);
     assert!(output.status.success());
     let out = stdout(&output);
 
@@ -518,7 +518,7 @@ fn outline_lists_definitions_only() {
     assert!(!out.contains("mentions class Fake"), "{out}");
     assert!(!out.contains("notes.txt"), "{out}");
 
-    let inferred = fastfind(dir.path(), &["-a", "--outline", "--sort", "src"]);
+    let inferred = ripseek(dir.path(), &["-a", "--outline", "--sort", "src"]);
     assert!(inferred.status.success());
     let inferred_out = stdout(&inferred);
     assert!(
@@ -531,7 +531,7 @@ fn outline_lists_definitions_only() {
     );
     assert!(!inferred_out.contains("notes.txt"), "{inferred_out}");
 
-    let anded = fastfind(
+    let anded = ripseek(
         dir.path(),
         &["-a", "--outline", "-F", "--sort", "class", "."],
     );

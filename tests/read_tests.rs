@@ -1,6 +1,6 @@
 mod common;
 
-use common::{fastfind, json_lines, stderr, stdout, TestDir};
+use common::{json_lines, ripseek, stderr, stdout, TestDir};
 
 #[test]
 fn read_batches_files_ranges_and_handles_edges() {
@@ -8,7 +8,7 @@ fn read_batches_files_ranges_and_handles_edges() {
     dir.write("alpha.txt", "alpha one\nalpha two\nalpha three\n");
     dir.write("beta.txt", "beta one\nbeta two\n");
 
-    let human = fastfind(dir.path(), &["read", "alpha.txt:2-3", "beta.txt:2"]);
+    let human = ripseek(dir.path(), &["read", "alpha.txt:2-3", "beta.txt:2"]);
     assert!(human.status.success(), "{}", stderr(&human));
     let human_out = stdout(&human);
     assert!(
@@ -22,7 +22,7 @@ fn read_batches_files_ranges_and_handles_edges() {
     );
     assert!(!human_out.contains("beta one"), "{human_out}");
 
-    let mixed = fastfind(
+    let mixed = ripseek(
         dir.path(),
         &[
             "read",
@@ -46,13 +46,13 @@ fn read_batches_files_ranges_and_handles_edges() {
     assert!(mixed_err.contains("missing.txt"), "{mixed_err}");
     assert!(mixed_err.contains("clamped"), "{mixed_err}");
 
-    let beyond = fastfind(dir.path(), &["read", "beta.txt:9-12"]);
+    let beyond = ripseek(dir.path(), &["read", "beta.txt:9-12"]);
     assert!(beyond.status.success(), "{}", stderr(&beyond));
     assert!(stdout(&beyond).contains("== beta.txt:9-12 =="));
     assert!(!stdout(&beyond).contains("beta one"));
     assert!(stderr(&beyond).contains("beyond end of file"));
 
-    let invalid = fastfind(dir.path(), &["read", "alpha.txt:0-2"]);
+    let invalid = ripseek(dir.path(), &["read", "alpha.txt:0-2"]);
     assert_eq!(invalid.status.code(), Some(2));
     assert!(stderr(&invalid).contains("invalid line range"));
 }
@@ -62,7 +62,7 @@ fn read_handles_empty_single_line_crlf_and_invalid_utf8() {
     let dir = TestDir::new();
     dir.write("empty.txt", "");
 
-    let empty = fastfind(dir.path(), &["read", "empty.txt"]);
+    let empty = ripseek(dir.path(), &["read", "empty.txt"]);
     assert!(empty.status.success(), "{}", stderr(&empty));
     assert!(
         stdout(&empty).contains("== empty.txt =="),
@@ -75,7 +75,7 @@ fn read_handles_empty_single_line_crlf_and_invalid_utf8() {
         stderr(&empty)
     );
 
-    let empty_json = fastfind(dir.path(), &["read", "--json", "empty.txt:1-2"]);
+    let empty_json = ripseek(dir.path(), &["read", "--json", "empty.txt:1-2"]);
     assert!(empty_json.status.success(), "{}", stderr(&empty_json));
     assert!(json_lines(&empty_json).is_empty());
     assert!(
@@ -85,7 +85,7 @@ fn read_handles_empty_single_line_crlf_and_invalid_utf8() {
     );
 
     dir.write("single.txt", b"one\r\ntwo\r\nthree".as_slice());
-    let single = fastfind(dir.path(), &["read", "single.txt:2"]);
+    let single = ripseek(dir.path(), &["read", "single.txt:2"]);
     assert!(single.status.success(), "{}", stderr(&single));
     let single_out = stdout(&single);
     assert!(
@@ -94,7 +94,7 @@ fn read_handles_empty_single_line_crlf_and_invalid_utf8() {
     );
     assert!(!single_out.contains('\r'), "{single_out:?}");
 
-    let full = fastfind(dir.path(), &["read", "single.txt"]);
+    let full = ripseek(dir.path(), &["read", "single.txt"]);
     assert!(full.status.success(), "{}", stderr(&full));
     let full_out = stdout(&full);
     assert!(full_out.contains("1 | one"), "{full_out}");
@@ -102,14 +102,14 @@ fn read_handles_empty_single_line_crlf_and_invalid_utf8() {
     assert!(full_out.contains("3 | three"), "{full_out}");
     assert!(!full_out.contains("4 | "), "{full_out}");
 
-    let beyond = fastfind(dir.path(), &["read", "single.txt:9"]);
+    let beyond = ripseek(dir.path(), &["read", "single.txt:9"]);
     assert!(beyond.status.success(), "{}", stderr(&beyond));
     assert!(stdout(&beyond).contains("== single.txt:9 =="));
     assert!(!stdout(&beyond).contains("three"));
     assert!(stderr(&beyond).contains("beyond end of file"));
 
     dir.write("invalid.txt", b"hello \xFF world\nsecond\n".as_slice());
-    let lossy = fastfind(dir.path(), &["read", "invalid.txt:1-2"]);
+    let lossy = ripseek(dir.path(), &["read", "invalid.txt:1-2"]);
     assert!(lossy.status.success(), "{}", stderr(&lossy));
     let lossy_out = stdout(&lossy);
     assert!(lossy_out.contains("hello "), "{lossy_out}");
@@ -123,7 +123,7 @@ fn read_continues_after_invalid_targets_and_directories() {
     dir.write("good.txt", "one\ntwo\n");
     dir.write("sub/keep.txt", "keep\n");
 
-    let output = fastfind(
+    let output = ripseek(
         dir.path(),
         &[
             "read",
@@ -159,7 +159,7 @@ fn read_json_escapes_special_text_and_records_full_files() {
         "quote \" backslash \\ tab\t end\nsecond \u{2603}\n",
     );
 
-    let output = fastfind(dir.path(), &["read", "--json", "special.txt"]);
+    let output = ripseek(dir.path(), &["read", "--json", "special.txt"]);
     assert!(output.status.success(), "{}", stderr(&output));
     let records = json_lines(&output);
     assert_eq!(records.len(), 2, "{records:?}");
@@ -170,7 +170,7 @@ fn read_json_escapes_special_text_and_records_full_files() {
     assert_eq!(records[1]["line"], 2);
     assert_eq!(records[1]["text"], "second \u{2603}");
 
-    let only_second = fastfind(dir.path(), &["read", "--json", "special.txt:2"]);
+    let only_second = ripseek(dir.path(), &["read", "--json", "special.txt:2"]);
     assert!(only_second.status.success(), "{}", stderr(&only_second));
     let only_records = json_lines(&only_second);
     assert_eq!(only_records.len(), 1, "{only_records:?}");

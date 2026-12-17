@@ -15,8 +15,7 @@ pub struct TestDir {
 impl TestDir {
     pub fn new() -> Self {
         let id = TEST_DIR_COUNTER.fetch_add(1, Ordering::Relaxed);
-        let path =
-            std::env::temp_dir().join(format!("fastfind-test-{}-{}", std::process::id(), id));
+        let path = std::env::temp_dir().join(format!("ripseek-test-{}-{}", std::process::id(), id));
         let _ = fs::remove_dir_all(&path);
         fs::create_dir_all(&path).expect("create test directory");
         TestDir { path }
@@ -41,12 +40,12 @@ impl Drop for TestDir {
     }
 }
 
-pub fn fastfind(dir: &Path, args: &[&str]) -> Output {
-    Command::new(env!("CARGO_BIN_EXE_fastfind"))
+pub fn ripseek(dir: &Path, args: &[&str]) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_ripseek"))
         .current_dir(dir)
         .args(args)
         .output()
-        .expect("run fastfind")
+        .expect("run ripseek")
 }
 
 pub fn stdout(output: &Output) -> String {
@@ -84,23 +83,23 @@ pub fn try_symlink_file(original: &Path, link: &Path) -> bool {
     }
 }
 
-pub fn fastfind_with_stdin(dir: &Path, args: &[&str], input: &str) -> Output {
+pub fn ripseek_with_stdin(dir: &Path, args: &[&str], input: &str) -> Output {
     use std::io::Write;
     use std::process::Stdio;
 
-    let mut child = Command::new(env!("CARGO_BIN_EXE_fastfind"))
+    let mut child = Command::new(env!("CARGO_BIN_EXE_ripseek"))
         .current_dir(dir)
         .args(args)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()
-        .expect("spawn fastfind");
+        .expect("spawn ripseek");
     child
         .stdin
         .take()
         .expect("piped stdin")
         .write_all(input.as_bytes())
         .expect("write stdin");
-    child.wait_with_output().expect("wait for fastfind")
+    child.wait_with_output().expect("wait for ripseek")
 }

@@ -1,4 +1,4 @@
-//! `fastfind read`: batch multi-file line reader.
+//! `ripseek read`: batch multi-file line reader.
 
 use crate::cli::ReadArgs;
 use memmap2::MmapOptions;
@@ -223,7 +223,7 @@ impl<'a> Iterator for RawLines<'a> {
     }
 }
 
-/// Entry point for `fastfind read`.
+/// Entry point for `ripseek read`.
 pub fn run(args: ReadArgs) -> Result<i32, String> {
     let stdout = io::stdout();
     let mut out = BufWriter::new(stdout.lock());

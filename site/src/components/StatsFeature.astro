@@ -32,19 +32,19 @@ const benchmarkDescription = pendingLabels.length
 	? `Numbers generated from the shared mixed-corpus benchmark run: ${measuredLabels.join(', ')} measured, with ${pendingLabels.join(' and ')} pending the GitHub Actions workflow.`
 	: `Numbers generated from the shared mixed-corpus benchmark run: ${measuredLabels.join(', ')} measured on their native runners.`;
 
-const ffStartup = rowById(startupRows, 'fastfind_version');
+const rsStartup = rowById(startupRows, 'ripseek_version');
 const pwshStartup = rowById(startupRows, 'pwsh_startup');
 const powershellStartup = rowById(startupRows, 'powershell_startup');
-const ffCount = rowById(searchRows, 'ff_count_literal');
+const rsCount = rowById(searchRows, 'rs_count_literal');
 const findstr = rowById(searchRows, 'findstr_literal');
 const pwshLiteral = rowById(searchRows, 'pwsh_literal');
-const ffMap = rowById(mapRows, 'ff_map_text');
+const rsMap = rowById(mapRows, 'rs_map_text');
 const pwshMap = rowById(mapRows, 'pwsh_definitions');
-const ffRead = rowById(readRows, 'ff_read_text');
+const rsRead = rowById(readRows, 'rs_read_text');
 const pwshRead = rowById(readRows, 'pwsh_read');
 
 const searchPeaks = searchRows
-	.filter((row) => row.tool === 'fastfind')
+	.filter((row) => row.tool === 'ripseek')
 	.map((row) => row.peakMemoryMb)
 	.filter((value): value is number => typeof value === 'number');
 const searchMinMb = searchPeaks.length ? Math.min(...searchPeaks) : null;
@@ -58,18 +58,18 @@ const pct = (value: number | null | undefined, max: number | null | undefined) =
 const startupMax = powershellStartup?.medianMs ?? pwshStartup?.medianMs ?? 1;
 const memoryMax = Math.max(pwshLiteral?.peakMemoryMb ?? 0, pwshStartup?.peakMemoryMb ?? 0, 1);
 const searchMax = pwshLiteral?.medianMs ?? findstr?.medianMs ?? 1;
-const readMax = pwshRead?.medianMs ?? ffRead?.medianMs ?? 1;
+const readMax = pwshRead?.medianMs ?? rsRead?.medianMs ?? 1;
 
 const cards = [
 	{
-		metric: formatMs(ffStartup?.medianMs),
+		metric: formatMs(rsStartup?.medianMs),
 		tag: 'Windows · warm startup',
-		summary: `Invocation to first output — ${fasterFactor(pwshStartup?.medianMs, ffStartup?.medianMs)} faster than pwsh and ${fasterFactor(powershellStartup?.medianMs, ffStartup?.medianMs)} faster than Windows PowerShell 5.1.`,
+		summary: `Invocation to first output — ${fasterFactor(pwshStartup?.medianMs, rsStartup?.medianMs)} faster than pwsh and ${fasterFactor(powershellStartup?.medianMs, rsStartup?.medianMs)} faster than Windows PowerShell 5.1.`,
 		bars: [
 			{
-				name: 'fastfind --version',
-				value: formatMs(ffStartup?.medianMs),
-				pct: pct(ffStartup?.medianMs, startupMax),
+				name: 'ripseek --version',
+				value: formatMs(rsStartup?.medianMs),
+				pct: pct(rsStartup?.medianMs, startupMax),
 				highlight: true,
 			},
 			{
@@ -87,14 +87,14 @@ const cards = [
 		],
 	},
 	{
-		metric: formatMb(ffStartup?.peakMemoryMb),
+		metric: formatMb(rsStartup?.peakMemoryMb),
 		tag: 'Windows · peak memory',
-		summary: `Peak working set at startup. Search runs at ${formatMb(searchMinMb)}–${formatMb(searchMaxMb)} and batch read at ${formatMb(ffRead?.peakMemoryMb)} — zero .NET or JVM runtime overhead.`,
+		summary: `Peak working set at startup. Search runs at ${formatMb(searchMinMb)}–${formatMb(searchMaxMb)} and batch read at ${formatMb(rsRead?.peakMemoryMb)} — zero .NET or JVM runtime overhead.`,
 		bars: [
 			{
-				name: 'fastfind --version',
-				value: formatMb(ffStartup?.peakMemoryMb),
-				pct: pct(ffStartup?.peakMemoryMb, memoryMax),
+				name: 'ripseek --version',
+				value: formatMb(rsStartup?.peakMemoryMb),
+				pct: pct(rsStartup?.peakMemoryMb, memoryMax),
 				highlight: true,
 			},
 			{
@@ -112,14 +112,14 @@ const cards = [
 		],
 	},
 	{
-		metric: formatMs(ffCount?.medianMs),
+		metric: formatMs(rsCount?.medianMs),
 		tag: `Windows · ${formatInt(corpus.totalFiles)} files`,
-		summary: `Full literal count search (${formatCorpusSize(corpus.totalBytes)} corpus) — ${fasterFactor(findstr?.medianMs, ffCount?.medianMs)} faster than findstr and ${fasterFactor(pwshLiteral?.medianMs, ffCount?.medianMs)} faster than PowerShell Select-String.`,
+		summary: `Full literal count search (${formatCorpusSize(corpus.totalBytes)} corpus) — ${fasterFactor(findstr?.medianMs, rsCount?.medianMs)} faster than findstr and ${fasterFactor(pwshLiteral?.medianMs, rsCount?.medianMs)} faster than PowerShell Select-String.`,
 		bars: [
 			{
-				name: 'fastfind -c -F',
-				value: formatMs(ffCount?.medianMs),
-				pct: pct(ffCount?.medianMs, searchMax),
+				name: 'ripseek -c -F',
+				value: formatMs(rsCount?.medianMs),
+				pct: pct(rsCount?.medianMs, searchMax),
 				highlight: true,
 			},
 			{
@@ -137,14 +137,14 @@ const cards = [
 		],
 	},
 	{
-		metric: formatMs(ffRead?.medianMs),
+		metric: formatMs(rsRead?.medianMs),
 		tag: 'Windows · batch read',
-		summary: `Twelve files and line slices in one invocation — ${fasterFactor(pwshRead?.medianMs, ffRead?.medianMs)} faster than PowerShell Get-Content. AST map runs in ${formatMs(ffMap?.medianMs)} vs ${formatMs(pwshMap?.medianMs)} for a line-regex approximation.`,
+		summary: `Twelve files and line slices in one invocation — ${fasterFactor(pwshRead?.medianMs, rsRead?.medianMs)} faster than PowerShell Get-Content. AST map runs in ${formatMs(rsMap?.medianMs)} vs ${formatMs(pwshMap?.medianMs)} for a line-regex approximation.`,
 		bars: [
 			{
-				name: 'fastfind read',
-				value: formatMs(ffRead?.medianMs),
-				pct: pct(ffRead?.medianMs, readMax),
+				name: 'ripseek read',
+				value: formatMs(rsRead?.medianMs),
+				pct: pct(rsRead?.medianMs, readMax),
 				highlight: true,
 			},
 			{

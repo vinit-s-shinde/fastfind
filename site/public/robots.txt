@@ -1,14 +1,14 @@
 # ==============================================================================
-# fastfind - robots.txt
-# Canonical URL: https://fastfind.netlify.app/
+# ripseek - robots.txt
+# Canonical URL: https://ripseek.netlify.app/
 # ==============================================================================
 
 # Sitemaps
-Sitemap: https://fastfind.netlify.app/sitemap-index.xml
+Sitemap: https://ripseek.netlify.app/sitemap-index.xml
 
 # Machine-Readable AI Knowledge Graph & Directive Portal (GEO)
-# LLMs.txt: https://fastfind.netlify.app/llms.txt
-# AI Instructions: https://fastfind.netlify.app/.well-known/ai-instructions.txt
+# LLMs.txt: https://ripseek.netlify.app/llms.txt
+# AI Instructions: https://ripseek.netlify.app/.well-known/ai-instructions.txt
 
 # ------------------------------------------------------------------------------
 # Search Engine Crawlers

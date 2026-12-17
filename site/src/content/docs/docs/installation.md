@@ -1,15 +1,15 @@
 ---
 title: Installation & Platform Setup
-description: Install fastfind on Windows, macOS, and Linux from GitHub Releases or Cargo, configure PATH, and satisfy linker and C compiler prerequisites.
+description: Install ripseek on Windows, macOS, and Linux from GitHub Releases or Cargo, configure PATH, and satisfy linker and C compiler prerequisites.
 ---
 
-`fastfind` ships as one native binary with no runtime, config files, or service to install. Choose a prebuilt release where available, or build from source with Cargo.
+`ripseek` ships as one native binary with no runtime, config files, or service to install. Choose a prebuilt release where available, or build from source with Cargo.
 
 | Platform | Recommended install | Requirements |
 | --- | --- | --- |
-| Windows | Prebuilt `fastfind.exe` from the [v1.0.0 release](https://github.com/vinit-s-shinde/fastfind/releases/tag/v1.0.0) | None for the prebuilt binary |
-| macOS | Prebuilt binary from the [v1.0.0 release](https://github.com/vinit-s-shinde/fastfind/releases/tag/v1.0.0) | None for the prebuilt binary |
-| Linux | Build from source with Cargo | Stable Rust + a C compiler (`gcc` or `clang`) |
+| Windows | Prebuilt `ripseek.exe` from the [v1.0.0 release](https://github.com/vinit-s-shinde/ripseek/releases/tag/v1.0.0) | None for the prebuilt binary |
+| macOS | Prebuilt binary from the [v1.0.0 release](https://github.com/vinit-s-shinde/ripseek/releases/tag/v1.0.0) | None for the prebuilt binary |
+| Linux | Prebuilt `ripseek-linux` from [Releases](https://github.com/vinit-s-shinde/ripseek/releases/latest) or `cargo install ripseek` | None for the prebuilt binary |
 | Any platform, from source | `cargo install --path .` or `cargo install --git ...` | Stable Rust (2021 edition) + platform C toolchain/linker |
 
 Building from source compiles small C sources inside the tree-sitter grammar crates. macOS needs the Xcode Command Line Tools, Linux needs `gcc` or `clang`, and Windows needs the MSVC C++ build tools or a compatible linker setup.
@@ -18,22 +18,22 @@ Building from source compiles small C sources inside the tree-sitter grammar cra
 
 ### Option 1: prebuilt release (v1.0.0)
 
-1. Download `fastfind.exe` from the [v1.0.0 GitHub Release](https://github.com/vinit-s-shinde/fastfind/releases/tag/v1.0.0).
-2. Move it to a directory on your `PATH`, for example `C:\tools\fastfind` or `%USERPROFILE%\.cargo\bin`.
+1. Download `ripseek.exe` from the [v1.0.0 GitHub Release](https://github.com/vinit-s-shinde/ripseek/releases/tag/v1.0.0).
+2. Move it to a directory on your `PATH`, for example `C:\tools\ripseek` or `%USERPROFILE%\.cargo\bin`.
 3. If you use a custom directory, add it to your user `PATH` once and reopen your terminal:
 
 ```powershell
-# Add C:\tools\fastfind to the user PATH (run once, then reopen the terminal)
+# Add C:\tools\ripseek to the user PATH (run once, then reopen the terminal)
 $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
-if ($userPath -notlike '*C:\tools\fastfind*') {
-    [Environment]::SetEnvironmentVariable('Path', "$userPath;C:\tools\fastfind", 'User')
+if ($userPath -notlike '*C:\tools\ripseek*') {
+    [Environment]::SetEnvironmentVariable('Path', "$userPath;C:\tools\ripseek", 'User')
 }
 ```
 
 Verify:
 
 ```powershell
-fastfind --version
+ripseek --version
 ```
 
 ### Option 2: build from source with Cargo
@@ -42,13 +42,13 @@ Install a recent stable Rust toolchain, then run from a checkout:
 
 ```powershell
 cargo install --path .
-fastfind --version
+ripseek --version
 ```
 
 Or install directly from GitHub:
 
 ```powershell
-cargo install --git https://github.com/vinit-s-shinde/fastfind
+cargo install --git https://github.com/vinit-s-shinde/ripseek
 ```
 
 **Linker prerequisite.** The MSVC Rust target needs a working linker. Install **Visual Studio 2022 Build Tools** with the **Desktop development with C++** workload, then reopen the terminal. This provides `link.exe` and the Windows SDK libraries.
@@ -56,7 +56,7 @@ cargo install --git https://github.com/vinit-s-shinde/fastfind
 If Cargo reports `linker 'link.exe' not found`, you have two choices:
 
 1. Install the Build Tools workload above and reopen your shell.
-2. Point Cargo at the `rust-lld` linker shipped with the Rust toolchain for the current session and set `LIB` to the CRT, UCRT, and UM library directories from a Windows SDK/xwin sysroot. This is session environment setup, not a repository file change. See the [Building on Windows](https://github.com/vinit-s-shinde/fastfind#building-on-windows) section of the README for the full environment pattern.
+2. Point Cargo at the `rust-lld` linker shipped with the Rust toolchain for the current session and set `LIB` to the CRT, UCRT, and UM library directories from a Windows SDK/xwin sysroot. This is session environment setup, not a repository file change. See the [Building on Windows](https://github.com/vinit-s-shinde/ripseek#building-on-windows) section of the README for the full environment pattern.
 
 ```powershell
 # Shape of the rust-lld fallback (paths vary by toolchain and SDK install)
@@ -70,12 +70,12 @@ $env:RUSTFLAGS = '-C linker=C:\Users\<you>\.rustup\toolchains\stable-x86_64-pc-w
 
 ### Option 1: prebuilt binary (v1.0.0)
 
-Download the macOS binary from the [v1.0.0 GitHub Release](https://github.com/vinit-s-shinde/fastfind/releases/tag/v1.0.0), then make it executable and place it on your `PATH`:
+Download the macOS binary from the [v1.0.0 GitHub Release](https://github.com/vinit-s-shinde/ripseek/releases/tag/v1.0.0), then make it executable and place it on your `PATH`:
 
 ```bash
-chmod +x ./fastfind
-sudo mv ./fastfind /usr/local/bin/fastfind
-fastfind --version
+chmod +x ./ripseek
+sudo mv ./ripseek /usr/local/bin/ripseek
+ripseek --version
 ```
 
 If macOS blocks the downloaded unsigned binary, allow it under **System Settings → Privacy & Security** or move it to a location your shell can execute.
@@ -95,12 +95,12 @@ Then install from a checkout or directly from GitHub:
 cargo install --path .
 
 # Or from GitHub
-cargo install --git https://github.com/vinit-s-shinde/fastfind
+cargo install --git https://github.com/vinit-s-shinde/ripseek
 ```
 
 ## Linux
 
-The v1.0.0 release assets target Windows and macOS. On Linux, build from source with Cargo; the cross-platform benchmark workflow also builds and runs on `ubuntu-latest`.
+Download `ripseek-linux` from [GitHub Releases](https://github.com/vinit-s-shinde/ripseek/releases/latest), make it executable (`chmod +x ./ripseek-linux && sudo mv ./ripseek-linux /usr/local/bin/ripseek`), or build from source with Cargo (`cargo install ripseek` or `cargo install --git https://github.com/vinit-s-shinde/ripseek`).
 
 ### Debian / Ubuntu
 
@@ -108,7 +108,7 @@ The v1.0.0 release assets target Windows and macOS. On Linux, build from source 
 sudo apt-get update && sudo apt-get install -y build-essential curl
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 # Restart the shell or source ~/.cargo/env
-cargo install --git https://github.com/vinit-s-shinde/fastfind
+cargo install --git https://github.com/vinit-s-shinde/ripseek
 ```
 
 ### Fedora / RHEL
@@ -116,14 +116,14 @@ cargo install --git https://github.com/vinit-s-shinde/fastfind
 ```bash
 sudo dnf groupinstall "Development Tools"
 sudo dnf install rust cargo
-cargo install --git https://github.com/vinit-s-shinde/fastfind
+cargo install --git https://github.com/vinit-s-shinde/ripseek
 ```
 
 ### Arch Linux
 
 ```bash
 sudo pacman -S base-devel rust
-cargo install --git https://github.com/vinit-s-shinde/fastfind
+cargo install --git https://github.com/vinit-s-shinde/ripseek
 ```
 
 ### From a local checkout on any Linux distribution
@@ -140,7 +140,7 @@ The source install pattern is the same on all three platforms:
 
 ```bash
 # Install the latest commit directly from GitHub
-cargo install --git https://github.com/vinit-s-shinde/fastfind
+cargo install --git https://github.com/vinit-s-shinde/ripseek
 
 # Or build and install from a local checkout onto PATH
 cargo install --path .
@@ -165,32 +165,32 @@ if ($userPath -notlike "*$cargoBin*") {
 ## Verify the install
 
 ```bash
-fastfind --version
-fastfind --help
+ripseek --version
+ripseek --help
 ```
 
 `--help` lists the search flags. Each subcommand has its own help page:
 
 ```bash
-fastfind map --help
-fastfind read --help
-fastfind edit --help
-fastfind err --help
+ripseek map --help
+ripseek read --help
+ripseek edit --help
+ripseek err --help
 ```
 
 ## Platform behavior checklist
 
 | Task | Windows | macOS / Linux |
 | --- | --- | --- |
-| Quote a regex with `<` or `\s` | PowerShell double quotes: `fastfind -a "fn\s+main" src` | Single quotes: `fastfind -a 'fn\s+main' src` |
-| Search from a literal subcommand word | `fastfind -a -- "map" .` | `fastfind -a -- map .` |
-| Wrap a Node build with `err` | `fastfind err -- npm.cmd run build` | `fastfind err -- npm run build` |
-| Pass a Windows drive path + range to `read` | `fastfind read "C:\work\app\main.rs:2-4"` | n/a |
-| Add another search root | Run a separate `fastfind` call per root | Run a separate `fastfind` call per root |
+| Quote a regex with `<` or `\s` | PowerShell double quotes: `ripseek -a "fn\s+main" src` | Single quotes: `ripseek -a 'fn\s+main' src` |
+| Search from a literal subcommand word | `ripseek -a -- "map" .` | `ripseek -a -- map .` |
+| Wrap a Node build with `err` | `ripseek err -- npm.cmd run build` | `ripseek err -- npm run build` |
+| Pass a Windows drive path + range to `read` | `ripseek read "C:\work\app\main.rs:2-4"` | n/a |
+| Add another search root | Run a separate `ripseek` call per root | Run a separate `ripseek` call per root |
 
 More details:
 
-- **One `PATH` per search.** Search mode accepts a single directory or file. Search a common parent or invoke `fastfind` once per root.
+- **One `PATH` per search.** Search mode accepts a single directory or file. Search a common parent or invoke `ripseek` once per root.
 - **`err` on Windows needs `.cmd` shims.** Commands such as `npm`, `npx`, and `yarn` are batch shims; pass `npm.cmd` (and similar) after `err --`.
 - **`--` before literal words and leading dashes.** Without it, `map`, `read`, `edit`, and `err` are parsed as subcommands.
 - **`read` range parsing is suffix-based.** A Windows drive letter such as `C:\work\file.rs` stays part of the path; only a trailing `:LINE` or `:START-END` is treated as a range.

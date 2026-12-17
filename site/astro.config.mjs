@@ -11,7 +11,7 @@ import starlight from '@astrojs/starlight';
 
 // https://astro.build/config
 export default defineConfig({
-	site: 'https://fastfind.netlify.app',
+	site: 'https://ripseek.netlify.app',
 	output: 'static',
 	compressHTML: true,
 	prefetch: true,
@@ -47,19 +47,19 @@ export default defineConfig({
 		mdx({ optimize: true }),
 		sitemap(),
 		starlight({
-			title: 'fastfind',
+			title: 'ripseek',
 			description:
 				'Multi-core Rust code search CLI and 5-in-1 AI agent toolkit: search, map, read, edit, and err.',
 			logo: {
-				dark: './src/assets/fastfind-white-full.svg',
-				light: './src/assets/fastfind-black-full.svg',
+				dark: './src/assets/ripseek-white-full.svg',
+				light: './src/assets/ripseek-black-full.svg',
 				replacesTitle: true,
 			},
 			social: [
 				{
 					icon: 'github',
 					label: 'GitHub',
-					href: 'https://github.com/vinit-s-shinde/fastfind',
+					href: 'https://github.com/vinit-s-shinde/ripseek',
 				},
 			],
 			customCss: ['./src/styles/fonts.css', './src/styles/starlight.css'],
@@ -73,7 +73,7 @@ export default defineConfig({
 				maxHeadingLevel: 3,
 			},
 			editLink: {
-				baseUrl: 'https://github.com/vinit-s-shinde/fastfind/edit/main/site/',
+				baseUrl: 'https://github.com/vinit-s-shinde/ripseek/edit/main/site/',
 			},
 			lastUpdated: true,
 			sidebar: [
@@ -91,7 +91,7 @@ export default defineConfig({
 					items: [
 						{ label: 'Recipes & Workflows', slug: 'docs/recipes' },
 						{ label: 'AI Agent Integration', slug: 'docs/ai-agents' },
-						{ label: 'Comparison & When to Use fastfind', slug: 'docs/comparison' },
+						{ label: 'Comparison & When to Use ripseek', slug: 'docs/comparison' },
 						{ label: 'Troubleshooting & FAQ', slug: 'docs/troubleshooting' },
 					],
 				},

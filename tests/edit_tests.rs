@@ -1,6 +1,6 @@
 mod common;
 
-use common::{fastfind, fastfind_with_stdin, stderr, stdout, TestDir};
+use common::{ripseek, ripseek_with_stdin, stderr, stdout, TestDir};
 use std::fs;
 
 #[test]
@@ -14,7 +14,7 @@ fn edit_applies_validated_atomic_patch_and_prints_diff() {
     ]);
     dir.write("patch.json", serde_json::to_string(&edits).unwrap());
 
-    let output = fastfind(dir.path(), &["edit", "--patch-file", "patch.json"]);
+    let output = ripseek(dir.path(), &["edit", "--patch-file", "patch.json"]);
     assert!(output.status.success(), "{}", stderr(&output));
     let diff = stdout(&output);
     assert!(diff.contains("--- src/main.rs"), "{diff}");
@@ -36,7 +36,7 @@ fn edit_applies_validated_atomic_patch_and_prints_diff() {
         .unwrap()
         .filter_map(Result::ok)
         .map(|entry| entry.file_name().to_string_lossy().into_owned())
-        .filter(|name| name.contains("fastfind-"))
+        .filter(|name| name.contains("ripseek-"))
         .collect();
     assert!(
         leftovers.is_empty(),
@@ -56,7 +56,7 @@ fn edit_aborts_all_writes_on_conflicts_and_reports_lines() {
     ]);
     dir.write("bad.json", serde_json::to_string(&edits).unwrap());
 
-    let output = fastfind(dir.path(), &["edit", "--patch-file", "bad.json"]);
+    let output = ripseek(dir.path(), &["edit", "--patch-file", "bad.json"]);
     assert_eq!(output.status.code(), Some(2));
     assert!(stdout(&output).is_empty(), "{}", stdout(&output));
     let err = stderr(&output);
@@ -76,7 +76,7 @@ fn edit_aborts_all_writes_on_conflicts_and_reports_lines() {
         .unwrap()
         .filter_map(Result::ok)
         .map(|entry| entry.file_name().to_string_lossy().into_owned())
-        .filter(|name| name.contains("fastfind-"))
+        .filter(|name| name.contains("ripseek-"))
         .collect();
     assert!(
         leftovers.is_empty(),
@@ -93,7 +93,7 @@ fn edit_warns_on_introduced_syntax_errors_and_reads_stdin() {
     ]))
     .unwrap();
 
-    let output = fastfind_with_stdin(dir.path(), &["edit", "--stdin"], &patch);
+    let output = ripseek_with_stdin(dir.path(), &["edit", "--stdin"], &patch);
     assert!(output.status.success(), "{}", stderr(&output));
     let err = stderr(&output);
     assert!(err.contains("warning"), "{err}");
@@ -108,7 +108,7 @@ fn edit_warns_on_introduced_syntax_errors_and_reads_stdin() {
         "fn main() {\n    let x = ;\n}\n"
     );
 
-    let invalid = fastfind_with_stdin(dir.path(), &["edit", "--stdin"], "not json");
+    let invalid = ripseek_with_stdin(dir.path(), &["edit", "--stdin"], "not json");
     assert_eq!(invalid.status.code(), Some(2));
     assert!(stderr(&invalid).contains("invalid edit JSON"));
 }
@@ -123,7 +123,7 @@ fn edit_applies_sequential_edits_across_path_spellings() {
     ]);
     dir.write("patch.json", serde_json::to_string(&edits).unwrap());
 
-    let output = fastfind(dir.path(), &["edit", "--patch-file", "patch.json"]);
+    let output = ripseek(dir.path(), &["edit", "--patch-file", "patch.json"]);
     assert!(output.status.success(), "{}", stderr(&output));
     let diff = stdout(&output);
     assert_eq!(diff.matches("--- ").count(), 1, "{diff}");
@@ -148,7 +148,7 @@ fn edit_reports_ambiguous_whitespace_fallback_and_missing_files() {
     ]);
     dir.write("ambig.json", serde_json::to_string(&ambiguous).unwrap());
 
-    let output = fastfind(dir.path(), &["edit", "--patch-file", "ambig.json"]);
+    let output = ripseek(dir.path(), &["edit", "--patch-file", "ambig.json"]);
     assert_eq!(output.status.code(), Some(2));
     assert!(stdout(&output).is_empty(), "{}", stdout(&output));
     let err = stderr(&output);
@@ -165,7 +165,7 @@ fn edit_reports_ambiguous_whitespace_fallback_and_missing_files() {
         {"file": "spaced.rs", "search": "fn spaced() {\n  let value = 1;\n}", "replace": "fn spaced() {}"}
     ]);
     dir.write("fallback.json", serde_json::to_string(&fallback).unwrap());
-    let applied = fastfind(dir.path(), &["edit", "--patch-file", "fallback.json"]);
+    let applied = ripseek(dir.path(), &["edit", "--patch-file", "fallback.json"]);
     assert!(applied.status.success(), "{}", stderr(&applied));
     let diff = stdout(&applied);
     assert!(diff.contains("-fn   spaced() {"), "{diff}");
@@ -183,7 +183,7 @@ fn edit_reports_ambiguous_whitespace_fallback_and_missing_files() {
         {"file": "missing-b.rs", "search": "x", "replace": "y"}
     ]);
     dir.write("missing.json", serde_json::to_string(&missing).unwrap());
-    let aborted = fastfind(dir.path(), &["edit", "--patch-file", "missing.json"]);
+    let aborted = ripseek(dir.path(), &["edit", "--patch-file", "missing.json"]);
     assert_eq!(aborted.status.code(), Some(2));
     assert!(stdout(&aborted).is_empty(), "{}", stdout(&aborted));
     let missing_err = stderr(&aborted);
@@ -206,7 +206,7 @@ fn edit_handles_empty_noop_and_preexisting_syntax_errors() {
         "fn main() {\n    let x = ;\n    let keep = 1;\n}\n",
     );
 
-    let empty = fastfind_with_stdin(dir.path(), &["edit", "--stdin"], "[]");
+    let empty = ripseek_with_stdin(dir.path(), &["edit", "--stdin"], "[]");
     assert!(empty.status.success(), "{}", stderr(&empty));
     assert!(stdout(&empty).is_empty(), "{}", stdout(&empty));
     assert!(stderr(&empty).is_empty(), "{}", stderr(&empty));
@@ -215,7 +215,7 @@ fn edit_handles_empty_noop_and_preexisting_syntax_errors() {
         {"file": "noop.txt", "search": "same", "replace": "same"}
     ]))
     .unwrap();
-    let noop = fastfind_with_stdin(dir.path(), &["edit", "--stdin"], &noop_patch);
+    let noop = ripseek_with_stdin(dir.path(), &["edit", "--stdin"], &noop_patch);
     assert!(noop.status.success(), "{}", stderr(&noop));
     assert!(stdout(&noop).is_empty(), "{}", stdout(&noop));
     assert!(stderr(&noop).is_empty(), "{}", stderr(&noop));
@@ -228,7 +228,7 @@ fn edit_handles_empty_noop_and_preexisting_syntax_errors() {
         {"file": "preexisting.rs", "search": "let keep = 1;", "replace": "let keep = 2;"}
     ]))
     .unwrap();
-    let preexisting = fastfind_with_stdin(dir.path(), &["edit", "--stdin"], &preexisting_patch);
+    let preexisting = ripseek_with_stdin(dir.path(), &["edit", "--stdin"], &preexisting_patch);
     assert!(preexisting.status.success(), "{}", stderr(&preexisting));
     assert!(
         !stderr(&preexisting).contains("warning"),
@@ -250,7 +250,7 @@ fn edit_handles_empty_noop_and_preexisting_syntax_errors() {
         {"file": "notes.txt", "search": "plain text", "replace": "let broken = ;"}
     ]))
     .unwrap();
-    let plain = fastfind_with_stdin(dir.path(), &["edit", "--stdin"], &plain_patch);
+    let plain = ripseek_with_stdin(dir.path(), &["edit", "--stdin"], &plain_patch);
     assert!(plain.status.success(), "{}", stderr(&plain));
     assert!(stderr(&plain).is_empty(), "{}", stderr(&plain));
     assert_eq!(
@@ -279,7 +279,7 @@ fn edit_rejects_malformed_schema_and_non_utf8_files_without_partial_writes() {
         ),
     ];
     for (payload, expected) in invalid_payloads {
-        let output = fastfind_with_stdin(dir.path(), &["edit", "--stdin"], payload);
+        let output = ripseek_with_stdin(dir.path(), &["edit", "--stdin"], payload);
         assert_eq!(output.status.code(), Some(2), "payload: {payload}");
         assert!(stdout(&output).is_empty(), "payload: {payload}");
         assert!(
@@ -289,14 +289,14 @@ fn edit_rejects_malformed_schema_and_non_utf8_files_without_partial_writes() {
         );
     }
 
-    let missing_patch = fastfind(dir.path(), &["edit", "--patch-file", "absent.json"]);
+    let missing_patch = ripseek(dir.path(), &["edit", "--patch-file", "absent.json"]);
     assert_eq!(missing_patch.status.code(), Some(2));
     assert!(
         stderr(&missing_patch).contains("failed to read edit patch file"),
         "{}",
         stderr(&missing_patch)
     );
-    let no_source = fastfind(dir.path(), &["edit"]);
+    let no_source = ripseek(dir.path(), &["edit"]);
     assert_eq!(no_source.status.code(), Some(2));
 
     dir.write("good.txt", "keep this\n");
@@ -306,7 +306,7 @@ fn edit_rejects_malformed_schema_and_non_utf8_files_without_partial_writes() {
         {"file": "bad.bin", "search": "valid text", "replace": "changed"}
     ]))
     .unwrap();
-    let mixed = fastfind_with_stdin(dir.path(), &["edit", "--stdin"], &mixed_patch);
+    let mixed = ripseek_with_stdin(dir.path(), &["edit", "--stdin"], &mixed_patch);
     assert_eq!(mixed.status.code(), Some(2));
     assert!(stdout(&mixed).is_empty(), "{}", stdout(&mixed));
     let mixed_err = stderr(&mixed);

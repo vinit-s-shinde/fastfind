@@ -1,26 +1,28 @@
-# fastfind
+# ripseek
 
-**Multi-core code search and a 5-in-1 AI coding toolkit — search, map, read, edit, err — built for developers and coding agents.**
+> **Blazing-fast file, symbol, and Tree-sitter AST search & structural editing for developers and AI agents.**
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 
-`fastfind` is a fast, ignore-aware CLI searcher written in Rust. It pairs parallel directory traversal with agent-first output — compact trimmed lines, file lists, per-file counts, and JSONL — plus the flags agents actually reach for: token budgets, minified-line truncation, symbol outlines, language presets, globs, context, hidden-file overrides, deterministic sorting, per-file match limits, and scan statistics. Four subcommands (`map`, `read`, `edit`, `err`) add parallel tree-sitter structure outlines, batch line-addressed reads, validated atomic edits, and condensed build/compiler errors.
+**`rip` + `seek`**: `rip` stands for `ripgrep`-class multi-core Rust speed; `seek` stands for precision file, symbol, and Tree-sitter AST node lookup and structural editing.
+
+`ripseek` is a fast, ignore-aware CLI searcher and 5-in-1 coding toolkit (`search`, `map`, `read`, `edit`, `err`) written in Rust. It pairs parallel directory traversal with agent-first output — compact trimmed lines, file lists, per-file counts, and JSONL — plus the flags developers and AI agents actually reach for: token budgets, minified-line truncation, symbol outlines, language presets, globs, context, hidden-file overrides, deterministic sorting, per-file match limits, and scan statistics. Four subcommands (`map`, `read`, `edit`, `err`) add parallel Tree-sitter structure outlines, batch line-addressed reads, validated atomic edits, and condensed build/compiler errors.
 
 Under the hood it scans bytes, reuses per-worker buffers, memory-maps large files, and streams results through a bounded queue so a full-drive search does not balloon memory.
 
 ```powershell
-fastfind -a "fn main" .
+ripseek -a "fn main" .
 ```
 
-One binary. No config files. Predictable output.
+One binary (`ripseek`). No config files. Predictable output.
 
 ---
 
-## Why fastfind
+## Why ripseek
 
-Windows developers usually choose between built-in tools that are convenient but limited, and general-purpose search tools that are powerful but produce output an agent has to reshape. `fastfind` sits in the middle: a focused search surface whose defaults are tuned for code agents.
+Windows developers usually choose between built-in tools that are convenient but limited, and general-purpose search tools that are powerful but produce output an agent has to reshape. `ripseek` sits in the middle: a focused search surface whose defaults are tuned for code agents.
 
-| Need | Windows built-ins | macOS built-ins | ripgrep | **fastfind** |
+| Need | Windows built-ins | macOS built-ins | ripgrep | **ripseek** |
 | --- | --- | --- | --- | --- |
 | Multi-core content search | No | No (`grep`/`find` single-threaded) | Yes | **Yes** |
 | Ignore-aware traversal (`.gitignore`, `.ignore`) | No | No | Yes | **Yes** |
@@ -44,7 +46,7 @@ Windows developers usually choose between built-in tools that are convenient but
 | Validated atomic edits | No | No | `--replace` | **`edit`** |
 | Deduplicated error filtering | No | No | `--message-format` | **`err`** |
 
-Ripgrep remains the benchmark for general-purpose search and is an excellent tool. `fastfind` focuses on the agent loop: the few operations that dominate AI-assisted coding are first-class flags and subcommands, with a compact agent result cap enabled by default and an optional output token budget. See [BENCHMARKS.md](BENCHMARKS.md) for the measured mixed-corpus Windows results, pending macOS/Linux rows, methodology, and clearly labeled historical 100,000-file results.
+Ripgrep remains the benchmark for general-purpose search and is an excellent tool. `ripseek` focuses on the agent loop: the few operations that dominate AI-assisted coding are first-class flags and subcommands, with a compact agent result cap enabled by default and an optional output token budget. See [BENCHMARKS.md](BENCHMARKS.md) for the measured mixed-corpus Windows results, pending macOS/Linux rows, methodology, and clearly labeled historical 100,000-file results.
 
 ### Built for token budgets
 
@@ -69,40 +71,58 @@ Ripgrep remains the benchmark for general-purpose search and is an excellent too
 
 ## Quick start
 
-**Prerequisite:** a recent stable Rust toolchain (2021 edition). `fastfind` builds on Windows, macOS, and Linux; macOS and Linux also need a working C compiler (`xcode-select --install`, `gcc`, or `clang`) for the tree-sitter grammar crates. On Windows, the MSVC target needs a working linker — see [Building on Windows](#building-on-windows).
+### Install
+
+**From crates.io (Cargo):**
+
+```bash
+cargo install ripseek
+```
+
+**From GitHub Releases (prebuilt binaries for Windows, macOS, and Linux):**
+
+Download the latest release binary from [GitHub Releases](https://github.com/vinit-s-shinde/ripseek/releases/latest):
+
+- **Windows (`x86_64`):** `ripseek.exe`
+- **macOS:** `ripseek-macos` (chmod `+x` and place on your `PATH` as `ripseek`)
+- **Linux (`x86_64`):** `ripseek-linux` (chmod `+x` and place on your `PATH` as `ripseek`)
+
+**From source (GitHub or local checkout):**
+
+**Prerequisite:** a recent stable Rust toolchain (2021 edition). `ripseek` builds on Windows, macOS, and Linux; macOS and Linux also need a working C compiler (`xcode-select --install`, `gcc`, or `clang`) for the tree-sitter grammar crates. On Windows, the MSVC target needs a working linker — see [Building on Windows](#building-on-windows).
 
 ```powershell
-# Build from the repository root
-cargo build --release
-.\target\release\fastfind.exe --version
-
 # Install the latest commit directly from GitHub
-cargo install --git https://github.com/vinit-s-shinde/fastfind
+cargo install --git https://github.com/vinit-s-shinde/ripseek
+
+# Or build from a local checkout
+cargo build --release
+.\target\release\ripseek.exe --version
 
 # Or install from a local checkout onto your PATH
 cargo install --path .
-fastfind --help
+ripseek --help
 ```
 
 On macOS and Linux:
 
 ```bash
-# Build and install from a local checkout (or use --git <url>)
+# Build and install from a local checkout (or use cargo install ripseek)
 cargo install --path .
-fastfind --version
+ripseek --version
 ```
 
-Run your first search (install first, or use `.\target\release\fastfind.exe` on Windows or `./target/release/fastfind` on macOS/Linux):
+Run your first search (install first, or use `.\target\release\ripseek.exe` on Windows or `./target/release/ripseek` on macOS/Linux):
 
 ```powershell
-fastfind -a "fn main" src
+ripseek -a "fn main" src
 ```
 
 ```text
 src\main.rs:3:fn main() {
 ```
 
-Examples below assume `fastfind` is on `PATH` via `cargo install --path .`. `-a` (`--agent`) is the recommended mode for AI agents and scripts. Drop it for normal human-readable output with a timing summary.
+Examples below assume `ripseek` is on `PATH` via `cargo install --path .`. `-a` (`--agent`) is the recommended mode for AI agents and scripts. Drop it for normal human-readable output with a timing summary.
 
 ---
 
@@ -112,20 +132,20 @@ Examples below assume `fastfind` is on `PATH` via `cargo install --path .`. `-a`
 
 ```powershell
 # Regex search, smart-case by default
-fastfind -a "fn\s+main" .
+ripseek -a "fn\s+main" .
 
 # Literal search: regex metacharacters are not special
-fastfind -a -F "foo.bar(" src
+ripseek -a -F "foo.bar(" src
 
 # Force case-insensitive or case-sensitive matching
-fastfind -a -i "Needle" .
-fastfind -a -s "Needle" .
+ripseek -a -i "Needle" .
+ripseek -a -s "Needle" .
 ```
 
 ### Show surrounding context
 
 ```powershell
-fastfind -a -F -C 2 "unwrap()" src
+ripseek -a -F -C 2 "unwrap()" src
 ```
 
 Context lines use `-` instead of `:` between the path, line number, and text. Human output inserts `--` between disjoint groups. Context lines do not count against `--max-results`, and after-context following the final match is still printed.
@@ -133,18 +153,18 @@ Context lines use `-` instead of `:` between the path, line number, and text. Hu
 ### Find by file name
 
 ```powershell
-fastfind -a -f "Cargo.toml" .
-fastfind -a -f -t rust "main" .
+ripseek -a -f "Cargo.toml" .
+ripseek -a -f -t rust "main" .
 ```
 
 ### List matching files or count hits
 
 ```powershell
 # Every matching path exactly once — ideal when an agent only needs the file set
-fastfind -a -l "unsafe" .
+ripseek -a -l "unsafe" .
 
 # Matching-line counts per file
-fastfind -a -c -t rust "TODO" .
+ripseek -a -c -t rust "TODO" .
 ```
 
 ```text
@@ -157,7 +177,7 @@ src\searcher.rs:4
 ### Find files without matches
 
 ```powershell
-fastfind -a --files-without-match -t rust "TODO" .
+ripseek -a --files-without-match -t rust "TODO" .
 ```
 
 This reads each candidate file until the first hit and prints the paths that contain no match. Binary files are skipped. `--files-without-match` conflicts with `-f`, `-l`, and `-c`.
@@ -165,8 +185,8 @@ This reads each candidate file until the first hit and prints the paths that con
 ### Limit matches per file
 
 ```powershell
-fastfind -a --max-count 3 "unwrap()" src
-fastfind -a -c --max-count 5 -t java "catch" .
+ripseek -a --max-count 3 "unwrap()" src
+ripseek -a -c --max-count 5 -t java "catch" .
 ```
 
 `--max-count` stops scanning a file after `N` matching lines and moves to the next file. It applies to content and count modes; `-l` and `--files-without-match` already stop at their first match. `--max-count 0` suppresses content and count results.
@@ -175,10 +195,10 @@ fastfind -a -c --max-count 5 -t java "catch" .
 
 ```powershell
 # Stop after roughly 2,000 output tokens
-fastfind -a --max-tokens 2000 "unwrap()" src
+ripseek -a --max-tokens 2000 "unwrap()" src
 
 # Keep JSONL parseable inside a token budget
-fastfind --json --max-tokens 500 -F "needle" .
+ripseek --json --max-tokens 500 -F "needle" .
 ```
 
 The estimate uses four characters per token and counts the trailing newline. Records are written whole or not at all, so a JSONL stream never ends mid-object. Once the budget is reached, workers receive a stop signal and remaining files are abandoned. With `--sort`, results are collected before rendering, so the budget still truncates output but cannot undo the scan work.
@@ -186,7 +206,7 @@ The estimate uses four characters per token and counts the trailing newline. Rec
 ### Truncate minified lines automatically
 
 ```powershell
-fastfind -a -F "API_KEY" dist
+ripseek -a -F "API_KEY" dist
 ```
 
 In agent mode, any line longer than 200 characters is reduced to a window centered on the match, with `...` on each truncated end. Short lines are only whitespace-trimmed. JSON output always contains the full source line.
@@ -195,25 +215,25 @@ In agent mode, any line longer than 200 characters is reduced to a window center
 
 ```powershell
 # Every common definition in the repository
-fastfind -a --outline
+ripseek -a --outline
 
 # Only definitions that also match a pattern
-fastfind -a --outline -F "Session" src
+ripseek -a --outline -F "Session" src
 ```
 
-`--outline` recognizes line-leading definitions such as `fn main`, `pub async fn`, `public class Widget`, `private struct Config`, `interface User`, `def run`, `export const`, `enum`, and `trait`. The filter is anchored to the start of the line, so mentions in comments, strings, or ordinary expressions are ignored. When no pattern is supplied, every definition line is shown. A lone argument that names an existing file or directory is treated as the search root, so `fastfind -a --outline src` maps `src`. A supplied pattern is combined with the outline filter using AND; pass an explicit path (for example `fastfind -a --outline class .`) when the first argument is a pattern.
+`--outline` recognizes line-leading definitions such as `fn main`, `pub async fn`, `public class Widget`, `private struct Config`, `interface User`, `def run`, `export const`, `enum`, and `trait`. The filter is anchored to the start of the line, so mentions in comments, strings, or ordinary expressions are ignored. When no pattern is supplied, every definition line is shown. A lone argument that names an existing file or directory is treated as the search root, so `ripseek -a --outline src` maps `src`. A supplied pattern is combined with the outline filter using AND; pass an explicit path (for example `ripseek -a --outline class .`) when the first argument is a pattern.
 
 ### Control threads, symlinks, and diagnostics
 
 ```powershell
 # Cap concurrency on a busy machine
-fastfind -a -j 4 -t java "class" .
+ripseek -a -j 4 -t java "class" .
 
 # Follow symbolic links (opt-in)
-fastfind -a --follow "needle" .
+ripseek -a --follow "needle" .
 
 # Counters go to stderr, so JSONL on stdout stays clean
-fastfind --json --stats -F "needle" .
+ripseek --json --stats -F "needle" .
 ```
 
 `-j` defaults to logical CPUs and is ignored by `--sort`, which is always single-threaded. `--follow` is off by default to avoid cycles and surprising traversal outside the search root. `--stats` prints:
@@ -232,13 +252,13 @@ Counters reflect work actually performed. `-l` stops a file at its first hit, so
 
 ```powershell
 # Built-in language presets (repeatable; types are OR-ed together)
-fastfind -a -t rust -t ts "fetch" .
+ripseek -a -t rust -t ts "fetch" .
 
 # Single extension filter (leading dot is optional)
-fastfind -a -e rs "WalkBuilder" .
+ripseek -a -e rs "WalkBuilder" .
 
 # Gitignore-style includes and excludes
-fastfind -a -g "*.rs" -g "!target/**" "needle" .
+ripseek -a -g "*.rs" -g "!target/**" "needle" .
 ```
 
 `-t` and `-e` can be combined; both filters must pass. Type presets are extension-based, not content-based.
@@ -246,33 +266,33 @@ fastfind -a -g "*.rs" -g "!target/**" "needle" .
 ### Search hidden or ignored files
 
 ```powershell
-fastfind -a --hidden -t ts "apiKey" .
-fastfind -a --no-ignore -t rust "generated" .
-fastfind -a --hidden --no-ignore "secret" .
+ripseek -a --hidden -t ts "apiKey" .
+ripseek -a --no-ignore -t rust "generated" .
+ripseek -a --hidden --no-ignore "secret" .
 ```
 
 By default, hidden entries and files matched by `.ignore` / `.gitignore` are skipped. `--hidden` and `--no-ignore` are independent overrides.
 
 ### AI-agent subcommands
 
-In addition to flat `fastfind <PATTERN> [PATH]` searches, four subcommands cover the rest of the agent loop. Subcommands cannot be combined with flat search flags; use `--` when searching for a literal subcommand word such as `map`.
+In addition to flat `ripseek <PATTERN> [PATH]` searches, four subcommands cover the rest of the agent loop. Subcommands cannot be combined with flat search flags; use `--` when searching for a literal subcommand word such as `map`.
 
 ```powershell
 # 1. Structural code map with tree-sitter (parallel walk; respects .gitignore; skips .git, target, node_modules, build, .gradle, binaries)
-fastfind map src --max-lines 120
-fastfind map . --json --max-filesize 2M
+ripseek map src --max-lines 120
+ripseek map . --json --max-filesize 2M
 
 # 2. Batch file and inclusive line-range reader (1-indexed)
-fastfind read src/main.rs:1-40 Cargo.toml
-fastfind read --json src/main.rs:8-20 src/lib.rs:1
+ripseek read src/main.rs:1-40 Cargo.toml
+ripseek read --json src/main.rs:8-20 src/lib.rs:1
 
 # 3. Validated atomic batch edits from JSON (- or --patch-file)
-fastfind edit --patch-file edits.json
-'[{"file":"src/main.rs","search":"old()","replace":"new()"}]' | fastfind edit --stdin
+ripseek edit --patch-file edits.json
+'[{"file":"src/main.rs","search":"old()","replace":"new()"}]' | ripseek edit --stdin
 
 # 4. Run a command and show deduplicated actionable errors with 2 lines of context
-fastfind err -- cargo check --all-targets
-fastfind err --warnings -- npm run build
+ripseek err -- cargo check --all-targets
+ripseek err --warnings -- npm run build
 ```
 
 - **`map [PATH]`** walks in parallel, reusing one tree-sitter parser per worker, and extracts imports, classes, interfaces, structs, enums, traits, `impl` blocks, and function/method signatures (with bodies stripped) for Rust, Java, Python, TypeScript, and JavaScript. Unsupported text/config files (`.toml`, `.json`, `.md`, `.astro`) report only path and line count. Files larger than `--max-filesize SIZE` (default `2M`, alias `--max-file-size`) are skipped before reading. Files are prioritized by symbol count, then recency; `--max-lines N` (default `300`) limits output, and `--json` emits one JSON object per file with `symbols`.
@@ -283,9 +303,9 @@ fastfind err --warnings -- npm run build
 ### Structured output for tooling
 
 ```powershell
-fastfind -F --json "needle" src
-fastfind -l -F --json "needle" .
-fastfind -c -F --json "needle" .
+ripseek -F --json "needle" src
+ripseek -l -F --json "needle" .
+ripseek -c -F --json "needle" .
 ```
 
 Each stdout line is a standalone JSON object (JSONL) — no surrounding array, no summary footer.
@@ -294,19 +314,19 @@ Each stdout line is a standalone JSON object (JSONL) — no surrounding array, n
 
 ```powershell
 # Global result cap (agent mode defaults to 100)
-fastfind -a -m 50 "needle" .
+ripseek -a -m 50 "needle" .
 
 # Skip files larger than 2 MiB
-fastfind -a --max-filesize 2M "binary magic" .
+ripseek -a --max-filesize 2M "binary magic" .
 
 # Deterministic, path-sorted output
-fastfind -a --sort -t rust "use std" .
+ripseek -a --sort -t rust "use std" .
 
 # Per-file cap instead of a global cap
-fastfind -a --max-count 2 -t rust "unwrap()" .
+ripseek -a --max-count 2 -t rust "unwrap()" .
 
 # Pin worker threads
-fastfind -a -j 8 "needle" .
+ripseek -a -j 8 "needle" .
 ```
 
 `--sort` switches traversal to a single thread and performs a final path/line sort. It trades throughput for reproducibility. `--max-results` is the global budget; `--max-count` is the per-file budget.
@@ -316,11 +336,11 @@ fastfind -a -j 8 "needle" .
 ## CLI reference
 
 ```text
-fastfind [OPTIONS] [PATTERN] [PATH]
-fastfind map [PATH] [--max-lines N] [--max-filesize SIZE] [--json]
-fastfind read <TARGETS>... [--json]
-fastfind edit (--stdin | --patch-file <PATH>)
-fastfind err [--warnings] -- <COMMAND>...
+ripseek [OPTIONS] [PATTERN] [PATH]
+ripseek map [PATH] [--max-lines N] [--max-filesize SIZE] [--json]
+ripseek read <TARGETS>... [--json]
+ripseek edit (--stdin | --patch-file <PATH>)
+ripseek err [--warnings] -- <COMMAND>...
 ```
 
 | Flag | Default | Description |
@@ -400,7 +420,7 @@ Whitespace around the matched text is trimmed, there is no footer, and results a
 
 ```json
 {"path":"src\\main.rs","line":3,"text":"fn main() {","type":"match"}
-{"path":"src\\main.rs","line":4,"text":"    let cli = fastfind::Cli::parse();","type":"context"}
+{"path":"src\\main.rs","line":4,"text":"    let cli = ripseek::Cli::parse();","type":"context"}
 {"path":"src\\main.rs","type":"file"}
 {"path":"src\\main.rs","count":1,"type":"count"}
 ```
@@ -482,7 +502,7 @@ flowchart LR
 
 | File | Responsibility |
 | --- | --- |
-| `src/main.rs` | Thin entrypoint: parse arguments, call `fastfind::execute`, exit with its status or map errors to exit code `2`. |
+| `src/main.rs` | Thin entrypoint: parse arguments, call `ripseek::execute`, exit with its status or map errors to exit code `2`. |
 | `src/lib.rs` | Public API and orchestration: subcommand dispatch, matcher construction, outline/path inference, mode selection, thread/queue/stop setup, rendering, stats. |
 | `src/cli.rs` | Clap `Cli` struct, subcommands (`map`, `read`, `edit`, `err`), size/thread parsers, language preset lookup. |
 | `src/matcher.rs` | `regex::bytes` regexes, `memchr`/`memmem` literal matching, match offsets, outline pattern, Unicode case fallback, smart-case detection. |
@@ -513,7 +533,7 @@ flowchart LR
 - **Ignore-aware traversal.** `.gitignore`, `.ignore`, global git excludes, and parent ignore files are respected by default; `--hidden`, `--no-ignore`, and `--follow` opt out independently.
 - **Zero configuration.** Behavior is entirely determined by flags and the files on disk.
 
-The crate is also a library: `fastfind::run(Cli)` executes a parsed invocation, `fastfind::execute(Cli)` returns the process exit code (preserving wrapped-command status for `err`), and the modules are public for integration or reuse.
+The crate is also a library: `ripseek::run(Cli)` executes a parsed invocation, `ripseek::execute(Cli)` returns the process exit code (preserving wrapped-command status for `err`), and the modules are public for integration or reuse.
 
 ---
 
@@ -521,7 +541,7 @@ The crate is also a library: `fastfind::run(Cli)` executes a parsed invocation, 
 
 Benchmark results are generated from the shared `site/src/data/benchmarks.json` summary and published in [BENCHMARKS.md](BENCHMARKS.md) and on the [benchmarks page](site/src/pages/benchmarks/index.astro). The current mixed-corpus run (`mixed-heavy-v1`: 1,931 files / 66.7 MB — 601 source files with 1,374,113 lines, 204 configs, 1,101 ignored dependency files, 4 × 5 MB generated/minified files, 20 binary blobs, max depth 25) was measured locally on Windows 11 (8 logical cores); macOS and Linux remain pending the first run of the cross-platform GitHub Actions matrix.
 
-| Measurement (Windows) | fastfind | OS baseline |
+| Measurement (Windows) | ripseek | OS baseline |
 | --- | ---: | ---: |
 | Warm startup (`--version`, 10-run median) | 9.28 ms · 4.8 MB | pwsh 418.75 ms (45.1× slower); Windows PowerShell 5.1 1,440.64 ms (155.2× slower) |
 | Full literal count (`-c -F`) | 133.07 ms · 23.6 MB | findstr 2,553.41 ms (19.2× slower); pwsh `Select-String` 58,789.44 ms (441.8× slower) |
@@ -556,7 +576,7 @@ The repository ships two benchmark layers:
 cargo build --release
 
 # Full run (use python3 on macOS/Linux; --quick for a smoke run)
-python benches/benchmark.py run --binary target/release/fastfind
+python benches/benchmark.py run --binary target/release/ripseek
 
 # Merge per-OS results into BENCHMARKS.md + site/src/data/benchmarks.json
 python benches/benchmark.py merge --input-dir bench-results
@@ -585,7 +605,7 @@ cargo bench --bench search_bench
 | `count_vs_content` | `-c` count-only vs full matching-line construction |
 | `mmap_vs_buffered` | forced `memmap2` vs `BufReader` on the same file |
 
-`benches/search_bench.rs` generates a synthetic repository with ignored noise, benchmarks a raw parallel walk, and, when `target/release/fastfind` exists, compares it with a `fastfind -c` CLI invocation. Criterion writes HTML and estimates under `target/criterion/`.
+`benches/search_bench.rs` generates a synthetic repository with ignored noise, benchmarks a raw parallel walk, and, when `target/release/ripseek` exists, compares it with a `ripseek -c` CLI invocation. Criterion writes HTML and estimates under `target/criterion/`.
 
 The main trade-offs are explicit: `--sort` disables parallel traversal; content mode must validate UTF-8 to render text; `-c` reads each candidate file to the end unless `--max-count` stops it; and memory-mapped scans assume the underlying file is not truncated concurrently, the same trade-off other grep-class tools make.
 
@@ -607,13 +627,13 @@ At the time of writing:
 - **66 unit tests** cover size/thread parsing, language presets, subcommand parsing, smart-case, literal matching (ASCII, Unicode, invalid UTF-8), match offsets, the outline definition pattern, byte regex matching, extension/type filters, per-file caps, files-without-match, binary/UTF-8 scan behavior, token estimates, agent truncation, byte formatting, tree-sitter parsing/error detection, symbol extraction across Rust/Java/Python/TypeScript/JavaScript, map hard-skip/prioritization, read range parsing/clamping/raw line scanning/CRLF lossy decoding, edit validation/conflict/whitespace fallback/diff/large-diff fallback/syntax warnings, and error filtering/grouping/CRLF/disjoint groups/empty-command rejection/byte-based ANSI stripping.
 - **59 integration tests** exercise the compiled binary against temporary directories: fixed strings, context grouping, JSONL schemas, binary and non-UTF-8 files, CRLF handling, globs, size limits, max-result early exit, parallel output contiguity, sorted determinism, hidden/ignored overrides, file lists, counts, language presets, `--max-count`, `--files-without-match`, `--stats`, `-j`, `--follow`, the large-file mmap path, `--max-tokens` (including parallel worker shutdown), match-centered agent truncation, patternless/patterned `--outline`, plus `map` extraction/skips/JSON/limits/size caps/parallel determinism/empty-single-missing paths/case-insensitive hard skips, `read` batching/clamping/missing files/JSON/empty-single-line/CRLF/invalid UTF-8/malformed targets/JSON escaping, `edit` atomic success/conflict abort/whitespace fallback/stdin/syntax warnings/sequential path spellings/ambiguous whitespace/missing files/empty-noop/preexisting syntax errors/invalid schema/non-UTF-8 abort, and `err` filtering/deduplication/warnings/exit-code preservation/spawn failure/noise-only output/quiet failures/merged-split groups/stdout+stderr/ANSI-TS-file-line anchors.
 
-GitHub Actions runs the test suite on `windows-latest` and `macos-latest` and creates a GitHub Release with platform binaries when a `v*` tag is pushed (`.github/workflows/release.yml`). The cross-platform benchmark matrix runs manually on `windows-latest`, `macos-latest`, and `ubuntu-latest` one OS at a time (`.github/workflows/benchmark.yml`), then auto-commits the merged report and site data. `.github/workflows/security.yml` runs weekly `cargo audit`, strict Clippy, and a static scan for unexpected build scripts, network APIs, secret patterns, unsafe sprawl, and Trojan Source characters. Site-only and benchmark-data-only pushes are ignored by `release.yml` and `security.yml` so updating docs or benchmark output does not re-run Rust builds or scans.
+GitHub Actions runs the test suite on `windows-latest`, `macos-latest`, and `ubuntu-latest` and creates a GitHub Release with platform binaries when a `v*` tag is pushed (`.github/workflows/release.yml`). The cross-platform benchmark matrix runs manually on `windows-latest`, `macos-latest`, and `ubuntu-latest` one OS at a time (`.github/workflows/benchmark.yml`), then auto-commits the merged report and site data. `.github/workflows/security.yml` runs weekly `cargo audit`, strict Clippy, and a static scan for unexpected build scripts, network APIs, secret patterns, unsafe sprawl, and Trojan Source characters. Site-only and benchmark-data-only pushes are ignored by `release.yml` and `security.yml` so updating docs or benchmark output does not re-run Rust builds or scans.
 
 ---
 
 ## Building on Windows
 
-`fastfind` targets Rust 2021 and builds on Windows, macOS, and Linux. On macOS and Linux the tree-sitter grammar crates compile small C sources, so `xcode-select --install` (macOS) or `gcc`/`clang` (Linux) must be available. On Windows, the MSVC toolchain needs a linker:
+`ripseek` targets Rust 2021 and builds on Windows, macOS, and Linux. On macOS and Linux the tree-sitter grammar crates compile small C sources, so `xcode-select --install` (macOS) or `gcc`/`clang` (Linux) must be available. On Windows, the MSVC toolchain needs a linker:
 
 ```powershell
 rustc -Vv
@@ -635,7 +655,7 @@ The second option is useful on machines where only the Rust toolchain is install
 ## Project layout
 
 ```text
-fastfind/
+ripseek/
 ├── README.md
 ├── BENCHMARKS.md              # generated benchmark report (mixed corpus + historical legacy)
 ├── Cargo.toml
@@ -644,7 +664,7 @@ fastfind/
 ├── netlify.toml               # Netlify build config for the Astro docs site
 ├── .github/
 │   └── workflows/
-│       ├── release.yml        # Windows + macOS tests, artifacts, tagged release
+│       ├── release.yml        # Windows + macOS + Linux tests, artifacts, tagged release
 │       ├── benchmark.yml      # manual 3-OS benchmark matrix + auto-commit merge job
 │       └── security.yml       # cargo audit, clippy, static security scan
 ├── src/
@@ -670,10 +690,10 @@ fastfind/
 │   │   └── mod.rs             # shared TestDir and CLI test helpers
 │   ├── search_tests.rs        # core search, filters, traversal, binary handling
 │   ├── agent_tests.rs         # agent mode, context, JSON, caps, outline, counts
-│   ├── map_tests.rs           # fastfind map
-│   ├── read_tests.rs          # fastfind read
-│   ├── edit_tests.rs          # fastfind edit
-│   └── err_tests.rs           # fastfind err
+│   ├── map_tests.rs           # ripseek map
+│   ├── read_tests.rs          # ripseek read
+│   ├── edit_tests.rs          # ripseek edit
+│   └── err_tests.rs           # ripseek err
 └── site/                      # Astro + Starlight docs site (shared benchmark JSON + pages)
 ```
 
@@ -685,7 +705,7 @@ fastfind/
 - Optional per-file memory cap for pathological single files.
 - Additional encodings (UTF-16) behind an opt-in flag.
 - Symlink cycle diagnostics and traversal-boundary controls.
-- Prebuilt Linux binaries and checksums on GitHub Releases.
+- Release checksums on GitHub Releases.
 - crates.io publication with a stable library API.
 
 ---
@@ -710,12 +730,12 @@ fastfind/
 
 ---
 
-**Repository:** [github.com/vinit-s-shinde/fastfind](https://github.com/vinit-s-shinde/fastfind)
+**Repository:** [github.com/vinit-s-shinde/ripseek](https://github.com/vinit-s-shinde/ripseek)
 
 ## License
 
 Licensed under the [Apache License, Version 2.0](LICENSE). See [LICENSE](LICENSE) for the full text.
 
-Copyright © 2026 the fastfind contributors.
+Copyright © 2026 the ripseek contributors.
 
 Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.

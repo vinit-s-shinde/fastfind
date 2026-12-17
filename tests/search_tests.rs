@@ -1,20 +1,20 @@
 mod common;
 
-use common::{fastfind, json_lines, non_empty_lines, stderr, stdout, try_symlink_file, TestDir};
+use common::{json_lines, non_empty_lines, ripseek, stderr, stdout, try_symlink_file, TestDir};
 
 #[test]
 fn fixed_strings_bypass_regex_metacharacters() {
     let dir = TestDir::new();
     dir.write("literal.txt", "a.b\naxb\n");
 
-    let literal = fastfind(dir.path(), &["-F", "a.b", "."]);
+    let literal = ripseek(dir.path(), &["-F", "a.b", "."]);
     assert!(literal.status.success());
     let literal_out = stdout(&literal);
     assert!(literal_out.contains("a.b"), "{literal_out}");
     assert!(!literal_out.contains("axb"), "{literal_out}");
     assert!(literal_out.contains("1 matches found"), "{literal_out}");
 
-    let regex = fastfind(dir.path(), &["a.b", "."]);
+    let regex = ripseek(dir.path(), &["a.b", "."]);
     assert!(regex.status.success());
     let regex_out = stdout(&regex);
     assert!(regex_out.contains("a.b"), "{regex_out}");
@@ -27,19 +27,19 @@ fn smart_case_and_case_overrides() {
     let dir = TestDir::new();
     dir.write("case.txt", "Needle\nNeeDle\nneedle\nNEEDLE\n");
 
-    let smart_lower = fastfind(dir.path(), &["-F", "needle", "--json", "."]);
+    let smart_lower = ripseek(dir.path(), &["-F", "needle", "--json", "."]);
     assert_eq!(json_lines(&smart_lower).len(), 4);
 
-    let smart_upper = fastfind(dir.path(), &["-F", "Needle", "--json", "."]);
+    let smart_upper = ripseek(dir.path(), &["-F", "Needle", "--json", "."]);
     assert_eq!(json_lines(&smart_upper).len(), 1);
 
-    let ignore_case = fastfind(dir.path(), &["-F", "-i", "Needle", "--json", "."]);
+    let ignore_case = ripseek(dir.path(), &["-F", "-i", "Needle", "--json", "."]);
     assert_eq!(json_lines(&ignore_case).len(), 4);
 
-    let case_sensitive = fastfind(dir.path(), &["-F", "-s", "needle", "--json", "."]);
+    let case_sensitive = ripseek(dir.path(), &["-F", "-s", "needle", "--json", "."]);
     assert_eq!(json_lines(&case_sensitive).len(), 1);
 
-    let conflicting = fastfind(dir.path(), &["-i", "-s", "needle", "."]);
+    let conflicting = ripseek(dir.path(), &["-i", "-s", "needle", "."]);
     assert!(!conflicting.status.success());
 }
 
@@ -48,28 +48,28 @@ fn max_filesize_skips_large_files() {
     let dir = TestDir::new();
     dir.write("large.txt", "needle plus a lot of padding");
 
-    let skipped = fastfind(
+    let skipped = ripseek(
         dir.path(),
         &["-a", "-F", "--max-filesize", "10", "needle", "."],
     );
     assert!(skipped.status.success());
     assert!(stdout(&skipped).is_empty(), "{}", stdout(&skipped));
 
-    let searched = fastfind(
+    let searched = ripseek(
         dir.path(),
         &["-a", "-F", "--max-filesize", "1K", "needle", "."],
     );
     assert!(searched.status.success());
     assert!(stdout(&searched).contains("large.txt"));
 
-    let alias = fastfind(
+    let alias = ripseek(
         dir.path(),
         &["-a", "-F", "--max-file-size", "1K", "needle", "."],
     );
     assert!(alias.status.success());
     assert!(stdout(&alias).contains("large.txt"));
 
-    let invalid = fastfind(dir.path(), &["--max-filesize", "nonsense", "needle", "."]);
+    let invalid = ripseek(dir.path(), &["--max-filesize", "nonsense", "needle", "."]);
     assert!(!invalid.status.success());
     assert!(
         stderr(&invalid).contains("invalid size"),
@@ -86,7 +86,7 @@ fn glob_include_and_exclude_filters() {
     dir.write("notes.txt", "needle\n");
     dir.write("Cargo.lock", "needle\n");
 
-    let include = fastfind(dir.path(), &["-a", "-F", "-g", "*.rs", "needle", "."]);
+    let include = ripseek(dir.path(), &["-a", "-F", "-g", "*.rs", "needle", "."]);
     assert!(include.status.success());
     let include_out = stdout(&include);
     assert!(include_out.contains("main.rs"), "{include_out}");
@@ -94,20 +94,20 @@ fn glob_include_and_exclude_filters() {
     assert!(!include_out.contains("notes.txt"), "{include_out}");
     assert!(!include_out.contains("Cargo.lock"), "{include_out}");
 
-    let exclude = fastfind(dir.path(), &["-a", "-F", "-g", "!*.lock", "needle", "."]);
+    let exclude = ripseek(dir.path(), &["-a", "-F", "-g", "!*.lock", "needle", "."]);
     assert!(exclude.status.success());
     let exclude_out = stdout(&exclude);
     assert!(exclude_out.contains("notes.txt"), "{exclude_out}");
     assert!(!exclude_out.contains("Cargo.lock"), "{exclude_out}");
 
-    let subtree = fastfind(dir.path(), &["-a", "-F", "-g", "src/**", "needle", "."]);
+    let subtree = ripseek(dir.path(), &["-a", "-F", "-g", "src/**", "needle", "."]);
     assert!(subtree.status.success());
     let subtree_out = stdout(&subtree);
     assert!(subtree_out.contains("main.rs"), "{subtree_out}");
     assert!(subtree_out.contains("lib.rs"), "{subtree_out}");
     assert!(!subtree_out.contains("notes.txt"), "{subtree_out}");
 
-    let invalid = fastfind(dir.path(), &["-g", "[", "needle", "."]);
+    let invalid = ripseek(dir.path(), &["-g", "[", "needle", "."]);
     assert!(!invalid.status.success());
     assert!(
         stderr(&invalid).contains("Invalid glob"),
@@ -125,7 +125,7 @@ fn sort_produces_deterministic_path_order() {
 
     let mut previous = None;
     for _ in 0..3 {
-        let output = fastfind(dir.path(), &["-a", "-F", "--sort", "needle", "."]);
+        let output = ripseek(dir.path(), &["-a", "-F", "--sort", "needle", "."]);
         assert!(output.status.success());
         let out = stdout(&output);
         let a = out.find("a.txt").expect("a.txt result");
@@ -152,7 +152,7 @@ fn binary_files_are_skipped_without_partial_output() {
     );
     dir.write("plain.txt", "needle\n");
 
-    let output = fastfind(dir.path(), &["-a", "-F", "needle", "."]);
+    let output = ripseek(dir.path(), &["-a", "-F", "needle", "."]);
     assert!(output.status.success());
     let out = stdout(&output);
     assert!(out.contains("plain.txt"), "{out}");
@@ -165,7 +165,7 @@ fn crlf_lines_are_trimmed() {
     let dir = TestDir::new();
     dir.write("crlf.txt", b"needle\r\nother\r\n".as_slice());
 
-    let output = fastfind(dir.path(), &["-a", "-F", "needle", "."]);
+    let output = ripseek(dir.path(), &["-a", "-F", "needle", "."]);
     assert!(output.status.success());
     let out = stdout(&output);
     assert!(out.contains("crlf.txt:1:needle"), "{out}");
@@ -178,7 +178,7 @@ fn files_mode_still_works_with_new_flags() {
     dir.write("src/main.rs", "fn main() {}\n");
     dir.write("src/lib.rs", "pub fn helper() {}\n");
 
-    let output = fastfind(
+    let output = ripseek(
         dir.path(),
         &["-a", "-f", "-F", "-i", "-g", "*.rs", "MAIN.RS", "."],
     );
@@ -194,13 +194,13 @@ fn hidden_files_require_the_hidden_flag() {
     dir.write(".hidden.txt", "needle\n");
     dir.write("visible.txt", "needle\n");
 
-    let default = fastfind(dir.path(), &["-a", "-F", "needle", "."]);
+    let default = ripseek(dir.path(), &["-a", "-F", "needle", "."]);
     assert!(default.status.success());
     let default_out = stdout(&default);
     assert!(default_out.contains("visible.txt"), "{default_out}");
     assert!(!default_out.contains(".hidden.txt"), "{default_out}");
 
-    let hidden = fastfind(dir.path(), &["-a", "-F", "--hidden", "needle", "."]);
+    let hidden = ripseek(dir.path(), &["-a", "-F", "--hidden", "needle", "."]);
     assert!(hidden.status.success());
     let hidden_out = stdout(&hidden);
     assert!(hidden_out.contains("visible.txt"), "{hidden_out}");
@@ -214,13 +214,13 @@ fn no_ignore_includes_ignored_files() {
     dir.write("ignored.txt", "needle\n");
     dir.write("visible.txt", "needle\n");
 
-    let default = fastfind(dir.path(), &["-a", "-F", "needle", "."]);
+    let default = ripseek(dir.path(), &["-a", "-F", "needle", "."]);
     assert!(default.status.success());
     let default_out = stdout(&default);
     assert!(default_out.contains("visible.txt"), "{default_out}");
     assert!(!default_out.contains("ignored.txt"), "{default_out}");
 
-    let no_ignore = fastfind(dir.path(), &["-a", "-F", "--no-ignore", "needle", "."]);
+    let no_ignore = ripseek(dir.path(), &["-a", "-F", "--no-ignore", "needle", "."]);
     assert!(no_ignore.status.success());
     let no_ignore_out = stdout(&no_ignore);
     assert!(no_ignore_out.contains("visible.txt"), "{no_ignore_out}");
@@ -236,7 +236,7 @@ fn type_presets_filter_extensions() {
     dir.write("main.js", "needle\n");
     dir.write("notes.txt", "needle\n");
 
-    let rust = fastfind(dir.path(), &["-a", "-F", "-t", "rust", "needle", "."]);
+    let rust = ripseek(dir.path(), &["-a", "-F", "-t", "rust", "needle", "."]);
     assert!(rust.status.success());
     let rust_out = stdout(&rust);
     assert!(rust_out.contains("main.rs"), "{rust_out}");
@@ -244,25 +244,25 @@ fn type_presets_filter_extensions() {
     assert!(!rust_out.contains("main.ts"), "{rust_out}");
     assert!(!rust_out.contains("notes.txt"), "{rust_out}");
 
-    let python = fastfind(dir.path(), &["-a", "-F", "-t", "py", "needle", "."]);
+    let python = ripseek(dir.path(), &["-a", "-F", "-t", "py", "needle", "."]);
     assert!(python.status.success());
     let python_out = stdout(&python);
     assert!(python_out.contains("app.py"), "{python_out}");
     assert!(!python_out.contains("main.rs"), "{python_out}");
 
-    let typescript = fastfind(dir.path(), &["-a", "-F", "-t", "ts", "needle", "."]);
+    let typescript = ripseek(dir.path(), &["-a", "-F", "-t", "ts", "needle", "."]);
     assert!(typescript.status.success());
     let typescript_out = stdout(&typescript);
     assert!(typescript_out.contains("main.ts"), "{typescript_out}");
     assert!(!typescript_out.contains("main.js"), "{typescript_out}");
 
-    let javascript = fastfind(dir.path(), &["-a", "-F", "-t", "js", "needle", "."]);
+    let javascript = ripseek(dir.path(), &["-a", "-F", "-t", "js", "needle", "."]);
     assert!(javascript.status.success());
     let javascript_out = stdout(&javascript);
     assert!(javascript_out.contains("main.js"), "{javascript_out}");
     assert!(!javascript_out.contains("main.ts"), "{javascript_out}");
 
-    let multiple = fastfind(
+    let multiple = ripseek(
         dir.path(),
         &[
             "-a", "-F", "-t", "rust", "-t", "python", "--sort", "needle", ".",
@@ -274,13 +274,13 @@ fn type_presets_filter_extensions() {
     assert!(multiple_out.contains("app.py"), "{multiple_out}");
     assert!(!multiple_out.contains("main.ts"), "{multiple_out}");
 
-    let file_names = fastfind(dir.path(), &["-a", "-f", "-t", "rust", "-F", "main", "."]);
+    let file_names = ripseek(dir.path(), &["-a", "-f", "-t", "rust", "-F", "main", "."]);
     assert!(file_names.status.success());
     let file_names_out = stdout(&file_names);
     assert!(file_names_out.contains("main.rs"), "{file_names_out}");
     assert!(!file_names_out.contains("main.ts"), "{file_names_out}");
 
-    let unknown = fastfind(dir.path(), &["-t", "cobol", "needle", "."]);
+    let unknown = ripseek(dir.path(), &["-t", "cobol", "needle", "."]);
     assert!(!unknown.status.success());
     assert!(
         stderr(&unknown).contains("Unknown type 'cobol'"),
@@ -295,7 +295,7 @@ fn max_count_caps_matches_per_file() {
     dir.write("a.txt", "needle\n".repeat(5));
     dir.write("b.txt", "needle\n".repeat(3));
 
-    let content = fastfind(
+    let content = ripseek(
         dir.path(),
         &["-a", "-F", "--sort", "--max-count", "2", "needle", "."],
     );
@@ -304,7 +304,7 @@ fn max_count_caps_matches_per_file() {
     assert_eq!(out.matches("a.txt").count(), 2, "{out}");
     assert_eq!(out.matches("b.txt").count(), 2, "{out}");
 
-    let counted = fastfind(
+    let counted = ripseek(
         dir.path(),
         &[
             "-a",
@@ -323,7 +323,7 @@ fn max_count_caps_matches_per_file() {
     assert!(lines[0].ends_with("a.txt:2"), "{lines:?}");
     assert!(lines[1].ends_with("b.txt:2"), "{lines:?}");
 
-    let zero = fastfind(dir.path(), &["-a", "-F", "--max-count", "0", "needle", "."]);
+    let zero = ripseek(dir.path(), &["-a", "-F", "--max-count", "0", "needle", "."]);
     assert!(zero.status.success());
     assert!(stdout(&zero).is_empty(), "{}", stdout(&zero));
 }
@@ -334,7 +334,7 @@ fn stats_are_reported_on_stderr_and_do_not_corrupt_json() {
     dir.write("a.txt", "needle\n");
     dir.write("b.txt", "nothing\n");
 
-    let output = fastfind(dir.path(), &["-F", "--stats", "--json", "needle", "."]);
+    let output = ripseek(dir.path(), &["-F", "--stats", "--json", "needle", "."]);
     assert!(output.status.success());
 
     let records = json_lines(&output);
@@ -358,7 +358,7 @@ fn thread_count_is_configurable_and_validated() {
     }
 
     for threads in ["1", "4"] {
-        let output = fastfind(
+        let output = ripseek(
             dir.path(),
             &["-a", "-c", "-F", "-j", threads, "needle", "."],
         );
@@ -368,14 +368,14 @@ fn thread_count_is_configurable_and_validated() {
         assert!(lines.iter().all(|line| line.ends_with(":4")));
     }
 
-    let sorted = fastfind(
+    let sorted = ripseek(
         dir.path(),
         &["-a", "-c", "-F", "--sort", "-j", "4", "needle", "."],
     );
     assert!(sorted.status.success());
     assert_eq!(non_empty_lines(&sorted).len(), 50);
 
-    let invalid = fastfind(dir.path(), &["-j", "0", "needle", "."]);
+    let invalid = ripseek(dir.path(), &["-j", "0", "needle", "."]);
     assert!(!invalid.status.success());
     assert!(
         stderr(&invalid).contains("invalid thread count"),
@@ -396,11 +396,11 @@ fn follow_flag_controls_symlink_traversal() {
         return;
     }
 
-    let default = fastfind(dir.path(), &["-a", "-F", "needle", "scan"]);
+    let default = ripseek(dir.path(), &["-a", "-F", "needle", "scan"]);
     assert!(default.status.success());
     assert!(!stdout(&default).contains("needle"), "{}", stdout(&default));
 
-    let followed = fastfind(dir.path(), &["-a", "-F", "--follow", "needle", "scan"]);
+    let followed = ripseek(dir.path(), &["-a", "-F", "--follow", "needle", "scan"]);
     assert!(followed.status.success());
     assert!(
         stdout(&followed).contains("needle"),
@@ -420,11 +420,11 @@ fn large_files_scan_through_the_mmap_path() {
     assert!(contents.len() as u64 > 64 * 1024);
     dir.write("large.txt", &contents);
 
-    let count = fastfind(dir.path(), &["-a", "-c", "-F", "needle", "."]);
+    let count = ripseek(dir.path(), &["-a", "-c", "-F", "needle", "."]);
     assert!(count.status.success());
     assert!(stdout(&count).contains("large.txt:1"), "{}", stdout(&count));
 
-    let content = fastfind(dir.path(), &["-a", "-F", "needle", "."]);
+    let content = ripseek(dir.path(), &["-a", "-F", "needle", "."]);
     assert!(content.status.success());
     assert!(
         stdout(&content).contains("needle at the end"),
@@ -437,7 +437,7 @@ fn large_files_scan_through_the_mmap_path() {
     binary.extend_from_slice(b"\nneedle\n");
     dir.write("large.bin", binary);
 
-    let binary_output = fastfind(dir.path(), &["-a", "-F", "needle", "."]);
+    let binary_output = ripseek(dir.path(), &["-a", "-F", "needle", "."]);
     assert!(binary_output.status.success());
     assert!(
         !stdout(&binary_output).contains("large.bin"),
@@ -451,7 +451,7 @@ fn count_and_list_modes_scan_non_utf8_text() {
     let dir = TestDir::new();
     dir.write("invalid.txt", b"needle\n\xFF\nneedle\n".as_slice());
 
-    let counted = fastfind(dir.path(), &["-a", "-c", "-F", "needle", "."]);
+    let counted = ripseek(dir.path(), &["-a", "-c", "-F", "needle", "."]);
     assert!(counted.status.success());
     assert!(
         stdout(&counted).contains("invalid.txt:2"),
@@ -459,7 +459,7 @@ fn count_and_list_modes_scan_non_utf8_text() {
         stdout(&counted)
     );
 
-    let listed = fastfind(dir.path(), &["-a", "-l", "-F", "needle", "."]);
+    let listed = ripseek(dir.path(), &["-a", "-l", "-F", "needle", "."]);
     assert!(listed.status.success());
     assert!(
         stdout(&listed).contains("invalid.txt"),
@@ -467,7 +467,7 @@ fn count_and_list_modes_scan_non_utf8_text() {
         stdout(&listed)
     );
 
-    let content = fastfind(dir.path(), &["-a", "-F", "needle", "."]);
+    let content = ripseek(dir.path(), &["-a", "-F", "needle", "."]);
     assert!(content.status.success());
     assert!(
         !stdout(&content).contains("invalid.txt"),

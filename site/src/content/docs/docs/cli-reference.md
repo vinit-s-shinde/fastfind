@@ -1,40 +1,40 @@
 ---
 title: CLI Reference
-description: Every fastfind flag, subcommand, JSONL schema, output format, exit code, and language preset — with copy-paste examples for Windows, macOS, and Linux.
+description: Every ripseek flag, subcommand, JSONL schema, output format, exit code, and language preset — with copy-paste examples for Windows, macOS, and Linux.
 ---
 
 ```text
-fastfind [OPTIONS] [PATTERN] [PATH]
-fastfind map [PATH] [--max-lines N] [--max-filesize SIZE] [--json]
-fastfind read <TARGETS>... [--json]
-fastfind edit (--stdin | --patch-file <PATH>)
-fastfind err [--warnings] -- <COMMAND>...
+ripseek [OPTIONS] [PATTERN] [PATH]
+ripseek map [PATH] [--max-lines N] [--max-filesize SIZE] [--json]
+ripseek read <TARGETS>... [--json]
+ripseek edit (--stdin | --patch-file <PATH>)
+ripseek err [--warnings] -- <COMMAND>...
 ```
 
 Search flags and subcommands cannot be combined. Use `--` before a literal subcommand word (`map`, `read`, `edit`, `err`) or a pattern that starts with `-`. Search accepts a single `PATH` per invocation.
 
 ## Search
 
-`fastfind [OPTIONS] [PATTERN] [PATH]` searches file contents (or file names with `-f`) using parallel, ignore-aware traversal.
+`ripseek [OPTIONS] [PATTERN] [PATH]` searches file contents (or file names with `-f`) using parallel, ignore-aware traversal.
 
 ### Real-world recipes
 
 | Goal | Command |
 | --- | --- |
-| Agent-friendly symbol search | `fastfind -a -F "SessionStore" src` |
-| Regex search with smart-case | `fastfind -a "fn\s+handle_\w+" src` |
-| Literal punctuation-heavy text | `fastfind -a -F "unwrap()" src` |
-| List files containing a symbol | `fastfind -a -l -t rust "unsafe" .` |
-| Count matching lines per file | `fastfind -a -c -F "TODO" .` |
-| Files that do not mention a token | `fastfind -a --files-without-match -t rust "copyright" .` |
-| Search file names/paths | `fastfind -a -f "Cargo.toml" .` |
-| Language or extension filter | `fastfind -a -t ts -t tsx "createContext" .` / `fastfind -a -e rs "WalkBuilder" .` |
-| Context lines | `fastfind -a -F -C 2 "run()" src` |
-| Ignore overrides | `fastfind -a --hidden --no-ignore "secret" .` |
-| Token-budgeted output | `fastfind -a --max-tokens 2000 "unwrap()" src` |
-| Deterministic ordering | `fastfind -a --sort -t rust "use std" .` |
-| JSONL for tools | `fastfind --json -F "needle" src` |
-| Stderr scan counters | `fastfind --stats --json -F "needle" .` |
+| Agent-friendly symbol search | `ripseek -a -F "SessionStore" src` |
+| Regex search with smart-case | `ripseek -a "fn\s+handle_\w+" src` |
+| Literal punctuation-heavy text | `ripseek -a -F "unwrap()" src` |
+| List files containing a symbol | `ripseek -a -l -t rust "unsafe" .` |
+| Count matching lines per file | `ripseek -a -c -F "TODO" .` |
+| Files that do not mention a token | `ripseek -a --files-without-match -t rust "copyright" .` |
+| Search file names/paths | `ripseek -a -f "Cargo.toml" .` |
+| Language or extension filter | `ripseek -a -t ts -t tsx "createContext" .` / `ripseek -a -e rs "WalkBuilder" .` |
+| Context lines | `ripseek -a -F -C 2 "run()" src` |
+| Ignore overrides | `ripseek -a --hidden --no-ignore "secret" .` |
+| Token-budgeted output | `ripseek -a --max-tokens 2000 "unwrap()" src` |
+| Deterministic ordering | `ripseek -a --sort -t rust "use std" .` |
+| JSONL for tools | `ripseek --json -F "needle" src` |
+| Stderr scan counters | `ripseek --stats --json -F "needle" .` |
 
 ### Flags
 
@@ -75,48 +75,48 @@ Size grammar: an unsigned integer (no decimals or negatives) followed by an opti
 
 ```powershell
 # Regex search, smart-case by default
-fastfind -a "fn\s+main" .
+ripseek -a "fn\s+main" .
 
 # Literal search: regex metacharacters are not special
-fastfind -a -F "foo.bar(" src
+ripseek -a -F "foo.bar(" src
 
 # Force case-insensitive or case-sensitive matching
-fastfind -a -i "Needle" .
-fastfind -a -s "Needle" .
+ripseek -a -i "Needle" .
+ripseek -a -s "Needle" .
 
 # Show surrounding context (context lines use '-' instead of ':')
-fastfind -a -F -C 2 "unwrap()" src
+ripseek -a -F -C 2 "unwrap()" src
 
 # Find by file name
-fastfind -a -f "Cargo.toml" .
-fastfind -a -f -t rust "main" .
+ripseek -a -f "Cargo.toml" .
+ripseek -a -f -t rust "main" .
 
 # Every matching path exactly once
-fastfind -a -l "unsafe" .
+ripseek -a -l "unsafe" .
 
 # Matching-line counts per file
-fastfind -a -c -t rust "TODO" .
+ripseek -a -c -t rust "TODO" .
 
 # Paths that contain no match (binary files skipped)
-fastfind -a --files-without-match -t rust "TODO" .
+ripseek -a --files-without-match -t rust "TODO" .
 
 # Limit matches per file and globally
-fastfind -a --max-count 3 -m 50 "unwrap()" src
+ripseek -a --max-count 3 -m 50 "unwrap()" src
 
 # Cap output by token budget
-fastfind -a --max-tokens 2000 "unwrap()" src
-fastfind --json --max-tokens 500 -F "needle" .
+ripseek -a --max-tokens 2000 "unwrap()" src
+ripseek --json --max-tokens 500 -F "needle" .
 
 # Truncate minified lines automatically
-fastfind -a -F "API_KEY" dist
+ripseek -a -F "API_KEY" dist
 
 # Patternless or patterned outline
-fastfind -a --outline
-fastfind -a --outline -F "Session" src
+ripseek -a --outline
+ripseek -a --outline -F "Session" src
 
 # Hidden / ignored files and diagnostics
-fastfind -a --hidden --no-ignore "secret" .
-fastfind --json --stats -F "needle" .
+ripseek -a --hidden --no-ignore "secret" .
+ripseek --json --stats -F "needle" .
 ```
 
 `--max-results` is global and counts matching lines in content mode (one slot per match) or file records in `-f`, `-l`, `--files-without-match`, and `-c` modes. Context lines never consume slots, and after-context following the final match is still printed. `--max-count` is an independent per-file cap; `-l` and `--files-without-match` already stop a file at its first match, and `--files-without-match` skips binary files. With `--sort`, results are collected before rendering, so `--max-tokens` still truncates output but cannot stop scanning early.
@@ -133,7 +133,7 @@ fastfind --json --stats -F "needle" .
 - Recognized leading modifiers: `pub`, `pub(...)`, `public`, `private`, `protected`, `internal`, `async`, `unsafe`, `const`, `static`, `final`, `abstract`, `sealed`, `default`, `declare`, `export`, `open`, `override`, `virtual`, `partial`, `inline`, `suspend`, `data`, `readonly`.
 - Recognized definition keywords: `fn`, `function`, `class`, `struct`, `interface`, `def`, `enum`, `trait`, `export`, `object`.
 - It is anchored to the start of a line, so mentions inside comments, strings, or expressions do not match.
-- `fastfind -a --outline src` treats the existing `src` path as the search root; pass a pattern plus an explicit path such as `fastfind -a --outline Session src` when filtering definitions.
+- `ripseek -a --outline src` treats the existing `src` path as the search root; pass a pattern plus an explicit path such as `ripseek -a --outline Session src` when filtering definitions.
 
 ### Agent mode and token budget
 
@@ -154,7 +154,7 @@ Each stdout line is one standalone JSON object. There is no surrounding array an
 
 ```json
 {"path":"src/main.rs","line":3,"text":"fn main() {","type":"match"}
-{"path":"src/main.rs","line":4,"text":"    let cli = fastfind::Cli::parse();","type":"context"}
+{"path":"src/main.rs","line":4,"text":"    let cli = ripseek::Cli::parse();","type":"context"}
 {"path":"src/main.rs","type":"file"}
 {"path":"src/main.rs","count":1,"type":"count"}
 ```
@@ -219,16 +219,16 @@ Counters reflect work actually performed. Early exits (`-l`, `--files-without-ma
 
 ## Map
 
-`fastfind map [PATH]` produces a parallel, ignore-aware structural outline using tree-sitter for Rust, Java, Python, TypeScript/TSX, and JavaScript.
+`ripseek map [PATH]` produces a parallel, ignore-aware structural outline using tree-sitter for Rust, Java, Python, TypeScript/TSX, and JavaScript.
 
 ### Real-world recipes
 
 | Goal | Command |
 | --- | --- |
-| Survey an unfamiliar repo before reading bodies | `fastfind map . --max-lines 200` |
-| Map one directory or file | `fastfind map src --max-lines 120` / `fastfind map src/lib.rs` |
-| Feed structure to a script | `fastfind map . --json --max-filesize 2M` |
-| Ignore generated bundles but keep configs | `fastfind map . --max-filesize 512K` |
+| Survey an unfamiliar repo before reading bodies | `ripseek map . --max-lines 200` |
+| Map one directory or file | `ripseek map src --max-lines 120` / `ripseek map src/lib.rs` |
+| Feed structure to a script | `ripseek map . --json --max-filesize 2M` |
+| Ignore generated bundles but keep configs | `ripseek map . --max-filesize 512K` |
 
 ### Flags
 
@@ -280,16 +280,16 @@ Each line is one file object; output is capped at `--max-lines` file objects.
 
 ## Read
 
-`fastfind read <TARGETS>...` reads files and inclusive, 1-indexed line ranges in a single invocation.
+`ripseek read <TARGETS>...` reads files and inclusive, 1-indexed line ranges in a single invocation.
 
 ### Real-world recipes
 
 | Goal | Command |
 | --- | --- |
-| Read whole files and slices together | `fastfind read src/main.rs:1-40 src/lib.rs:200-260 Cargo.toml` |
-| Read a single line | `fastfind read CHANGELOG.md:12` |
-| Windows drive path with range | `fastfind read "C:\work\app\main.rs:2-4"` |
-| JSONL for wrappers | `fastfind read --json src/main.rs:8-20 src/lib.rs:1` |
+| Read whole files and slices together | `ripseek read src/main.rs:1-40 src/lib.rs:200-260 Cargo.toml` |
+| Read a single line | `ripseek read CHANGELOG.md:12` |
+| Windows drive path with range | `ripseek read "C:\work\app\main.rs:2-4"` |
+| JSONL for wrappers | `ripseek read --json src/main.rs:8-20 src/lib.rs:1` |
 
 ### Target grammar
 
@@ -347,14 +347,14 @@ Human output prints a header with the raw target text, then lines as `LINE | TEX
 
 ## Edit
 
-`fastfind edit` applies a JSON batch of literal search-and-replace edits atomically.
+`ripseek edit` applies a JSON batch of literal search-and-replace edits atomically.
 
 ### Real-world recipes
 
 | Goal | Command |
 | --- | --- |
-| Apply a saved batch of edits | `fastfind edit --patch-file edits.json` |
-| Pipe an edit workspace from a tool | `fastfind edit --stdin < edits.json` |
+| Apply a saved batch of edits | `ripseek edit --patch-file edits.json` |
+| Pipe an edit workspace from a tool | `ripseek edit --stdin < edits.json` |
 | Delete a repeated-to-once marker | `[{"file":"a.txt","search":"TODO: ","replace":""}]` |
 
 Create `edits.json`:
@@ -367,13 +367,13 @@ Create `edits.json`:
 ```
 
 ```powershell
-fastfind edit --patch-file edits.json
-'[{"file":"src/main.rs","search":"old()","replace":"new()"}]' | fastfind edit --stdin
+ripseek edit --patch-file edits.json
+'[{"file":"src/main.rs","search":"old()","replace":"new()"}]' | ripseek edit --stdin
 ```
 
 ```bash
-fastfind edit --patch-file edits.json
-printf '%s' '[{"file":"src/main.rs","search":"old()","replace":"new()"}]' | fastfind edit --stdin
+ripseek edit --patch-file edits.json
+printf '%s' '[{"file":"src/main.rs","search":"old()","replace":"new()"}]' | ripseek edit --stdin
 ```
 
 ### Flags
@@ -402,7 +402,7 @@ Unknown extra fields are ignored. Malformed JSON, a non-array root, non-object i
 3. If there are zero exact matches, a whitespace-normalized fallback is built: literal chunks are escaped and each whitespace run becomes `\s+` (so it can span line breaks). Exactly one fallback match is replaced; zero matches report `search not found (0 matches)`; multiple fallback matches report the count and line numbers.
 4. All errors and conflicts across the whole batch are collected. If any exist, `edit` prints `edit aborted (N problem(s)); no files were modified:` plus one line per problem and exits `2`. No target file is modified.
 5. Changed files with supported code extensions are reparsed with tree-sitter; newly introduced `ERROR` node lines print `warning: <file>: edit introduced syntax error(s) at line(s) ...` on stderr. Warnings do not block the write, and pre-existing syntax errors are ignored.
-6. Changed files are staged to unique same-directory hidden temp files (`.name.fastfind-<pid>-<nonce>.tmp`), written with `flush` and `sync_all`, given the original permissions, then atomically renamed into place. Unchanged files are skipped.
+6. Changed files are staged to unique same-directory hidden temp files (`.name.ripseek-<pid>-<nonce>.tmp`), written with `flush` and `sync_all`, given the original permissions, then atomically renamed into place. Unchanged files are skipped.
 7. A compact unified diff is printed to stdout for each changed file.
 
 ### Diff output format
@@ -422,31 +422,31 @@ Unknown extra fields are ignored. Malformed JSON, a non-array root, non-object i
 
 ## Err
 
-`fastfind err [--warnings] -- <COMMAND>...` runs a command, condenses its output to actionable errors, and preserves its exit code.
+`ripseek err [--warnings] -- <COMMAND>...` runs a command, condenses its output to actionable errors, and preserves its exit code.
 
 ### Real-world recipes
 
 ```powershell
 # Rust
-fastfind err -- cargo check --all-targets
-fastfind err -- cargo test --no-run
-fastfind err --warnings -- cargo clippy --all-targets
+ripseek err -- cargo check --all-targets
+ripseek err -- cargo test --no-run
+ripseek err --warnings -- cargo clippy --all-targets
 
 # Java
-fastfind err -- mvn test
-fastfind err -- gradle build
+ripseek err -- mvn test
+ripseek err -- gradle build
 
 # Node (Windows needs the .cmd shim)
-fastfind err -- npm.cmd run build
-fastfind err --warnings -- npm.cmd test
+ripseek err -- npm.cmd run build
+ripseek err --warnings -- npm.cmd test
 ```
 
 ```bash
 # macOS / Linux
-fastfind err -- cargo check --all-targets
-fastfind err -- mvn test
-fastfind err -- npm run build
-fastfind err --warnings -- npm test
+ripseek err -- cargo check --all-targets
+ripseek err -- mvn test
+ripseek err -- npm run build
+ripseek err --warnings -- npm test
 ```
 
 ### Flags
@@ -537,32 +537,32 @@ Notable consequences:
 
 ```powershell
 # 1. Orient with a structural map
-fastfind map src --max-lines 120
+ripseek map src --max-lines 120
 
 # 2. Find candidate files with a token budget
-fastfind -a -l -t rust --max-tokens 1000 "SessionStore" .
+ripseek -a -l -t rust --max-tokens 1000 "SessionStore" .
 
 # 3. Read the relevant ranges
-fastfind read src/session.rs:1-120 src/lib.rs:1-40
+ripseek read src/session.rs:1-120 src/lib.rs:1-40
 
 # 4. Apply a validated edit batch and review the diff
-fastfind edit --patch-file edits.json
+ripseek edit --patch-file edits.json
 
 # 5. Build and keep only actionable errors
-fastfind err -- cargo check --all-targets
+ripseek err -- cargo check --all-targets
 
 # Parse JSONL in PowerShell
-fastfind --json -F "needle" src | ForEach-Object { $_ | ConvertFrom-Json }
+ripseek --json -F "needle" src | ForEach-Object { $_ | ConvertFrom-Json }
 ```
 
 ### Windows cmd.exe
 
 ```bat
-fastfind map src --max-lines 120
-fastfind -a -F "needle" src
-fastfind read src\main.rs:1-40 Cargo.toml
-fastfind edit --patch-file edits.json
-fastfind err -- npm.cmd run build
+ripseek map src --max-lines 120
+ripseek -a -F "needle" src
+ripseek read src\main.rs:1-40 Cargo.toml
+ripseek edit --patch-file edits.json
+ripseek err -- npm.cmd run build
 ```
 
 In `cmd.exe`, quote patterns with double quotes and pass `.cmd` shims explicitly to `err`.
@@ -571,22 +571,22 @@ In `cmd.exe`, quote patterns with double quotes and pass `.cmd` shims explicitly
 
 ```bash
 # 1. Orient with a structural map
-fastfind map src --max-lines 120
+ripseek map src --max-lines 120
 
 # 2. Find candidates (single quotes protect regex and literal punctuation)
-fastfind -a -l -t rust --max-tokens 1000 'SessionStore' .
+ripseek -a -l -t rust --max-tokens 1000 'SessionStore' .
 
 # 3. Read relevant ranges in one call
-fastfind read src/session.rs:1-120 src/lib.rs:1-40
+ripseek read src/session.rs:1-120 src/lib.rs:1-40
 
 # 4. Apply a validated edit batch
-fastfind edit --patch-file edits.json
+ripseek edit --patch-file edits.json
 
 # 5. Build and condense errors
-fastfind err -- cargo check --all-targets
+ripseek err -- cargo check --all-targets
 
 # Parse JSONL with jq when installed
-fastfind --json -F 'needle' src | jq -r 'select(.type == "match") | "\(.path):\(.line):\(.text)"'
+ripseek --json -F 'needle' src | jq -r 'select(.type == "match") | "\(.path):\(.line):\(.text)"'
 ```
 
 ### Multi-command workflows
@@ -594,23 +594,23 @@ fastfind --json -F 'needle' src | jq -r 'select(.type == "match") | "\(.path):\(
 **Onboard to a repository**
 
 ```bash
-fastfind map . --max-lines 150
-fastfind -a -F --max-tokens 2000 "entry_point" src
-fastfind read src/main.rs:1-80 src/config.rs:1-60
+ripseek map . --max-lines 150
+ripseek -a -F --max-tokens 2000 "entry_point" src
+ripseek read src/main.rs:1-80 src/config.rs:1-60
 ```
 
 **Refactor safely**
 
 ```bash
-fastfind -a -l -F "old_shared_helper" .
-fastfind read src/a.rs:10-80 src/b.rs:20-90
-fastfind edit --patch-file edits.json
-fastfind err -- cargo test --no-run
+ripseek -a -l -F "old_shared_helper" .
+ripseek read src/a.rs:10-80 src/b.rs:20-90
+ripseek edit --patch-file edits.json
+ripseek err -- cargo test --no-run
 ```
 
 **Check generated bundles without blowing context**
 
 ```bash
-fastfind -a -F "API_KEY" dist
-fastfind -a --json -F "API_KEY" dist | jq -c 'select(.type == "match")'
+ripseek -a -F "API_KEY" dist
+ripseek -a --json -F "API_KEY" dist | jq -c 'select(.type == "match")'
 ```

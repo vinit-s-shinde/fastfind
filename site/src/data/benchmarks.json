@@ -62,10 +62,10 @@
         "cpu": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
         "cpuCount": 4,
         "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
-        "fastfind": "fastfind 1.0.0",
+        "ripseek": "ripseek 1.0.0",
         "python": "3.12.10",
         "generatedAt": "2026-12-17T08:57:38Z",
-        "runUrl": "https://github.com/vinit-s-shinde/fastfind/actions/runs/50014993312",
+        "runUrl": "https://github.com/vinit-s-shinde/ripseek/actions/runs/50014993312",
         "commit": "cbd0e5ccc00bb647a9e2f5390bbe826a99543955"
       },
       "corpus": {
@@ -117,11 +117,11 @@
       },
       "startup": [
         {
-          "id": "fastfind_version",
-          "tool": "fastfind",
+          "id": "ripseek_version",
+          "tool": "ripseek",
           "mode": "--version",
           "command": [
-            "D:\\a\\fastfind\\fastfind\\target\\release\\fastfind.exe",
+            "D:\\a\\ripseek\\ripseek\\target\\release\\ripseek.exe",
             "--version"
           ],
           "family": "startup",
@@ -160,7 +160,7 @@
           ],
           "family": "startup",
           "baseline": false,
-          "compareTo": "fastfind_version",
+          "compareTo": "ripseek_version",
           "ok": true,
           "medianMs": 267.15,
           "minMs": 257.05,
@@ -195,7 +195,7 @@
           ],
           "family": "startup",
           "baseline": false,
-          "compareTo": "fastfind_version",
+          "compareTo": "ripseek_version",
           "ok": true,
           "medianMs": 170.5,
           "minMs": 164.31,
@@ -220,11 +220,11 @@
       ],
       "search": [
         {
-          "id": "ff_agent",
-          "tool": "fastfind",
+          "id": "rs_agent",
+          "tool": "ripseek",
           "mode": "-a -F (agent, capped 100)",
           "command": [
-            "D:\\a\\fastfind\\fastfind\\target\\release\\fastfind.exe",
+            "D:\\a\\ripseek\\ripseek\\target\\release\\ripseek.exe",
             "-a",
             "-F",
             "TARGET_TOKEN",
@@ -232,7 +232,7 @@
           ],
           "family": "agent",
           "baseline": true,
-          "compareTo": "ff_count_literal",
+          "compareTo": "rs_count_literal",
           "note": "Early-exit mode; compare with the full count row, not as identical work.",
           "ok": true,
           "medianMs": 9.44,
@@ -249,11 +249,11 @@
           "relative": "15.1\u00d7 faster"
         },
         {
-          "id": "ff_count_literal",
-          "tool": "fastfind",
+          "id": "rs_count_literal",
+          "tool": "ripseek",
           "mode": "-c -F (count, literal)",
           "command": [
-            "D:\\a\\fastfind\\fastfind\\target\\release\\fastfind.exe",
+            "D:\\a\\ripseek\\ripseek\\target\\release\\ripseek.exe",
             "-c",
             "-F",
             "TARGET_TOKEN",
@@ -276,11 +276,11 @@
           "relative": "baseline"
         },
         {
-          "id": "ff_count_literal_no_ignore",
-          "tool": "fastfind",
+          "id": "rs_count_literal_no_ignore",
+          "tool": "ripseek",
           "mode": "-c -F --no-ignore",
           "command": [
-            "D:\\a\\fastfind\\fastfind\\target\\release\\fastfind.exe",
+            "D:\\a\\ripseek\\ripseek\\target\\release\\ripseek.exe",
             "-c",
             "-F",
             "TARGET_TOKEN",
@@ -305,11 +305,11 @@
           "relative": "baseline"
         },
         {
-          "id": "ff_count_regex",
-          "tool": "fastfind",
+          "id": "rs_count_regex",
+          "tool": "ripseek",
           "mode": "-c (complex regex)",
           "command": [
-            "D:\\a\\fastfind\\fastfind\\target\\release\\fastfind.exe",
+            "D:\\a\\ripseek\\ripseek\\target\\release\\ripseek.exe",
             "-c",
             "pub\\s+async\\s+fn\\s+handler_\\d+",
             "."
@@ -331,11 +331,11 @@
           "relative": "baseline"
         },
         {
-          "id": "ff_count_ext",
-          "tool": "fastfind",
+          "id": "rs_count_ext",
+          "tool": "ripseek",
           "mode": "-c -e rs -F (extension filter)",
           "command": [
-            "D:\\a\\fastfind\\fastfind\\target\\release\\fastfind.exe",
+            "D:\\a\\ripseek\\ripseek\\target\\release\\ripseek.exe",
             "-c",
             "-e",
             "rs",
@@ -372,7 +372,7 @@
           ],
           "family": "literal",
           "baseline": false,
-          "compareTo": "ff_count_literal",
+          "compareTo": "rs_count_literal",
           "note": "Not ignore-aware; scans node_modules and target too.",
           "ok": true,
           "medianMs": 2396.76,
@@ -401,7 +401,7 @@
           ],
           "family": "literal",
           "baseline": false,
-          "compareTo": "ff_count_literal",
+          "compareTo": "rs_count_literal",
           "note": "Not ignore-aware; scans node_modules and target too.",
           "ok": true,
           "medianMs": 47527.9,
@@ -430,7 +430,7 @@
           ],
           "family": "regex",
           "baseline": false,
-          "compareTo": "ff_count_regex",
+          "compareTo": "rs_count_regex",
           "note": "Not ignore-aware; scans node_modules and target too.",
           "ok": true,
           "medianMs": 1086.99,
@@ -449,11 +449,11 @@
       ],
       "map": [
         {
-          "id": "ff_map_text",
-          "tool": "fastfind",
+          "id": "rs_map_text",
+          "tool": "ripseek",
           "mode": "map --max-lines 300",
           "command": [
-            "D:\\a\\fastfind\\fastfind\\target\\release\\fastfind.exe",
+            "D:\\a\\ripseek\\ripseek\\target\\release\\ripseek.exe",
             "map",
             ".",
             "--max-lines",
@@ -476,11 +476,11 @@
           "relative": "baseline"
         },
         {
-          "id": "ff_map_json",
-          "tool": "fastfind",
+          "id": "rs_map_json",
+          "tool": "ripseek",
           "mode": "map --json --max-lines 300",
           "command": [
-            "D:\\a\\fastfind\\fastfind\\target\\release\\fastfind.exe",
+            "D:\\a\\ripseek\\ripseek\\target\\release\\ripseek.exe",
             "map",
             ".",
             "--json",
@@ -525,7 +525,7 @@
           ],
           "family": "map",
           "baseline": false,
-          "compareTo": "ff_map_text",
+          "compareTo": "rs_map_text",
           "note": "Line-oriented approximation; no AST, no signatures, no bodies stripped.",
           "ok": true,
           "medianMs": 1218.8,
@@ -554,7 +554,7 @@
           ],
           "family": "map",
           "baseline": false,
-          "compareTo": "ff_map_text",
+          "compareTo": "rs_map_text",
           "note": "Line-oriented approximation; no AST, no signatures, no bodies stripped.",
           "ok": true,
           "medianMs": 16280.04,
@@ -601,11 +601,11 @@
       ],
       "read": [
         {
-          "id": "ff_read_text",
-          "tool": "fastfind",
+          "id": "rs_read_text",
+          "tool": "ripseek",
           "mode": "read <12 targets>",
           "command": [
-            "D:\\a\\fastfind\\fastfind\\target\\release\\fastfind.exe",
+            "D:\\a\\ripseek\\ripseek\\target\\release\\ripseek.exe",
             "read",
             "src/rust/pkg_00/mod_00/service_0000.rs:166-245",
             "src/rust/pkg_01/mod_00/service_0001.rs:266-345",
@@ -637,11 +637,11 @@
           "relative": "baseline"
         },
         {
-          "id": "ff_read_json",
-          "tool": "fastfind",
+          "id": "rs_read_json",
+          "tool": "ripseek",
           "mode": "read --json <12 targets>",
           "command": [
-            "D:\\a\\fastfind\\fastfind\\target\\release\\fastfind.exe",
+            "D:\\a\\ripseek\\ripseek\\target\\release\\ripseek.exe",
             "read",
             "--json",
             "src/rust/pkg_00/mod_00/service_0000.rs:166-245",
@@ -686,7 +686,7 @@
           ],
           "family": "read",
           "baseline": false,
-          "compareTo": "ff_read_text",
+          "compareTo": "rs_read_text",
           "note": "One shell process; each file is read with Get-Content.",
           "ok": true,
           "medianMs": 496.09,
@@ -721,10 +721,10 @@
         "cpu": "Apple M1 (Virtual)",
         "cpuCount": 3,
         "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
-        "fastfind": "fastfind 1.0.0",
+        "ripseek": "ripseek 1.0.0",
         "python": "3.15.2",
         "generatedAt": "2026-12-17T09:04:35Z",
-        "runUrl": "https://github.com/vinit-s-shinde/fastfind/actions/runs/50014993312",
+        "runUrl": "https://github.com/vinit-s-shinde/ripseek/actions/runs/50014993312",
         "commit": "cbd0e5ccc00bb647a9e2f5390bbe826a99543955"
       },
       "corpus": {
@@ -776,11 +776,11 @@
       },
       "startup": [
         {
-          "id": "fastfind_version",
-          "tool": "fastfind",
+          "id": "ripseek_version",
+          "tool": "ripseek",
           "mode": "--version",
           "command": [
-            "/Users/runner/work/fastfind/fastfind/target/release/fastfind",
+            "/Users/runner/work/ripseek/ripseek/target/release/ripseek",
             "--version"
           ],
           "family": "startup",
@@ -816,7 +816,7 @@
           ],
           "family": "startup",
           "baseline": false,
-          "compareTo": "fastfind_version",
+          "compareTo": "ripseek_version",
           "ok": true,
           "medianMs": 6.8,
           "minMs": 5.02,
@@ -841,11 +841,11 @@
       ],
       "search": [
         {
-          "id": "ff_agent",
-          "tool": "fastfind",
+          "id": "rs_agent",
+          "tool": "ripseek",
           "mode": "-a -F (agent, capped 100)",
           "command": [
-            "/Users/runner/work/fastfind/fastfind/target/release/fastfind",
+            "/Users/runner/work/ripseek/ripseek/target/release/ripseek",
             "-a",
             "-F",
             "TARGET_TOKEN",
@@ -853,7 +853,7 @@
           ],
           "family": "agent",
           "baseline": true,
-          "compareTo": "ff_count_literal",
+          "compareTo": "rs_count_literal",
           "note": "Early-exit mode; compare with the full count row, not as identical work.",
           "ok": true,
           "medianMs": 13.0,
@@ -870,11 +870,11 @@
           "relative": "4.7\u00d7 faster"
         },
         {
-          "id": "ff_count_literal",
-          "tool": "fastfind",
+          "id": "rs_count_literal",
+          "tool": "ripseek",
           "mode": "-c -F (count, literal)",
           "command": [
-            "/Users/runner/work/fastfind/fastfind/target/release/fastfind",
+            "/Users/runner/work/ripseek/ripseek/target/release/ripseek",
             "-c",
             "-F",
             "TARGET_TOKEN",
@@ -897,11 +897,11 @@
           "relative": "baseline"
         },
         {
-          "id": "ff_count_literal_no_ignore",
-          "tool": "fastfind",
+          "id": "rs_count_literal_no_ignore",
+          "tool": "ripseek",
           "mode": "-c -F --no-ignore",
           "command": [
-            "/Users/runner/work/fastfind/fastfind/target/release/fastfind",
+            "/Users/runner/work/ripseek/ripseek/target/release/ripseek",
             "-c",
             "-F",
             "TARGET_TOKEN",
@@ -926,11 +926,11 @@
           "relative": "baseline"
         },
         {
-          "id": "ff_count_regex",
-          "tool": "fastfind",
+          "id": "rs_count_regex",
+          "tool": "ripseek",
           "mode": "-c (complex regex)",
           "command": [
-            "/Users/runner/work/fastfind/fastfind/target/release/fastfind",
+            "/Users/runner/work/ripseek/ripseek/target/release/ripseek",
             "-c",
             "pub\\s+async\\s+fn\\s+handler_\\d+",
             "."
@@ -952,11 +952,11 @@
           "relative": "baseline"
         },
         {
-          "id": "ff_count_ext",
-          "tool": "fastfind",
+          "id": "rs_count_ext",
+          "tool": "ripseek",
           "mode": "-c -e rs -F (extension filter)",
           "command": [
-            "/Users/runner/work/fastfind/fastfind/target/release/fastfind",
+            "/Users/runner/work/ripseek/ripseek/target/release/ripseek",
             "-c",
             "-e",
             "rs",
@@ -992,7 +992,7 @@
           ],
           "family": "literal",
           "baseline": false,
-          "compareTo": "ff_count_literal",
+          "compareTo": "rs_count_literal",
           "note": "Not ignore-aware; scans node_modules and target too.",
           "ok": true,
           "medianMs": 535.73,
@@ -1020,7 +1020,7 @@
           ],
           "family": "regex",
           "baseline": false,
-          "compareTo": "ff_count_regex",
+          "compareTo": "rs_count_regex",
           "note": "Not ignore-aware; scans node_modules and target too.",
           "ok": true,
           "medianMs": 872.34,
@@ -1039,11 +1039,11 @@
       ],
       "map": [
         {
-          "id": "ff_map_text",
-          "tool": "fastfind",
+          "id": "rs_map_text",
+          "tool": "ripseek",
           "mode": "map --max-lines 300",
           "command": [
-            "/Users/runner/work/fastfind/fastfind/target/release/fastfind",
+            "/Users/runner/work/ripseek/ripseek/target/release/ripseek",
             "map",
             ".",
             "--max-lines",
@@ -1066,11 +1066,11 @@
           "relative": "baseline"
         },
         {
-          "id": "ff_map_json",
-          "tool": "fastfind",
+          "id": "rs_map_json",
+          "tool": "ripseek",
           "mode": "map --json --max-lines 300",
           "command": [
-            "/Users/runner/work/fastfind/fastfind/target/release/fastfind",
+            "/Users/runner/work/ripseek/ripseek/target/release/ripseek",
             "map",
             ".",
             "--json",
@@ -1105,7 +1105,7 @@
           ],
           "family": "map",
           "baseline": false,
-          "compareTo": "ff_map_text",
+          "compareTo": "rs_map_text",
           "note": "Line-oriented approximation; no AST, no signatures, no bodies stripped.",
           "ok": true,
           "medianMs": 2618.43,
@@ -1151,11 +1151,11 @@
       ],
       "read": [
         {
-          "id": "ff_read_text",
-          "tool": "fastfind",
+          "id": "rs_read_text",
+          "tool": "ripseek",
           "mode": "read <12 targets>",
           "command": [
-            "/Users/runner/work/fastfind/fastfind/target/release/fastfind",
+            "/Users/runner/work/ripseek/ripseek/target/release/ripseek",
             "read",
             "src/rust/pkg_00/mod_00/service_0000.rs:166-245",
             "src/rust/pkg_01/mod_00/service_0001.rs:266-345",
@@ -1187,11 +1187,11 @@
           "relative": "baseline"
         },
         {
-          "id": "ff_read_json",
-          "tool": "fastfind",
+          "id": "rs_read_json",
+          "tool": "ripseek",
           "mode": "read --json <12 targets>",
           "command": [
-            "/Users/runner/work/fastfind/fastfind/target/release/fastfind",
+            "/Users/runner/work/ripseek/ripseek/target/release/ripseek",
             "read",
             "--json",
             "src/rust/pkg_00/mod_00/service_0000.rs:166-245",
@@ -1234,7 +1234,7 @@
           ],
           "family": "read",
           "baseline": false,
-          "compareTo": "ff_read_text",
+          "compareTo": "rs_read_text",
           "note": "One shell process; one sed invocation per file.",
           "ok": true,
           "medianMs": 41.46,
@@ -1269,10 +1269,10 @@
         "cpu": "AMD EPYC 9V45 96-Core Processor",
         "cpuCount": 4,
         "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
-        "fastfind": "fastfind 1.0.0",
+        "ripseek": "ripseek 1.0.0",
         "python": "3.14.4",
         "generatedAt": "2026-12-17T09:05:55Z",
-        "runUrl": "https://github.com/vinit-s-shinde/fastfind/actions/runs/50014993312",
+        "runUrl": "https://github.com/vinit-s-shinde/ripseek/actions/runs/50014993312",
         "commit": "cbd0e5ccc00bb647a9e2f5390bbe826a99543955"
       },
       "corpus": {
@@ -1324,11 +1324,11 @@
       },
       "startup": [
         {
-          "id": "fastfind_version",
-          "tool": "fastfind",
+          "id": "ripseek_version",
+          "tool": "ripseek",
           "mode": "--version",
           "command": [
-            "/home/runner/work/fastfind/fastfind/target/release/fastfind",
+            "/home/runner/work/ripseek/ripseek/target/release/ripseek",
             "--version"
           ],
           "family": "startup",
@@ -1364,7 +1364,7 @@
           ],
           "family": "startup",
           "baseline": false,
-          "compareTo": "fastfind_version",
+          "compareTo": "ripseek_version",
           "ok": true,
           "medianMs": 0.83,
           "minMs": 0.81,
@@ -1389,11 +1389,11 @@
       ],
       "search": [
         {
-          "id": "ff_agent",
-          "tool": "fastfind",
+          "id": "rs_agent",
+          "tool": "ripseek",
           "mode": "-a -F (agent, capped 100)",
           "command": [
-            "/home/runner/work/fastfind/fastfind/target/release/fastfind",
+            "/home/runner/work/ripseek/ripseek/target/release/ripseek",
             "-a",
             "-F",
             "TARGET_TOKEN",
@@ -1401,7 +1401,7 @@
           ],
           "family": "agent",
           "baseline": true,
-          "compareTo": "ff_count_literal",
+          "compareTo": "rs_count_literal",
           "note": "Early-exit mode; compare with the full count row, not as identical work.",
           "ok": true,
           "medianMs": 2.56,
@@ -1418,11 +1418,11 @@
           "relative": "10.5\u00d7 faster"
         },
         {
-          "id": "ff_count_literal",
-          "tool": "fastfind",
+          "id": "rs_count_literal",
+          "tool": "ripseek",
           "mode": "-c -F (count, literal)",
           "command": [
-            "/home/runner/work/fastfind/fastfind/target/release/fastfind",
+            "/home/runner/work/ripseek/ripseek/target/release/ripseek",
             "-c",
             "-F",
             "TARGET_TOKEN",
@@ -1445,11 +1445,11 @@
           "relative": "baseline"
         },
         {
-          "id": "ff_count_literal_no_ignore",
-          "tool": "fastfind",
+          "id": "rs_count_literal_no_ignore",
+          "tool": "ripseek",
           "mode": "-c -F --no-ignore",
           "command": [
-            "/home/runner/work/fastfind/fastfind/target/release/fastfind",
+            "/home/runner/work/ripseek/ripseek/target/release/ripseek",
             "-c",
             "-F",
             "TARGET_TOKEN",
@@ -1474,11 +1474,11 @@
           "relative": "baseline"
         },
         {
-          "id": "ff_count_regex",
-          "tool": "fastfind",
+          "id": "rs_count_regex",
+          "tool": "ripseek",
           "mode": "-c (complex regex)",
           "command": [
-            "/home/runner/work/fastfind/fastfind/target/release/fastfind",
+            "/home/runner/work/ripseek/ripseek/target/release/ripseek",
             "-c",
             "pub\\s+async\\s+fn\\s+handler_\\d+",
             "."
@@ -1500,11 +1500,11 @@
           "relative": "baseline"
         },
         {
-          "id": "ff_count_ext",
-          "tool": "fastfind",
+          "id": "rs_count_ext",
+          "tool": "ripseek",
           "mode": "-c -e rs -F (extension filter)",
           "command": [
-            "/home/runner/work/fastfind/fastfind/target/release/fastfind",
+            "/home/runner/work/ripseek/ripseek/target/release/ripseek",
             "-c",
             "-e",
             "rs",
@@ -1540,7 +1540,7 @@
           ],
           "family": "literal",
           "baseline": false,
-          "compareTo": "ff_count_literal",
+          "compareTo": "rs_count_literal",
           "note": "Not ignore-aware; scans node_modules and target too.",
           "ok": true,
           "medianMs": 30.08,
@@ -1568,7 +1568,7 @@
           ],
           "family": "regex",
           "baseline": false,
-          "compareTo": "ff_count_regex",
+          "compareTo": "rs_count_regex",
           "note": "Not ignore-aware; scans node_modules and target too.",
           "ok": true,
           "medianMs": 48.53,
@@ -1587,11 +1587,11 @@
       ],
       "map": [
         {
-          "id": "ff_map_text",
-          "tool": "fastfind",
+          "id": "rs_map_text",
+          "tool": "ripseek",
           "mode": "map --max-lines 300",
           "command": [
-            "/home/runner/work/fastfind/fastfind/target/release/fastfind",
+            "/home/runner/work/ripseek/ripseek/target/release/ripseek",
             "map",
             ".",
             "--max-lines",
@@ -1614,11 +1614,11 @@
           "relative": "baseline"
         },
         {
-          "id": "ff_map_json",
-          "tool": "fastfind",
+          "id": "rs_map_json",
+          "tool": "ripseek",
           "mode": "map --json --max-lines 300",
           "command": [
-            "/home/runner/work/fastfind/fastfind/target/release/fastfind",
+            "/home/runner/work/ripseek/ripseek/target/release/ripseek",
             "map",
             ".",
             "--json",
@@ -1653,7 +1653,7 @@
           ],
           "family": "map",
           "baseline": false,
-          "compareTo": "ff_map_text",
+          "compareTo": "rs_map_text",
           "note": "Line-oriented approximation; no AST, no signatures, no bodies stripped.",
           "ok": true,
           "medianMs": 406.63,
@@ -1699,11 +1699,11 @@
       ],
       "read": [
         {
-          "id": "ff_read_text",
-          "tool": "fastfind",
+          "id": "rs_read_text",
+          "tool": "ripseek",
           "mode": "read <12 targets>",
           "command": [
-            "/home/runner/work/fastfind/fastfind/target/release/fastfind",
+            "/home/runner/work/ripseek/ripseek/target/release/ripseek",
             "read",
             "src/rust/pkg_00/mod_00/service_0000.rs:166-245",
             "src/rust/pkg_01/mod_00/service_0001.rs:266-345",
@@ -1735,11 +1735,11 @@
           "relative": "baseline"
         },
         {
-          "id": "ff_read_json",
-          "tool": "fastfind",
+          "id": "rs_read_json",
+          "tool": "ripseek",
           "mode": "read --json <12 targets>",
           "command": [
-            "/home/runner/work/fastfind/fastfind/target/release/fastfind",
+            "/home/runner/work/ripseek/ripseek/target/release/ripseek",
             "read",
             "--json",
             "src/rust/pkg_00/mod_00/service_0000.rs:166-245",
@@ -1782,7 +1782,7 @@
           ],
           "family": "read",
           "baseline": false,
-          "compareTo": "ff_read_text",
+          "compareTo": "rs_read_text",
           "note": "One shell process; one sed invocation per file.",
           "ok": true,
           "medianMs": 22.14,
@@ -1808,7 +1808,7 @@
   "legacy": {
     "label": "Previous 100,000-file corpus (v1.0.0)",
     "workflow": ".github/workflows/benchmark.yml",
-    "runUrl": "https://github.com/vinit-s-shinde/fastfind/actions/runs/49346418353",
+    "runUrl": "https://github.com/vinit-s-shinde/ripseek/actions/runs/49346418353",
     "corpus": "50,000 multi-language source files, 50,000 ignored node_modules files, 10 large ~2 MB files, 20 binary blobs",
     "environments": [
       {
@@ -1816,25 +1816,25 @@
         "label": "Windows (windows-latest)",
         "rows": [
           {
-            "tool": "fastfind",
+            "tool": "ripseek",
             "mode": "-c -F (count, literal)",
             "time": "3,028.32 ms",
             "comparison": "1.0x baseline"
           },
           {
-            "tool": "fastfind",
+            "tool": "ripseek",
             "mode": "-c (complex regex)",
             "time": "2,769.53 ms",
             "comparison": "\u2014"
           },
           {
-            "tool": "fastfind",
+            "tool": "ripseek",
             "mode": "-c -e rs -F (ext filter)",
             "time": "484.49 ms",
             "comparison": "6.3x faster (filtered)"
           },
           {
-            "tool": "fastfind",
+            "tool": "ripseek",
             "mode": "-a -F (agent, capped 100)",
             "time": "11.82 ms",
             "comparison": "3,827x faster than findstr"
@@ -1858,25 +1858,25 @@
         "label": "macOS (macos-latest)",
         "rows": [
           {
-            "tool": "fastfind",
+            "tool": "ripseek",
             "mode": "-c -F (count, literal)",
             "time": "8,183.21 ms",
             "comparison": "1.0x baseline"
           },
           {
-            "tool": "fastfind",
+            "tool": "ripseek",
             "mode": "-c (complex regex)",
             "time": "6,345.14 ms",
             "comparison": "\u2014"
           },
           {
-            "tool": "fastfind",
+            "tool": "ripseek",
             "mode": "-c -e rs -F (ext filter)",
             "time": "551.93 ms",
             "comparison": "14.8x faster (filtered)"
           },
           {
-            "tool": "fastfind",
+            "tool": "ripseek",
             "mode": "-a -F (agent, capped 100)",
             "time": "10.94 ms",
             "comparison": "1,307x faster than grep -rnF"

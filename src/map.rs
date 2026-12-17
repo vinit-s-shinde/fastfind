@@ -1,4 +1,4 @@
-//! `fastfind map`: tree-sitter based structural outline of a repository.
+//! `ripseek map`: tree-sitter based structural outline of a repository.
 
 use crate::cli::MapArgs;
 use crate::syntax::{normalize_import_signature, normalize_signature, LanguageId};
@@ -32,7 +32,7 @@ struct MappedFile {
     mtime: Option<SystemTime>,
 }
 
-/// Entry point for `fastfind map`.
+/// Entry point for `ripseek map`.
 pub fn run(args: MapArgs) -> Result<(), String> {
     let root = &args.path;
     if !root.exists() {
@@ -668,7 +668,7 @@ export function helper(x) { return x; }
     #[test]
     fn hard_skipped_directories_are_not_visited() {
         let dir = std::env::temp_dir().join(format!(
-            "fastfind-map-unit-{}-{}",
+            "ripseek-map-unit-{}-{}",
             std::process::id(),
             SystemTime::now()
                 .duration_since(SystemTime::UNIX_EPOCH)

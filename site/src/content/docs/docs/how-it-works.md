@@ -1,15 +1,15 @@
 ---
 title: How It Works
-description: Under the hood of fastfind — parallel ignore-aware traversal, memchr and memmap2 zero-copy scanning, tree-sitter parsing, atomic rename edits, error condensing, and bounded output.
+description: Under the hood of ripseek — parallel ignore-aware traversal, memchr and memmap2 zero-copy scanning, tree-sitter parsing, atomic rename edits, error condensing, and bounded output.
 ---
 
-`fastfind` is built around a small set of design invariants: do byte-level work on the hot path, keep memory bounded, and make agent output compact and predictable. The crate is also a library — `fastfind::execute(Cli)` returns the process exit code (preserving the wrapped command's status for `err`) and `fastfind::run(Cli)` maps any non-zero status to an error.
+`ripseek` is built around a small set of design invariants: do byte-level work on the hot path, keep memory bounded, and make agent output compact and predictable. The crate is also a library — `ripseek::execute(Cli)` returns the process exit code (preserving the wrapped command's status for `err`) and `ripseek::run(Cli)` maps any non-zero status to an error.
 
 ## Architecture at a glance
 
 | Module | Responsibility |
 | --- | --- |
-| `main.rs` | Thin entrypoint: parse Clap arguments, call `fastfind::execute`, exit with its status, and map errors to stderr plus exit code `2`. |
+| `main.rs` | Thin entrypoint: parse Clap arguments, call `ripseek::execute`, exit with its status, and map errors to stderr plus exit code `2`. |
 | `cli.rs` | Clap flags, subcommands (`map`, `read`, `edit`, `err`), size/thread parsers, language presets. |
 | `lib.rs` | Orchestration: subcommand dispatch, matcher construction, outline/path inference, mode selection, thread/queue/stop setup, rendering, stats. |
 | `matcher.rs` | `regex::bytes` regexes, `memchr`/`memmem` literal matching, smart-case detection, outline matching. |
@@ -24,10 +24,10 @@ description: Under the hood of fastfind — parallel ignore-aware traversal, mem
 
 ## Search pipeline
 
-A flat search (`fastfind [OPTIONS] [PATTERN] [PATH]`) runs through these stages:
+A flat search (`ripseek [OPTIONS] [PATTERN] [PATH]`) runs through these stages:
 
 1. **Parse and resolve.** Clap parses search flags and rejects conflicts (`-f`, `-l`, `-c`, `--files-without-match` are mutually exclusive; `-i` conflicts with `-s`; `--outline` conflicts with `-f`). Search flags cannot be combined with subcommands.
-2. **Infer the root for `--outline`.** When `--outline` has no explicit `PATH` and the lone positional argument names an existing file or directory, that argument becomes the search root and the pattern becomes empty. So `fastfind -a --outline src` maps `src`, while `fastfind -a --outline Session src` searches `src` for outlines matching `Session`.
+2. **Infer the root for `--outline`.** When `--outline` has no explicit `PATH` and the lone positional argument names an existing file or directory, that argument becomes the search root and the pattern becomes empty. So `ripseek -a --outline src` maps `src`, while `ripseek -a --outline Session src` searches `src` for outlines matching `Session`.
 3. **Build the matcher.** Fixed strings use the literal engine; everything else compiles through `regex::bytes::RegexBuilder`. Invalid regexes fail with a diagnostic and exit code `2`.
 4. **Configure the walker.** Globs, type/extension filters, hidden/ignored overrides, symlink following, and file-size limits are applied before scanning.
 5. **Run workers.** Parallel traversal scans candidates; hits are buffered per file and sent as batches to a consumer thread.
@@ -173,7 +173,7 @@ For each readable file:
    - With zero exact occurrences, a whitespace-normalized fallback is built by escaping literal chunks and turning each whitespace run into `\s+`. A single fallback match is replaced; zero or multiple fallback matches produce a conflict (with line numbers for multiple).
 3. **All-or-nothing validation.** Missing files, unreadable files, and any conflicts are aggregated. If anything failed, `edit` prints `edit aborted (N problem(s)); no files were modified:` with every problem and exits `2` without creating temporary files or touching targets.
 4. **Syntax check.** For each changed supported file, newly introduced tree-sitter `ERROR` lines are printed to stderr as `warning: <file>: edit introduced syntax error(s) at line(s) ...`. These warnings are advisory only.
-5. **Staged atomic commit.** Each changed file is written to a unique same-directory temporary file (`.name.fastfind-<pid>-<nonce>.tmp`) opened with `create_new` (retried up to 100 times on collision). The write does `write_all`, `flush`, `sync_all`, and preserves the original permissions via `set_permissions`. Only after every temp file is staged are they renamed over their targets. Failures clean up staged temporary files and return an error (exit `2`). Files that end up unchanged are neither written nor diffed.
+5. **Staged atomic commit.** Each changed file is written to a unique same-directory temporary file (`.name.ripseek-<pid>-<nonce>.tmp`) opened with `create_new` (retried up to 100 times on collision). The write does `write_all`, `flush`, `sync_all`, and preserves the original permissions via `set_permissions`. Only after every temp file is staged are they renamed over their targets. Failures clean up staged temporary files and return an error (exit `2`). Files that end up unchanged are neither written nor diffed.
 6. **Compact unified diff.** Each changed file prints `--- path`, `+++ path`, a single `@@ -oldStart,oldLen +newStart,newLen @@` hunk covering the span between common prefix and suffix, and lines prefixed with ` ` (context), `-` (removed), or `+` (added). If `oldLen * newLen` exceeds 250,000 cells, the LCS matrix is skipped and the changed block is rendered as all removals followed by all additions, keeping memory linear.
 
 Example diff:

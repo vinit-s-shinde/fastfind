@@ -1,15 +1,15 @@
 ---
 title: Troubleshooting & FAQ
-description: Fix fastfind install, build, search, map, read, edit, err, and benchmark issues with symptom-driven answers.
+description: Fix ripseek install, build, search, map, read, edit, err, and benchmark issues with symptom-driven answers.
 ---
 
-Most `fastfind` surprises come from one of four things: an ignored or hidden file that was skipped on purpose, an agent-mode default cap, a shell quoting/path quirk, or an exit-code convention that differs from `grep`. Use this page to diagnose by symptom.
+Most `ripseek` surprises come from one of four things: an ignored or hidden file that was skipped on purpose, an agent-mode default cap, a shell quoting/path quirk, or an exit-code convention that differs from `grep`. Use this page to diagnose by symptom.
 
 ## Installation and build issues
 
 ### `linker 'link.exe' not found` on Windows
 
-The MSVC Rust target needs a working linker. Install **Visual Studio 2022 Build Tools** with the **Desktop development with C++** workload and reopen the terminal. Alternatively, point Cargo at the `rust-lld` linker with a Windows SDK/xwin sysroot for the current session; see [Installation & Platform Setup](/docs/installation/#windows) and the README's [Building on Windows](https://github.com/vinit-s-shinde/fastfind#building-on-windows) section.
+The MSVC Rust target needs a working linker. Install **Visual Studio 2022 Build Tools** with the **Desktop development with C++** workload and reopen the terminal. Alternatively, point Cargo at the `rust-lld` linker with a Windows SDK/xwin sysroot for the current session; see [Installation & Platform Setup](/docs/installation/#windows) and the README's [Building on Windows](https://github.com/vinit-s-shinde/ripseek#building-on-windows) section.
 
 `cargo check` and `cargo clippy` can also need linking for build-script dependencies, so apply the same environment to every Cargo command.
 
@@ -22,12 +22,12 @@ The tree-sitter grammar crates compile small C sources.
 - **Linux (Fedora/RHEL):** install the Development Tools group and `gcc`/`clang`.
 - **Windows:** install the MSVC C++ build tools as above, or use a compatible LLVM-MinGW/Mingw toolchain.
 
-### `fastfind` is not recognized / command not found
+### `ripseek` is not recognized / command not found
 
-- Confirm the binary exists: `fastfind --version`.
+- Confirm the binary exists: `ripseek --version`.
 - Cargo installs into `~/.cargo/bin` (macOS/Linux) or `%USERPROFILE%\.cargo\bin` (Windows). Add that directory to `PATH` and reopen the terminal.
-- If you installed with `cargo install --path .`, run the command from a shell where Cargo's bin directory is on `PATH`, or invoke `./target/release/fastfind` directly.
-- On Windows, use `fastfind.exe` if your shell does not resolve extensionless names.
+- If you installed with `cargo install --path .`, run the command from a shell where Cargo's bin directory is on `PATH`, or invoke `./target/release/ripseek` directly.
+- On Windows, use `ripseek.exe` if your shell does not resolve extensionless names.
 
 ### There is no Linux prebuilt binary on the v1.0.0 release
 
@@ -41,7 +41,7 @@ That is intentional. Unlike `grep`, a completed search exits `0` even when there
 
 If you expected matches, check:
 
-1. **Ignore rules:** `.gitignore`, `.ignore`, global git excludes, and parent ignore files are respected, and hidden files are skipped by default. Try `fastfind -a --hidden --no-ignore "needle" .` in a scoped directory.
+1. **Ignore rules:** `.gitignore`, `.ignore`, global git excludes, and parent ignore files are respected, and hidden files are skipped by default. Try `ripseek -a --hidden --no-ignore "needle" .` in a scoped directory.
 2. **Smart-case:** a pattern containing an uppercase letter becomes case-sensitive. Use `-i` to force case-insensitive matching.
 3. **Regex vs literal:** `-F` treats the pattern as literal text. Without `-F`, characters such as `.`, `(`, `+`, and `?` are regex syntax.
 4. **Filters:** `-e`, `-t`, `-g`, and `--max-filesize` must all pass. Language presets are extension-based.
@@ -49,12 +49,12 @@ If you expected matches, check:
 6. **Early exits and caps:** `-l`, `--files-without-match`, `--max-count`, `--max-results`, and `--max-tokens` can stop scanning or hide additional matches. Agent mode caps results at 100 unless you pass `-m`.
 7. **Binary/UTF-8 content:** content mode skips files with NUL bytes or invalid UTF-8; count and list modes scan bytes directly. See the exact mode rules in [CLI Reference](/docs/cli-reference/).
 
-### `fastfind` says a subcommand cannot be used with search flags
+### `ripseek` says a subcommand cannot be used with search flags
 
 `map`, `read`, `edit`, and `err` are subcommands and cannot be combined with flat search flags. To search for the literal word `map` (or another subcommand name), use `--`:
 
 ```bash
-fastfind -a -- "map" .
+ripseek -a -- "map" .
 ```
 
 ### Invalid regex, glob, type, size, or thread count
@@ -91,7 +91,7 @@ That is expected. The budget is an estimate of roughly four characters per token
 `--stats` writes its five counter lines to **stderr** so stdout and JSONL stay clean. Redirect stderr separately when you want to capture or display it:
 
 ```bash
-fastfind --json --stats -F "needle" . > matches.jsonl 2> stats.txt
+ripseek --json --stats -F "needle" . > matches.jsonl 2> stats.txt
 ```
 
 ## `map` issues
@@ -116,7 +116,7 @@ Check `--max-lines` (default `300`) and `--max-filesize` (default `2M`). In text
 
 ### `findstr` or PowerShell shows definition lines faster than `map`
 
-Those comparisons use a line regex approximation without AST parsing, body stripping, or signature extraction. See [Comparison & When to Use fastfind](/docs/comparison/) for what each tool is actually doing.
+Those comparisons use a line regex approximation without AST parsing, body stripping, or signature extraction. See [Comparison & When to Use ripseek](/docs/comparison/) for what each tool is actually doing.
 
 ## `read` issues
 
@@ -141,7 +141,7 @@ A start past EOF prints no lines for that target.
 Ranges are detected only from the **last** `:` and only when the suffix is non-empty digits/dashes (`:LINE` or `:START-END`). A drive path by itself (`C:\work\file.rs`) stays a path. Quote the whole target when it includes a range:
 
 ```powershell
-fastfind read "C:\work\app\main.rs:2-4"
+ripseek read "C:\work\app\main.rs:2-4"
 ```
 
 Ranges are 1-indexed and inclusive; `START` must be `>= 1`, `END >= 1`, and `START <= END`.
@@ -175,7 +175,7 @@ Unchanged files are skipped. If a replacement produces identical content, no tem
 
 ### Are partial writes possible?
 
-Changed files are staged to unique same-directory temp files (`.name.fastfind-<pid>-<nonce>.tmp`), written, flushed, synced, given the original permissions, and then renamed into place. The whole batch is validated in memory before any staging begins; validation/conflict failures never reach the write phase. On commit failure, staged temp files are cleaned up and the command exits `2`.
+Changed files are staged to unique same-directory temp files (`.name.ripseek-<pid>-<nonce>.tmp`), written, flushed, synced, given the original permissions, and then renamed into place. The whole batch is validated in memory before any staging begins; validation/conflict failures never reach the write phase. On commit failure, staged temp files are cleaned up and the command exits `2`.
 
 ## `err` issues
 
@@ -184,10 +184,10 @@ Changed files are staged to unique same-directory temp files (`.name.fastfind-<p
 Windows batch shims such as `npm`, `npx`, and `yarn` must include their `.cmd` extension when spawned directly:
 
 ```powershell
-fastfind err -- npm.cmd run build
+ripseek err -- npm.cmd run build
 ```
 
-Also ensure the command is placed after `--`. Running `fastfind err` with no command exits `2` with `err requires a command after --`.
+Also ensure the command is placed after `--`. Running `ripseek err` with no command exits `2` with `err requires a command after --`.
 
 ### The wrapped command failed, but `err` printed nothing
 
@@ -205,9 +205,9 @@ Also ensure the command is placed after `--`. Running `fastfind err` with no com
 
 ### Does any command edit files implicitly?
 
-No. Flat search, `map`, `read`, and `err` are read-only from `fastfind`'s side. `edit` is the only command that writes files, and only after validating the entire batch. (`err` runs the command you explicitly pass after `--`; that child command may write build outputs.)
+No. Flat search, `map`, `read`, and `err` are read-only from `ripseek`'s side. `edit` is the only command that writes files, and only after validating the entire batch. (`err` runs the command you explicitly pass after `--`; that child command may write build outputs.)
 
-### Does `fastfind` make network calls or read config files?
+### Does `ripseek` make network calls or read config files?
 
 No. There are no network calls, no config files, no daemons, and no background caches. Behavior is determined by CLI flags and the files on disk. See [Security & Trust Model](/docs/security/).
 
@@ -217,7 +217,7 @@ Use `--json` for search, `map`, and `read`. Each stdout line is a standalone JSO
 
 ### Why is exit code `2` used instead of `1`?
 
-`1` is reserved for non-error "did not find" conventions in tools like `grep`, but `fastfind` treats a completed search with zero matches as success (`0`). CLI validation, regex/glob errors, missing `map` paths, and target/runtime failures use `2`. Wrapper `err` returns the child's exit code.
+`1` is reserved for non-error "did not find" conventions in tools like `grep`, but `ripseek` treats a completed search with zero matches as success (`0`). CLI validation, regex/glob errors, missing `map` paths, and target/runtime failures use `2`. Wrapper `err` returns the child's exit code.
 
 ## Benchmark and CI FAQ
 
@@ -231,10 +231,10 @@ The mixed-corpus (`mixed-heavy-v1`) tables use the current 1,931-file / 66.7 MB 
 
 ### How do I reproduce the benchmarks?
 
-Build a release binary, run `python benches/benchmark.py run --binary target/release/fastfind` (use `python3` where needed), then `python benches/benchmark.py merge --input-dir bench-results`. You can also manually dispatch `.github/workflows/benchmark.yml`, which runs the same harness on all three operating systems and auto-commits the merged outputs. See [Contributing & Development](/docs/contributing/) for the full workflow.
+Build a release binary, run `python benches/benchmark.py run --binary target/release/ripseek` (use `python3` where needed), then `python benches/benchmark.py merge --input-dir bench-results`. You can also manually dispatch `.github/workflows/benchmark.yml`, which runs the same harness on all three operating systems and auto-commits the merged outputs. See [Contributing & Development](/docs/contributing/) for the full workflow.
 
 ### Why do OS built-ins look slower on the search table?
 
-`findstr` and PowerShell `Select-String` are not ignore-aware, so their timings scan `node_modules/`, `target/`, and `dist/` too. The `--no-ignore` row in the benchmark tables shows `fastfind` on the same file set for a like-for-like comparison.
+`findstr` and PowerShell `Select-String` are not ignore-aware, so their timings scan `node_modules/`, `target/`, and `dist/` too. The `--no-ignore` row in the benchmark tables shows `ripseek` on the same file set for a like-for-like comparison.
 
-Still stuck? Check the [CLI Reference](/docs/cli-reference/) for exact flag behavior and schemas, or open an issue with the command, platform, and full stdout/stderr at [github.com/vinit-s-shinde/fastfind](https://github.com/vinit-s-shinde/fastfind).
+Still stuck? Check the [CLI Reference](/docs/cli-reference/) for exact flag behavior and schemas, or open an issue with the command, platform, and full stdout/stderr at [github.com/vinit-s-shinde/ripseek](https://github.com/vinit-s-shinde/ripseek).

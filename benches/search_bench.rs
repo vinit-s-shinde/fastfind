@@ -28,7 +28,7 @@ fn create_synthetic_repo(root: &Path, num_files: usize, lines_per_file: usize) {
         }
     }
 
-    // Ignored noise files that fastfind should skip via .gitignore
+    // Ignored noise files that ripseek should skip via .gitignore
     for i in 0..200 {
         let noise = ignored_dir.join(format!("bundle_{i}.js"));
         fs::write(noise, "var TARGET_TOKEN = 1;\n".repeat(100)).unwrap();
@@ -36,11 +36,11 @@ fn create_synthetic_repo(root: &Path, num_files: usize, lines_per_file: usize) {
 }
 
 fn find_release_binary() -> Option<PathBuf> {
-    let exe = PathBuf::from("target/release/fastfind.exe");
+    let exe = PathBuf::from("target/release/ripseek.exe");
     if exe.exists() {
         return Some(exe);
     }
-    let unix_exe = PathBuf::from("target/release/fastfind");
+    let unix_exe = PathBuf::from("target/release/ripseek");
     if unix_exe.exists() {
         return Some(unix_exe);
     }
@@ -48,11 +48,11 @@ fn find_release_binary() -> Option<PathBuf> {
 }
 
 fn bench_parallel_walk_and_regex(c: &mut Criterion) {
-    let temp = std::env::temp_dir().join("fastfind_bench_repo");
+    let temp = std::env::temp_dir().join("ripseek_bench_repo");
     let _ = fs::remove_dir_all(&temp);
     create_synthetic_repo(&temp, 1_000, 200);
 
-    let mut group = c.benchmark_group("fastfind_core");
+    let mut group = c.benchmark_group("ripseek_core");
     group.throughput(Throughput::Elements(1_000));
 
     let re = Regex::new("TARGET_TOKEN").unwrap();
@@ -89,7 +89,7 @@ fn bench_parallel_walk_and_regex(c: &mut Criterion) {
     });
 
     if let Some(bin) = find_release_binary() {
-        group.bench_function(BenchmarkId::new("cli_fastfind_count", "1000_files"), |b| {
+        group.bench_function(BenchmarkId::new("cli_ripseek_count", "1000_files"), |b| {
             b.iter(|| {
                 let out = Command::new(&bin)
                     .args(["-c", "-F", "TARGET_TOKEN"])

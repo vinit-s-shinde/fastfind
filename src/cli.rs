@@ -4,7 +4,7 @@ use std::path::PathBuf;
 /// High-performance, multi-core CLI code and file searcher.
 #[derive(Parser, Debug)]
 #[command(
-    name = "fastfind",
+    name = "ripseek",
     version,
     about,
     args_conflicts_with_subcommands = true,
@@ -155,7 +155,7 @@ pub enum Commands {
     Err(ErrArgs),
 }
 
-/// Arguments for `fastfind map [PATH]`.
+/// Arguments for `ripseek map [PATH]`.
 #[derive(Args, Debug, Clone)]
 pub struct MapArgs {
     /// Directory or file to map
@@ -181,7 +181,7 @@ pub struct MapArgs {
     pub json: bool,
 }
 
-/// Arguments for `fastfind read <TARGETS>...`.
+/// Arguments for `ripseek read <TARGETS>...`.
 #[derive(Args, Debug, Clone)]
 pub struct ReadArgs {
     /// Files or inclusive ranges: path/to/file or path/to/file:START-END
@@ -193,7 +193,7 @@ pub struct ReadArgs {
     pub json: bool,
 }
 
-/// Arguments for `fastfind edit`.
+/// Arguments for `ripseek edit`.
 #[derive(Args, Debug, Clone)]
 pub struct EditArgs {
     /// Read the JSON edit array from stdin
@@ -209,7 +209,7 @@ pub struct EditArgs {
     pub patch_file: Option<PathBuf>,
 }
 
-/// Arguments for `fastfind err -- <COMMAND>...`.
+/// Arguments for `ripseek err -- <COMMAND>...`.
 #[derive(Args, Debug, Clone)]
 pub struct ErrArgs {
     /// Include warning blocks in the filtered output
@@ -376,23 +376,21 @@ mod tests {
 
     #[test]
     fn output_modes_are_mutually_exclusive() {
-        assert!(Cli::try_parse_from(["fastfind", "-l", "-c", "needle", "."]).is_err());
-        assert!(Cli::try_parse_from(["fastfind", "-c", "-f", "needle", "."]).is_err());
-        assert!(Cli::try_parse_from(["fastfind", "-l", "-f", "needle", "."]).is_err());
+        assert!(Cli::try_parse_from(["ripseek", "-l", "-c", "needle", "."]).is_err());
+        assert!(Cli::try_parse_from(["ripseek", "-c", "-f", "needle", "."]).is_err());
+        assert!(Cli::try_parse_from(["ripseek", "-l", "-f", "needle", "."]).is_err());
         assert!(
-            Cli::try_parse_from(["fastfind", "--files-without-match", "-l", "needle", "."])
-                .is_err()
+            Cli::try_parse_from(["ripseek", "--files-without-match", "-l", "needle", "."]).is_err()
         );
         assert!(
-            Cli::try_parse_from(["fastfind", "--files-without-match", "-c", "needle", "."])
-                .is_err()
+            Cli::try_parse_from(["ripseek", "--files-without-match", "-c", "needle", "."]).is_err()
         );
     }
 
     #[test]
     fn new_flags_parse() {
         let cli = Cli::try_parse_from([
-            "fastfind",
+            "ripseek",
             "-a",
             "-l",
             "--hidden",
@@ -415,7 +413,7 @@ mod tests {
     #[test]
     fn ai_native_flags_parse() {
         let cli = Cli::try_parse_from([
-            "fastfind",
+            "ripseek",
             "-a",
             "--max-tokens",
             "500",
@@ -428,19 +426,19 @@ mod tests {
         assert!(cli.outline);
         assert_eq!(cli.pattern.as_deref(), Some("needle"));
 
-        let patternless = Cli::try_parse_from(["fastfind", "--outline"]).expect("outline alone");
+        let patternless = Cli::try_parse_from(["ripseek", "--outline"]).expect("outline alone");
         assert!(patternless.outline);
         assert!(patternless.pattern.is_none());
         assert!(patternless.path.is_none());
 
-        assert!(Cli::try_parse_from(["fastfind", "--outline", "-f", "."]).is_err());
-        assert!(Cli::try_parse_from(["fastfind", "--max-tokens", "many", "needle", "."]).is_err());
+        assert!(Cli::try_parse_from(["ripseek", "--outline", "-f", "."]).is_err());
+        assert!(Cli::try_parse_from(["ripseek", "--max-tokens", "many", "needle", "."]).is_err());
     }
 
     #[test]
     fn performance_flags_parse() {
         let cli = Cli::try_parse_from([
-            "fastfind",
+            "ripseek",
             "--max-count",
             "3",
             "-j",
@@ -455,13 +453,13 @@ mod tests {
         assert_eq!(cli.threads, Some(2));
         assert!(cli.follow);
         assert!(cli.stats);
-        assert!(Cli::try_parse_from(["fastfind", "-j", "0", "needle", "."]).is_err());
-        assert!(Cli::try_parse_from(["fastfind", "-j", "many", "needle", "."]).is_err());
+        assert!(Cli::try_parse_from(["ripseek", "-j", "0", "needle", "."]).is_err());
+        assert!(Cli::try_parse_from(["ripseek", "-j", "many", "needle", "."]).is_err());
     }
 
     #[test]
     fn ai_agent_subcommands_parse() {
-        let map = Cli::try_parse_from(["fastfind", "map", "src", "--max-lines", "50", "--json"])
+        let map = Cli::try_parse_from(["ripseek", "map", "src", "--max-lines", "50", "--json"])
             .expect("map args");
         match map.command {
             Some(Commands::Map(args)) => {
@@ -473,7 +471,7 @@ mod tests {
             other => panic!("expected map command, got {other:?}"),
         }
 
-        let default_map = Cli::try_parse_from(["fastfind", "map"]).expect("map default");
+        let default_map = Cli::try_parse_from(["ripseek", "map"]).expect("map default");
         match default_map.command {
             Some(Commands::Map(args)) => {
                 assert_eq!(args.path, PathBuf::from("."));
@@ -485,16 +483,16 @@ mod tests {
         }
 
         let custom_map =
-            Cli::try_parse_from(["fastfind", "map", "--max-filesize", "512K"]).expect("map cap");
+            Cli::try_parse_from(["ripseek", "map", "--max-filesize", "512K"]).expect("map cap");
         match custom_map.command {
             Some(Commands::Map(args)) => {
                 assert_eq!(args.max_filesize, 512 * 1024);
             }
             other => panic!("expected map command, got {other:?}"),
         }
-        assert!(Cli::try_parse_from(["fastfind", "map", "--max-filesize", "nope"]).is_err());
+        assert!(Cli::try_parse_from(["ripseek", "map", "--max-filesize", "nope"]).is_err());
 
-        let read = Cli::try_parse_from(["fastfind", "read", "a.rs:1-2", "b.rs", "--json"])
+        let read = Cli::try_parse_from(["ripseek", "read", "a.rs:1-2", "b.rs", "--json"])
             .expect("read args");
         match read.command {
             Some(Commands::Read(args)) => {
@@ -505,7 +503,7 @@ mod tests {
         }
 
         let edit =
-            Cli::try_parse_from(["fastfind", "edit", "--patch-file", "edits.json"]).expect("edit");
+            Cli::try_parse_from(["ripseek", "edit", "--patch-file", "edits.json"]).expect("edit");
         match edit.command {
             Some(Commands::Edit(args)) => {
                 assert!(!args.stdin);
@@ -513,12 +511,12 @@ mod tests {
             }
             other => panic!("expected edit command, got {other:?}"),
         }
-        assert!(Cli::try_parse_from(["fastfind", "edit", "--stdin"]).is_ok());
-        assert!(Cli::try_parse_from(["fastfind", "edit"]).is_err());
-        assert!(Cli::try_parse_from(["fastfind", "edit", "--stdin", "--patch-file", "x"]).is_err());
+        assert!(Cli::try_parse_from(["ripseek", "edit", "--stdin"]).is_ok());
+        assert!(Cli::try_parse_from(["ripseek", "edit"]).is_err());
+        assert!(Cli::try_parse_from(["ripseek", "edit", "--stdin", "--patch-file", "x"]).is_err());
 
         let err = Cli::try_parse_from([
-            "fastfind",
+            "ripseek",
             "err",
             "--warnings",
             "--",
@@ -534,6 +532,6 @@ mod tests {
             }
             other => panic!("expected err command, got {other:?}"),
         }
-        assert!(Cli::try_parse_from(["fastfind", "err"]).is_err());
+        assert!(Cli::try_parse_from(["ripseek", "err"]).is_err());
     }
 }

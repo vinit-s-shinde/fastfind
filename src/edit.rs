@@ -1,4 +1,4 @@
-//! `fastfind edit`: validated, atomic batch search/replace edits.
+//! `ripseek edit`: validated, atomic batch search/replace edits.
 
 use crate::cli::EditArgs;
 use crate::syntax::LanguageId;
@@ -356,7 +356,7 @@ fn stage_write(
     for _ in 0..100 {
         let nonce = TEMP_COUNTER.fetch_add(1, Ordering::Relaxed);
         let temp_path = parent.join(format!(
-            ".{file_name}.fastfind-{}-{nonce}.tmp",
+            ".{file_name}.ripseek-{}-{nonce}.tmp",
             std::process::id()
         ));
         match OpenOptions::new()
@@ -533,7 +533,7 @@ fn render_diff<W: Write>(
     Ok(())
 }
 
-/// Entry point for `fastfind edit`.
+/// Entry point for `ripseek edit`.
 pub fn run(args: EditArgs) -> Result<(), String> {
     let payload = read_payload(&args)?;
     let raw_edits = parse_edits(&payload)?;

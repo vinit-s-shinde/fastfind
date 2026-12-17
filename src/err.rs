@@ -1,4 +1,4 @@
-//! `fastfind err`: run a command and print deduplicated actionable errors.
+//! `ripseek err`: run a command and print deduplicated actionable errors.
 
 use crate::cli::ErrArgs;
 use regex::Regex;
@@ -11,7 +11,7 @@ use std::thread;
 
 const CONTEXT_LINES: usize = 2;
 
-/// Entry point for `fastfind err -- <COMMAND>...`.
+/// Entry point for `ripseek err -- <COMMAND>...`.
 pub fn run(args: ErrArgs) -> Result<i32, String> {
     if args.command.is_empty() {
         return Err("err requires a command after --".to_string());

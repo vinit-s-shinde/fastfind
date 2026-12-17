@@ -1,9 +1,9 @@
 ---
 title: Overview & Quick Start
-description: Install fastfind from GitHub Releases or Cargo, add it to your PATH, and use all five commands — search, map, read, edit, and err — on Windows, macOS, and Linux.
+description: Install ripseek from GitHub Releases or Cargo, add it to your PATH, and use all five commands — search, map, read, edit, and err — on Windows, macOS, and Linux.
 ---
 
-**fastfind** is a multi-core Rust CLI for code search and a 5-in-1 toolkit for AI coding agents: `search`, `map`, `read`, `edit`, and `err`. It combines parallel ignore-aware traversal, SIMD-backed literal matching, and automatic memory-mapped scanning with compact, agent-first output.
+**ripseek** is a multi-core Rust CLI for code search and a 5-in-1 toolkit for AI coding agents: `search`, `map`, `read`, `edit`, and `err`. It combines parallel ignore-aware traversal, SIMD-backed literal matching, and automatic memory-mapped scanning with compact, agent-first output.
 
 - **Startup:** 9.28 ms warm startup on the measured Windows machine (vs 418.75 ms for `pwsh` and 1,440.64 ms for Windows PowerShell 5.1).
 - **Memory:** 4.84 MB peak working set at startup, 6.4–23.6 MB during search, and 5.07 MB for batch `read` on the measured Windows run.
@@ -17,28 +17,28 @@ See [Benchmarks](/benchmarks/) for the full tables, methodology, and clearly lab
 
 ### Windows: prebuilt release (v1.0.0)
 
-Download the Windows binary from the [v1.0.0 GitHub Release](https://github.com/vinit-s-shinde/fastfind/releases/tag/v1.0.0):
+Download the Windows binary from the [v1.0.0 GitHub Release](https://github.com/vinit-s-shinde/ripseek/releases/tag/v1.0.0):
 
-1. Download `fastfind.exe` from the release assets.
-2. Move it to a directory on your `PATH`, for example `C:\Users\<you>\.cargo\bin` or a custom `C:\tools\fastfind` folder.
+1. Download `ripseek.exe` from the release assets.
+2. Move it to a directory on your `PATH`, for example `C:\Users\<you>\.cargo\bin` or a custom `C:\tools\ripseek` folder.
 3. If you use a custom folder, add it to your user `PATH` in PowerShell and reopen your terminal:
 
 ```powershell
-# Example: add C:\tools\fastfind to your user PATH (run once)
+# Example: add C:\tools\ripseek to your user PATH (run once)
 $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
-if ($userPath -notlike '*C:\tools\fastfind*') {
-    [Environment]::SetEnvironmentVariable('Path', "$userPath;C:\tools\fastfind", 'User')
+if ($userPath -notlike '*C:\tools\ripseek*') {
+    [Environment]::SetEnvironmentVariable('Path', "$userPath;C:\tools\ripseek", 'User')
 }
 ```
 
 ### macOS: prebuilt binary (v1.0.0)
 
-Download the macOS binary from the [v1.0.0 GitHub Release](https://github.com/vinit-s-shinde/fastfind/releases/tag/v1.0.0), make it executable, and place it on your `PATH`:
+Download the macOS binary from the [v1.0.0 GitHub Release](https://github.com/vinit-s-shinde/ripseek/releases/tag/v1.0.0), make it executable, and place it on your `PATH`:
 
 ```bash
-chmod +x ./fastfind
-sudo mv ./fastfind /usr/local/bin/fastfind
-fastfind --version
+chmod +x ./ripseek
+sudo mv ./ripseek /usr/local/bin/ripseek
+ripseek --version
 ```
 
 ### Linux: build from source
@@ -56,11 +56,11 @@ curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 # Arch
 # sudo pacman -S base-devel rust
 
-# Install the fastfind binary
-cargo install --git https://github.com/vinit-s-shinde/fastfind
+# Install the ripseek binary
+cargo install --git https://github.com/vinit-s-shinde/ripseek
 # or from a local checkout:
 cargo install --path .
-fastfind --version
+ripseek --version
 ```
 
 The tree-sitter grammar crates compile small C sources, so a working C compiler (`gcc` or `clang`) is required on Linux and macOS. On macOS, `xcode-select --install` provides it. On Windows, see the linker notes below.
@@ -71,7 +71,7 @@ If you have a recent stable Rust toolchain (2021 edition), install directly from
 
 ```bash
 # Install the latest commit from GitHub
-cargo install --git https://github.com/vinit-s-shinde/fastfind
+cargo install --git https://github.com/vinit-s-shinde/ripseek
 
 # Or build and install from a local checkout
 cargo install --path .
@@ -81,24 +81,24 @@ cargo install --path .
 
 | Platform | Requirements |
 | --- | --- |
-| Windows (MSVC) | Stable Rust plus a working linker. Install **Visual Studio 2022 Build Tools** with the **Desktop development with C++** workload, or point Cargo at `rust-lld` with a Windows SDK/xwin sysroot. See [Building on Windows](https://github.com/vinit-s-shinde/fastfind#building-on-windows). |
+| Windows (MSVC) | Stable Rust plus a working linker. Install **Visual Studio 2022 Build Tools** with the **Desktop development with C++** workload, or point Cargo at `rust-lld` with a Windows SDK/xwin sysroot. See [Building on Windows](https://github.com/vinit-s-shinde/ripseek#building-on-windows). |
 | macOS | Stable Rust and the Xcode Command Line Tools (`xcode-select --install`) for the C compiler. |
 | Linux | Stable Rust and a C compiler (`gcc` or `clang`, e.g. `build-essential` on Debian/Ubuntu). |
 
 ### Verify the install
 
 ```bash
-fastfind --version
-fastfind --help
+ripseek --version
+ripseek --help
 ```
 
-`fastfind --help` lists the search flags, and each subcommand has its own help:
+`ripseek --help` lists the search flags, and each subcommand has its own help:
 
 ```bash
-fastfind map --help
-fastfind read --help
-fastfind edit --help
-fastfind err --help
+ripseek map --help
+ripseek read --help
+ripseek edit --help
+ripseek err --help
 ```
 
 ## Quick start
@@ -107,41 +107,41 @@ fastfind err --help
 
 ```powershell
 # Agent mode: compact path:line:text output, capped at 100 results
-fastfind -a "fn main" src
+ripseek -a "fn main" src
 
 # Literal search (regex metacharacters are not special)
-fastfind -a -F "foo.bar(" .
+ripseek -a -F "foo.bar(" .
 
 # Plain human output with a timing summary
-fastfind "fn\s+main" .
+ripseek "fn\s+main" .
 ```
 
 ```bash
 # macOS / Linux: quote regexes in single quotes so the shell leaves them alone
-fastfind -a 'fn\s+main' src
-fastfind -a -F 'foo.bar(' .
+ripseek -a 'fn\s+main' src
+ripseek -a -F 'foo.bar(' .
 ```
 
 ### Map, read, edit, and filter errors
 
 ```powershell
 # 1. Structural outline with tree-sitter (Rust, Java, Python, TypeScript, JavaScript)
-fastfind map src --max-lines 120
+ripseek map src --max-lines 120
 
 # 2. Read multiple files and inclusive 1-indexed line ranges in one call
-fastfind read src/main.rs:1-40 Cargo.toml
+ripseek read src/main.rs:1-40 Cargo.toml
 
 # 3. Apply validated atomic search-and-replace edits from JSON
-fastfind edit --patch-file edits.json
+ripseek edit --patch-file edits.json
 
 # 4. Run a build command and show only deduplicated actionable errors
-fastfind err -- cargo check --all-targets
+ripseek err -- cargo check --all-targets
 ```
 
 On Windows, wrap `.cmd` shims explicitly when using `err`:
 
 ```powershell
-fastfind err -- npm.cmd run build
+ripseek err -- npm.cmd run build
 ```
 
 ## Real-world use cases
@@ -150,19 +150,19 @@ fastfind err -- npm.cmd run build
 
 | Task | Command |
 | --- | --- |
-| Trace where a symbol is used | `fastfind -a -F "SessionStore" src` |
-| Inventory files that mention an API | `fastfind -a -l -t rust "unsafe" .` |
-| Count TODO/FIXME lines per file | `fastfind -a -c -F "TODO" .` |
-| Regex search for a pattern | `fastfind -a "fn\s+handle_\w+" src` |
-| Literal search for punctuation-heavy text | `fastfind -a -F "unwrap()" src` |
-| Search only certain languages or extensions | `fastfind -a -t ts -t tsx "createContext" .` or `fastfind -a -e rs "WalkBuilder" .` |
-| Find files without a symbol | `fastfind -a --files-without-match -t rust "copyright" .` |
-| Inspect minified or generated bundles safely | `fastfind -a -F "API_KEY" dist` (lines over 200 chars are truncated around the match) |
-| Search hidden or ignored dependency trees | `fastfind -a --hidden --no-ignore "needle" .` |
-| Cap output to a token budget | `fastfind -a --max-tokens 2000 "unwrap()" src` |
-| Machine-readable output for scripts | `fastfind -a --json -F "needle" src` |
-| Deterministic, reproducible ordering | `fastfind -a --sort -t rust "use std" .` |
-| Show surrounding context lines | `fastfind -a -F -C 2 "run()" src` |
+| Trace where a symbol is used | `ripseek -a -F "SessionStore" src` |
+| Inventory files that mention an API | `ripseek -a -l -t rust "unsafe" .` |
+| Count TODO/FIXME lines per file | `ripseek -a -c -F "TODO" .` |
+| Regex search for a pattern | `ripseek -a "fn\s+handle_\w+" src` |
+| Literal search for punctuation-heavy text | `ripseek -a -F "unwrap()" src` |
+| Search only certain languages or extensions | `ripseek -a -t ts -t tsx "createContext" .` or `ripseek -a -e rs "WalkBuilder" .` |
+| Find files without a symbol | `ripseek -a --files-without-match -t rust "copyright" .` |
+| Inspect minified or generated bundles safely | `ripseek -a -F "API_KEY" dist` (lines over 200 chars are truncated around the match) |
+| Search hidden or ignored dependency trees | `ripseek -a --hidden --no-ignore "needle" .` |
+| Cap output to a token budget | `ripseek -a --max-tokens 2000 "unwrap()" src` |
+| Machine-readable output for scripts | `ripseek -a --json -F "needle" src` |
+| Deterministic, reproducible ordering | `ripseek -a --sort -t rust "use std" .` |
+| Show surrounding context lines | `ripseek -a -F -C 2 "run()" src` |
 
 `-a` (`--agent`) trims line whitespace, suppresses the timing footer, caps results at 100 by default, and shortens lines longer than 200 characters to a match-centered `...snippet...` window. Exit code `0` means the search completed, even when there are zero matches.
 
@@ -170,13 +170,13 @@ fastfind err -- npm.cmd run build
 
 ```bash
 # Structural outline of a source tree
-fastfind map src --max-lines 120
+ripseek map src --max-lines 120
 
 # Map a single file
-fastfind map src/lib.rs
+ripseek map src/lib.rs
 
 # Machine-readable map with one JSON object per file
-fastfind map . --json --max-filesize 2M
+ripseek map . --json --max-filesize 2M
 ```
 
 `map` walks in parallel, reuses one tree-sitter parser per worker, skips `.git`, `target`, `node_modules`, `build`, `.gradle`, binaries, and files over `--max-filesize` (default `2M`), and prints files prioritized by symbol count, then recency. Supported code files list imports, classes, interfaces, structs, enums, traits, `impl` blocks, and function/method signatures with bodies stripped. Unsupported text/config files (`.toml`, `.json`, `.md`, `.astro`) report only their path and line count. Files with unsupported/binary extensions are omitted.
@@ -185,13 +185,13 @@ fastfind map . --json --max-filesize 2M
 
 ```bash
 # Whole files plus a line range in one call
-fastfind read src/main.rs:1-40 src/lib.rs:200-260 Cargo.toml
+ripseek read src/main.rs:1-40 src/lib.rs:200-260 Cargo.toml
 
 # Single line
-fastfind read CHANGELOG.md:12
+ripseek read CHANGELOG.md:12
 
 # JSONL for tool wrappers
-fastfind read --json src/main.rs:8-20 src/lib.rs:1
+ripseek read --json src/main.rs:8-20 src/lib.rs:1
 ```
 
 Targets are separated by arguments, and ranges are 1-indexed and inclusive. Ranges stop scanning once `END` is reached. Missing or invalid targets are reported on stderr while remaining targets are still read, and the command exits with code `2` so callers know part of the request failed. Out-of-range ends are clamped with a warning; out-of-range starts print a warning and no lines. CRLF endings and lossy UTF-8 are handled.
@@ -210,17 +210,17 @@ Create `edits.json`:
 Then apply it:
 
 ```bash
-fastfind edit --patch-file edits.json
+ripseek edit --patch-file edits.json
 ```
 
 Or pipe JSON through stdin:
 
 ```powershell
-'[{"file":"src/main.rs","search":"old()","replace":"new()"}]' | fastfind edit --stdin
+'[{"file":"src/main.rs","search":"old()","replace":"new()"}]' | ripseek edit --stdin
 ```
 
 ```bash
-printf '%s' '[{"file":"src/main.rs","search":"old()","replace":"new()"}]' | fastfind edit --stdin
+printf '%s' '[{"file":"src/main.rs","search":"old()","replace":"new()"}]' | ripseek edit --stdin
 ```
 
 Every edit in the batch is validated before anything is written. `search` must match **exactly once** per file after prior edits in the batch are applied. If there is no exact match, a whitespace-normalized fallback is tried. Zero or multiple matches abort the entire batch with exit code `2` and leave every file untouched. Successful edits are written to a temporary file in the same directory, flushed and synced, then atomically renamed into place. Newly introduced tree-sitter syntax errors are printed as non-blocking warnings on stderr, and compact unified diffs are printed to stdout.
@@ -229,23 +229,23 @@ Every edit in the batch is validated before anything is written. `search` must m
 
 ```powershell
 # Rust
-fastfind err -- cargo check --all-targets
-fastfind err -- cargo test --no-run
+ripseek err -- cargo check --all-targets
+ripseek err -- cargo test --no-run
 
 # Java
-fastfind err -- mvn test
-fastfind err -- gradle build
+ripseek err -- mvn test
+ripseek err -- gradle build
 
 # Node (Windows needs the .cmd shim)
-fastfind err -- npm.cmd run build
-fastfind err --warnings -- npm.cmd test
+ripseek err -- npm.cmd run build
+ripseek err --warnings -- npm.cmd test
 ```
 
 ```bash
 # macOS / Linux
-fastfind err -- cargo check --all-targets
-fastfind err -- npm run build
-fastfind err --warnings -- npm test
+ripseek err -- cargo check --all-targets
+ripseek err -- npm run build
+ripseek err --warnings -- npm test
 ```
 
 `err` combines stdout and stderr, strips ANSI escape sequences, removes progress bars and download/build noise, removes repetitive warning blocks unless `--warnings` is passed, recognizes actionable anchors (`error[E...]`, `ERROR`, `TS####`, `Exception`, and `file:line:col`), groups each with two lines of context, deduplicates output, and prints to stdout. The wrapped command's exit code is preserved (on Unix, signals map to `128 + signal`). Spawn failures exit with code `2`.
@@ -254,19 +254,19 @@ fastfind err --warnings -- npm test
 
 | Task | Windows PowerShell | macOS / Linux shell |
 | --- | --- | --- |
-| Regex pattern | `fastfind -a "fn\s+main" src` | `fastfind -a 'fn\s+main' src` |
-| Literal with regex chars | `fastfind -a -F "foo.bar(" .` | `fastfind -a -F 'foo.bar(' .` |
-| Literal subcommand word | `fastfind -a -- "map" .` | `fastfind -a -- map .` |
+| Regex pattern | `ripseek -a "fn\s+main" src` | `ripseek -a 'fn\s+main' src` |
+| Literal with regex chars | `ripseek -a -F "foo.bar(" .` | `ripseek -a -F 'foo.bar(' .` |
+| Literal subcommand word | `ripseek -a -- "map" .` | `ripseek -a -- map .` |
 | Search root | `.` or `src` (one path per call) | `.` or `src` (one path per call) |
-| Err with npm | `fastfind err -- npm.cmd run build` | `fastfind err -- npm run build` |
-| Read Windows path + range | `fastfind read "C:\work\app\main.rs:2-4"` | n/a |
+| Err with npm | `ripseek err -- npm.cmd run build` | `ripseek err -- npm run build` |
+| Read Windows path + range | `ripseek read "C:\work\app\main.rs:2-4"` | n/a |
 | Multiple statements / pipeline | `;` or separate lines | `&&` or `;` |
 
 Notes:
 
-- `fastfind` takes **one `PATH` per invocation** in search mode. Run separate searches per root or pass a common parent.
+- `ripseek` takes **one `PATH` per invocation** in search mode. Run separate searches per root or pass a common parent.
 - Use `--` before a literal subcommand word (`map`, `read`, `edit`, `err`) so Clap searches for it instead of running the subcommand.
-- On Windows, `.cmd` batch shims (`npm`, `npx`, `yarn`, etc.) are not directly spawnable without their extension in some shells; pass `npm.cmd` to `fastfind err`.
+- On Windows, `.cmd` batch shims (`npm`, `npx`, `yarn`, etc.) are not directly spawnable without their extension in some shells; pass `npm.cmd` to `ripseek err`.
 - Quote paths containing spaces. On Windows, drive-letter paths with `read` ranges work as `"C:\work\app\main.rs:2-4"` because the suffix parser only treats a trailing `:digits` / `:START-END` as a range.
 - Python in docs/CI: use `python` on Windows and `python3` on macOS/Linux.
 
@@ -274,11 +274,11 @@ Notes:
 
 | Command | Purpose |
 | --- | --- |
-| `fastfind [OPTIONS] [PATTERN] [PATH]` | Multi-core content, file-name, count, and list search. `-a` is the agent-first mode. |
-| `fastfind map [PATH]` | Parallel tree-sitter structure map with imports, symbols, and signatures. |
-| `fastfind read <TARGETS>...` | Batch file and line-range reader with `--json` output. |
-| `fastfind edit (--stdin \| --patch-file <PATH>)` | Uniqueness-checked, atomic batch edits with diffs and syntax warnings. |
-| `fastfind err [--warnings] -- <COMMAND>...` | Wraps build/test commands and condenses errors with context. |
+| `ripseek [OPTIONS] [PATTERN] [PATH]` | Multi-core content, file-name, count, and list search. `-a` is the agent-first mode. |
+| `ripseek map [PATH]` | Parallel tree-sitter structure map with imports, symbols, and signatures. |
+| `ripseek read <TARGETS>...` | Batch file and line-range reader with `--json` output. |
+| `ripseek edit (--stdin \| --patch-file <PATH>)` | Uniqueness-checked, atomic batch edits with diffs and syntax warnings. |
+| `ripseek err [--warnings] -- <COMMAND>...` | Wraps build/test commands and condenses errors with context. |
 
 ## Next steps
 
@@ -287,5 +287,5 @@ Notes:
 - Copy task-oriented commands from [Recipes & Workflows](/docs/recipes/); see [Troubleshooting & FAQ](/docs/troubleshooting/) when something does not behave as expected.
 - Look up every flag in the [CLI Reference](/docs/cli-reference/), language coverage in [Supported Languages & Symbol Maps](/docs/languages/), and machine-readable output in [JSON Output & Tooling Schemas](/docs/json-schemas/).
 - Drop the ready-to-copy snippet from [AI Agent Integration](/docs/ai-agents/) into your agent's instructions file.
-- See how `fastfind` complements editors, IDEs, and `ripgrep` in [Comparison & When to Use fastfind](/docs/comparison/).
+- See how `ripseek` complements editors, IDEs, and `ripgrep` in [Comparison & When to Use ripseek](/docs/comparison/).
 - Compare the numbers on [Benchmarks](/benchmarks/) and check measured versus pending platforms in [Project Status & Roadmap](/docs/status/).

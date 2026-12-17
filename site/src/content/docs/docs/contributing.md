@@ -1,6 +1,6 @@
 ---
 title: Contributing & Development
-description: Build fastfind locally, run tests and benchmarks, edit the Astro + Starlight documentation site, and follow the pull-request checklist.
+description: Build ripseek locally, run tests and benchmarks, edit the Astro + Starlight documentation site, and follow the pull-request checklist.
 ---
 
 Contributions are welcome — bug fixes, new tests, docs, benchmark improvements, and carefully scoped features. The project favors small, focused changes that preserve its zero-config, offline, agent-first design.
@@ -16,8 +16,8 @@ Contributions are welcome — bug fixes, new tests, docs, benchmark improvements
 ## Quick local loop
 
 ```bash
-git clone https://github.com/vinit-s-shinde/fastfind.git
-cd fastfind
+git clone https://github.com/vinit-s-shinde/ripseek.git
+cd ripseek
 
 # Build and run the test suite
 cargo build
@@ -32,13 +32,13 @@ cargo bench --no-run
 cargo build --release
 ```
 
-On Windows the release binary is `target\release\fastfind.exe`; on macOS and Linux it is `target/release/fastfind`. In PowerShell use `.\target\release\fastfind.exe --version`.
+On Windows the release binary is `target\release\ripseek.exe`; on macOS and Linux it is `target/release/ripseek`. In PowerShell use `.\target\release\ripseek.exe --version`.
 
 ## Repository layout
 
 | Path | Responsibility |
 | --- | --- |
-| `src/main.rs` | Thin entrypoint: parse arguments, call `fastfind::execute`, exit with its code, map errors to stderr plus exit `2` |
+| `src/main.rs` | Thin entrypoint: parse arguments, call `ripseek::execute`, exit with its code, map errors to stderr plus exit `2` |
 | `src/lib.rs` | Public API and orchestration: dispatch, matcher construction, threading/queue/stop setup, rendering and stats |
 | `src/cli.rs` | Clap flags, subcommands (`map`, `read`, `edit`, `err`), size/thread parsers, language presets |
 | `src/matcher.rs` | Byte regexes, literal matching, smart-case detection, outline pattern |
@@ -73,7 +73,7 @@ cargo test map::tests
 ```
 
 - **Unit tests** live in `#[cfg(test)]` modules next to the code they cover (parsers, smart-case, matching, scanning, syntax helpers, edit diffing, error filtering, and so on).
-- **Integration tests** invoke the compiled binary through helpers in `tests/common/mod.rs` (`fastfind`, `fastfind_with_stdin`, `TestDir`, `json_lines`, `stdout`, `stderr`). They cover real stdout/stderr/exit-code behavior, JSONL schemas, temp-directory files, CRLF and Windows paths, symlinks, binary/invalid UTF-8 files, caps, and atomic edits.
+- **Integration tests** invoke the compiled binary through helpers in `tests/common/mod.rs` (`ripseek`, `ripseek_with_stdin`, `TestDir`, `json_lines`, `stdout`, `stderr`). They cover real stdout/stderr/exit-code behavior, JSONL schemas, temp-directory files, CRLF and Windows paths, symlinks, binary/invalid UTF-8 files, caps, and atomic edits.
 - Add regression tests for every bug fix. Prefer deterministic assertions over timing-sensitive ones; test stderr and exit codes as well as stdout.
 - When changing CLI behavior, update [CLI Reference](/docs/cli-reference/) and the relevant guide page in the same pull request.
 
@@ -96,19 +96,19 @@ Criterion writes reports under `target/criterion/`. `benches/search.rs` generate
 ```powershell
 # Build first, then run the full benchmark
 cargo build --release
-python benches/benchmark.py run --binary target/release/fastfind
+python benches/benchmark.py run --binary target/release/ripseek
 ```
 
 ```bash
 # macOS / Linux
 cargo build --release
-python3 benches/benchmark.py run --binary target/release/fastfind
+python3 benches/benchmark.py run --binary target/release/ripseek
 ```
 
 Useful flags for `run`: `--quick` (small smoke corpus), `--corpus-dir`, `--output-dir`, `--runs`, `--startup-runs`, `--timeout`, `--skip-generate`, `--force-generate`, `--source-files-per-language`, and `--print-markdown`. For example, a smoke check that does not touch `bench-results/`:
 
 ```bash
-python3 benches/benchmark.py run --binary target/release/fastfind --quick --output-dir /tmp/fastfind-bench-smoke
+python3 benches/benchmark.py run --binary target/release/ripseek --quick --output-dir /tmp/ripseek-bench-smoke
 ```
 
 Results are written per OS as `bench-results/<os>.json` and `.md`. Combine all per-OS files into the published report and site data:
@@ -167,7 +167,7 @@ If a page documents release facts, update `site/src/data/releases.ts` rather tha
 
 | Workflow | Triggers | What it runs |
 | --- | --- | --- |
-| `release.yml` | Code/workflow pushes to `main`/`master` or `v*` tags, pull requests, manual dispatch; site-only and benchmark-data-only changes are ignored | `cargo test` and release build on Windows (`x86_64-pc-windows-msvc`) and macOS; uploads artifacts; on `v*` tags attaches `fastfind.exe` and `fastfind-macos` to the GitHub Release |
+| `release.yml` | Code/workflow pushes to `main`/`master` or `v*` tags, pull requests, manual dispatch; site-only and benchmark-data-only changes are ignored | `cargo test` and release build on Windows (`x86_64-pc-windows-msvc`) and macOS; uploads artifacts; on `v*` tags attaches `ripseek.exe` and `ripseek-macos` to the GitHub Release |
 | `benchmark.yml` | Manual dispatch only (concurrency-limited) | Sequential 3-OS release build + mixed-corpus harness (one fresh VM per OS, one OS at a time), per-OS artifact upload, then a merge job that produces and auto-commits `BENCHMARKS.md` + `site/src/data/benchmarks.json` and uploads result JSON artifacts |
 | `security.yml` | Code/workflow pushes, pull requests, `v*` tags, weekly schedule (Monday 06:00 UTC), manual dispatch; site-only and benchmark-data-only changes are ignored | `cargo audit` dependency audit and a static security scan: strict Clippy, no `build.rs`, banned network/async crates, no network APIs in `src/`, `Command::new` only in `src/err.rs`, `unsafe` allowlist, secret patterns, Trojan Source characters |
 
@@ -176,11 +176,11 @@ If a page documents release facts, update `site/src/data/releases.ts` rather tha
 - **Stay warning-free:** `cargo fmt --check` and `cargo clippy --all-targets -- -D warnings` are required. Do not silence lints broadly; fix the cause.
 - **Keep the hot path byte-oriented:** compile regexes as `regex::bytes`, use `memchr`/`memmem` for literals, reuse per-worker scratch buffers, avoid per-line `String` allocations in count/list modes, and preserve per-file atomic output.
 - **Respect output contracts:** stdout carries only data (lines, paths, diffs, JSONL). Diagnostics, warnings, stats, and edit syntax warnings go to stderr. Preserve exit-code semantics: completed searches exit `0` even with zero matches; validation/runtime errors exit `2`; `err` returns the child's status.
-- **No configuration, network, or background state:** keep `fastfind` deterministic and offline. New dependencies must be justified for size, build cost, and security; banned network/async crates are enforced in CI.
+- **No configuration, network, or background state:** keep `ripseek` deterministic and offline. New dependencies must be justified for size, build cost, and security; banned network/async crates are enforced in CI.
 - **Security-sensitive code:** `Command::new` belongs only in `src/err.rs`; avoid adding `unsafe`, `include_bytes!`, or network APIs. The existing `unsafe` allowlist (memory mapping and the outline regex literal) is checked by `security.yml`; changing it requires explicit security review. Never add a root `build.rs`.
 - **Cross-platform correctness:** handle Windows paths, CRLF/LF line endings, case-insensitive directory skips where documented, and OS-specific `err` exit codes. Update docs examples for PowerShell, `cmd.exe`, and POSIX shells where relevant.
 - **Preserve bounded behavior:** `--max-results`, `--max-count`, `--max-tokens`, `--max-filesize`, map read caps, and the edit diff fallback protect memory and agent context. Features should not introduce unbounded buffering without a documented reason.
-- **Library and CLI parity:** the crate exposes `fastfind::execute`, `fastfind::run`, and public modules; keep `execute` returning the process exit code (needed for `err`) while `run` maps non-zero statuses to errors.
+- **Library and CLI parity:** the crate exposes `ripseek::execute`, `ripseek::run`, and public modules; keep `execute` returning the process exit code (needed for `err`) while `run` maps non-zero statuses to errors.
 
 ## Pull request checklist
 
@@ -197,4 +197,4 @@ If a page documents release facts, update `site/src/data/releases.ts` rather tha
 
 ## License
 
-`fastfind` is licensed under the [Apache License, Version 2.0](https://github.com/vinit-s-shinde/fastfind/blob/main/LICENSE). Contributions are accepted under the same license. For security reporting and the trust model, see [Security & Trust Model](/docs/security/).
+`ripseek` is licensed under the [Apache License, Version 2.0](https://github.com/vinit-s-shinde/ripseek/blob/main/LICENSE). Contributions are accepted under the same license. For security reporting and the trust model, see [Security & Trust Model](/docs/security/).

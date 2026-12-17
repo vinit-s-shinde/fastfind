@@ -1,6 +1,6 @@
-# fastfind
+# ripseek
 
-> fastfind is a multi-core Rust CLI for instant code search and a 5-in-1 AI coding toolkit: agent-first search, tree-sitter structure maps, batch line reading, validated atomic edits, and deduplicated error condensing. Canonical website: https://fastfind.netlify.app/
+> ripseek is a multi-core Rust CLI for instant code search and a 5-in-1 AI coding toolkit: agent-first search, tree-sitter structure maps, batch line reading, validated atomic edits, and deduplicated error condensing. Canonical website: https://ripseek.netlify.app/
 
 ## Overview
 
@@ -8,17 +8,17 @@
 - **Language:** Rust (2021 edition)
 - **License:** Apache-2.0
 - **Version:** v1.0.0
-- **Repository:** https://github.com/vinit-s-shinde/fastfind
+- **Repository:** https://github.com/vinit-s-shinde/ripseek
 - **Platforms:** Windows, macOS, Linux
 - **Design:** One binary, no config files, predictable output.
 
 ## Core Capabilities
 
-- **Agent-first search (`fastfind -a`):** Multi-core `.gitignore`-aware traversal, `memchr` SIMD literal matching, automatic `memmap2` zero-copy scanning above 64 KiB, smart-case by default, `--max-tokens` budget, and match-centered truncation of minified lines.
-- **Structure map (`fastfind map`):** Parallel tree-sitter outlines for Rust, Java, Python, TypeScript, and JavaScript — imports, classes, structs, traits, and signatures with function bodies stripped.
-- **Batch reader (`fastfind read`):** Read multiple files and 1-indexed line ranges (`file.rs:1-40 Cargo.toml`) in one call, with `--json` output.
-- **Atomic edits (`fastfind edit`):** JSON search-and-replace with strict uniqueness guards, temp-file + atomic rename writes, unified diffs, and tree-sitter syntax checks.
-- **Error condenser (`fastfind err --`):** Wraps build/test commands, strips ANSI/noise, and prints deduplicated actionable errors with 2 lines of context.
+- **Agent-first search (`ripseek -a`):** Multi-core `.gitignore`-aware traversal, `memchr` SIMD literal matching, automatic `memmap2` zero-copy scanning above 64 KiB, smart-case by default, `--max-tokens` budget, and match-centered truncation of minified lines.
+- **Structure map (`ripseek map`):** Parallel tree-sitter outlines for Rust, Java, Python, TypeScript, and JavaScript — imports, classes, structs, traits, and signatures with function bodies stripped.
+- **Batch reader (`ripseek read`):** Read multiple files and 1-indexed line ranges (`file.rs:1-40 Cargo.toml`) in one call, with `--json` output.
+- **Atomic edits (`ripseek edit`):** JSON search-and-replace with strict uniqueness guards, temp-file + atomic rename writes, unified diffs, and tree-sitter syntax checks.
+- **Error condenser (`ripseek err --`):** Wraps build/test commands, strips ANSI/noise, and prints deduplicated actionable errors with 2 lines of context.
 
 ## Measured Performance
 
@@ -29,12 +29,12 @@
 
 ## Key URLs
 
-- [Home](https://fastfind.netlify.app/): Overview, stats, and the 5-in-1 toolkit.
-- [Documentation](https://fastfind.netlify.app/docs/): Quick start, architecture, CLI reference, and AI agent integration.
-- [How It Works](https://fastfind.netlify.app/docs/how-it-works/): Parallel `ignore` traversal, `memchr` + `memmap2`, tree-sitter, atomic rename edits.
-- [CLI Reference](https://fastfind.netlify.app/docs/cli-reference/): Every flag, subcommand, output format, and exit code.
-- [AI Agent Integration](https://fastfind.netlify.app/docs/ai-agents/): Copy-paste `AGENTS.md` / `GEMINI.md` / `CLAUDE.md` snippet.
-- [Benchmarks](https://fastfind.netlify.app/benchmarks/): Full Windows and macOS 100k-file benchmark tables plus local startup/RAM comparison.
-- [v1.0.0 Release](https://github.com/vinit-s-shinde/fastfind/releases/tag/v1.0.0)
-- [GitHub](https://github.com/vinit-s-shinde/fastfind)
-- [AI Instructions](https://fastfind.netlify.app/.well-known/ai-instructions.txt)
+- [Home](https://ripseek.netlify.app/): Overview, stats, and the 5-in-1 toolkit.
+- [Documentation](https://ripseek.netlify.app/docs/): Quick start, architecture, CLI reference, and AI agent integration.
+- [How It Works](https://ripseek.netlify.app/docs/how-it-works/): Parallel `ignore` traversal, `memchr` + `memmap2`, tree-sitter, atomic rename edits.
+- [CLI Reference](https://ripseek.netlify.app/docs/cli-reference/): Every flag, subcommand, output format, and exit code.
+- [AI Agent Integration](https://ripseek.netlify.app/docs/ai-agents/): Copy-paste `AGENTS.md` / `GEMINI.md` / `CLAUDE.md` snippet.
+- [Benchmarks](https://ripseek.netlify.app/benchmarks/): Full Windows and macOS 100k-file benchmark tables plus local startup/RAM comparison.
+- [v1.0.0 Release](https://github.com/vinit-s-shinde/ripseek/releases/tag/v1.0.0)
+- [GitHub](https://github.com/vinit-s-shinde/ripseek)
+- [AI Instructions](https://ripseek.netlify.app/.well-known/ai-instructions.txt)

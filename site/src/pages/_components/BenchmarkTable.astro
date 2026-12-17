@@ -37,7 +37,7 @@ const runLabel = runCount > 0 ? `${runCount} run${runCount === 1 ? '' : 's'}` : 
 			<tbody class="divide-y divide-astro-gray-500/30">
 				{
 					rows.map((row) => {
-						const highlight = row.tool === 'fastfind';
+						const highlight = row.tool === 'ripseek';
 						const pct = barWidth(row.medianMs, maxMedian);
 						return (
 							<tr class={highlight ? 'bg-astro-purple/[0.06]' : ''}>

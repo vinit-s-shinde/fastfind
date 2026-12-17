@@ -4,16 +4,16 @@ const base = import.meta.env.BASE_URL.endsWith('/')
 	: `${import.meta.env.BASE_URL}/`;
 ---
 
-<div class="fastfind-search-root" data-base={base}>
+<div class="ripseek-search-root" data-base={base}>
 	<button
 		type="button"
-		class="fastfind-search-trigger"
-		aria-label="Search fastfind"
+		class="ripseek-search-trigger"
+		aria-label="Search ripseek"
 		data-open-site-search
 	>
-		<span class="fastfind-search-trigger-left">
+		<span class="ripseek-search-trigger-left">
 			<svg
-				class="fastfind-search-icon"
+				class="ripseek-search-icon"
 				xmlns="http://www.w3.org/2000/svg"
 				viewBox="0 0 24 24"
 				fill="none"
@@ -26,16 +26,16 @@ const base = import.meta.env.BASE_URL.endsWith('/')
 				<circle cx="11" cy="11" r="8" />
 				<path d="m21 21-4.3-4.3" />
 			</svg>
-			<span class="fastfind-search-placeholder">Search fastfind...</span>
+			<span class="ripseek-search-placeholder">Search ripseek...</span>
 		</span>
-		<kbd class="fastfind-search-kbd">⌘K</kbd>
+		<kbd class="ripseek-search-kbd">⌘K</kbd>
 	</button>
 
-	<dialog class="fastfind-search-dialog" aria-label="Search fastfind" data-site-search-dialog>
-		<div class="fastfind-search-panel">
-			<div class="fastfind-search-input-wrap">
+	<dialog class="ripseek-search-dialog" aria-label="Search ripseek" data-site-search-dialog>
+		<div class="ripseek-search-panel">
+			<div class="ripseek-search-input-wrap">
 				<svg
-					class="fastfind-search-input-icon"
+					class="ripseek-search-input-icon"
 					xmlns="http://www.w3.org/2000/svg"
 					viewBox="0 0 24 24"
 					fill="none"
@@ -50,18 +50,18 @@ const base = import.meta.env.BASE_URL.endsWith('/')
 				</svg>
 				<input
 					type="search"
-					class="fastfind-search-input"
-					placeholder="Search fastfind docs and pages..."
+					class="ripseek-search-input"
+					placeholder="Search ripseek docs and pages..."
 					autocomplete="off"
 					spellcheck="false"
 					data-site-search-input
 				/>
-				<button type="button" class="fastfind-search-esc" data-close-site-search>ESC</button>
+				<button type="button" class="ripseek-search-esc" data-close-site-search>ESC</button>
 			</div>
 
-			<div class="fastfind-search-results" data-site-search-results></div>
+			<div class="ripseek-search-results" data-site-search-results></div>
 
-			<div class="fastfind-search-footer">
+			<div class="ripseek-search-footer">
 				<span><kbd>↑</kbd><kbd>↓</kbd> navigate</span>
 				<span><kbd>↵</kbd> open</span>
 				<span><kbd>esc</kbd> close</span>
@@ -113,7 +113,7 @@ const base = import.meta.env.BASE_URL.endsWith('/')
 	}
 
 	function initSiteSearch() {
-		document.querySelectorAll('.fastfind-search-root').forEach((root) => {
+		document.querySelectorAll('.ripseek-search-root').forEach((root) => {
 			if (root.hasAttribute('data-initialized')) return;
 			root.setAttribute('data-initialized', 'true');
 
@@ -138,19 +138,19 @@ const base = import.meta.env.BASE_URL.endsWith('/')
 				activeIndex = 0;
 
 				if (!items.length) {
-					searchResults.innerHTML = `<div class="fastfind-search-empty">No matching results found for "${escapeHtml(query)}".</div>`;
+					searchResults.innerHTML = `<div class="ripseek-search-empty">No matching results found for "${escapeHtml(query)}".</div>`;
 					return;
 				}
 
 				searchResults.innerHTML = items
 					.map(
 						(item, idx) => `
-						<a href="${item.url}" class="fastfind-search-item ${idx === 0 ? 'is-active' : ''}" data-search-idx="${idx}">
-							<div class="fastfind-search-item-top">
-								<span class="fastfind-search-item-title">${highlightMatch(item.title, query)}</span>
-								<span class="fastfind-search-item-badge">${escapeHtml(item.category)}</span>
+						<a href="${item.url}" class="ripseek-search-item ${idx === 0 ? 'is-active' : ''}" data-search-idx="${idx}">
+							<div class="ripseek-search-item-top">
+								<span class="ripseek-search-item-title">${highlightMatch(item.title, query)}</span>
+								<span class="ripseek-search-item-badge">${escapeHtml(item.category)}</span>
 							</div>
-							${item.excerpt ? `<p class="fastfind-search-item-excerpt">${highlightMatch(item.excerpt, query)}</p>` : ''}
+							${item.excerpt ? `<p class="ripseek-search-item-excerpt">${highlightMatch(item.excerpt, query)}</p>` : ''}
 						</a>`,
 					)
 					.join('');
@@ -159,7 +159,7 @@ const base = import.meta.env.BASE_URL.endsWith('/')
 			function updateActive(next: number) {
 				if (!currentItems.length) return;
 				activeIndex = (next + currentItems.length) % currentItems.length;
-				searchResults.querySelectorAll('.fastfind-search-item').forEach((el, i) => {
+				searchResults.querySelectorAll('.ripseek-search-item').forEach((el, i) => {
 					el.classList.toggle('is-active', i === activeIndex);
 					if (i === activeIndex) el.scrollIntoView({ block: 'nearest' });
 				});
@@ -252,14 +252,14 @@ const base = import.meta.env.BASE_URL.endsWith('/')
 </script>
 
 <style>
-	.fastfind-search-root {
+	.ripseek-search-root {
 		display: inline-flex;
 		align-items: center;
 		flex-shrink: 0;
 	}
 
-	/* fastfind uniform search bar across all navbars & screen sizes */
-	.fastfind-search-root .fastfind-search-trigger {
+	/* ripseek uniform search bar across all navbars & screen sizes */
+	.ripseek-search-root .ripseek-search-trigger {
 		box-sizing: border-box;
 		display: inline-flex;
 		align-items: center;
@@ -283,7 +283,7 @@ const base = import.meta.env.BASE_URL.endsWith('/')
 	}
 
 	@media (min-width: 1024px) {
-		.fastfind-search-root .fastfind-search-trigger {
+		.ripseek-search-root .ripseek-search-trigger {
 			justify-content: space-between;
 			gap: 12px;
 			width: clamp(216px, 18vw, 248px);
@@ -292,25 +292,25 @@ const base = import.meta.env.BASE_URL.endsWith('/')
 		}
 	}
 
-	.fastfind-search-root .fastfind-search-trigger:hover {
+	.ripseek-search-root .ripseek-search-trigger:hover {
 		border-color: #545864;
 		color: #f2f6fa;
 	}
 
-	.fastfind-search-root .fastfind-search-trigger-left {
+	.ripseek-search-root .ripseek-search-trigger-left {
 		display: inline-flex;
 		align-items: center;
 		gap: 8px;
 		min-width: 0;
 	}
 
-	.fastfind-search-root .fastfind-search-icon {
+	.ripseek-search-root .ripseek-search-icon {
 		width: 15px;
 		height: 15px;
 		flex-shrink: 0;
 	}
 
-	.fastfind-search-root .fastfind-search-placeholder {
+	.ripseek-search-root .ripseek-search-placeholder {
 		display: none;
 		font-size: 14px !important;
 		line-height: 1 !important;
@@ -319,7 +319,7 @@ const base = import.meta.env.BASE_URL.endsWith('/')
 		text-overflow: ellipsis;
 	}
 
-	.fastfind-search-root .fastfind-search-kbd {
+	.ripseek-search-root .ripseek-search-kbd {
 		display: none;
 		font-family: inherit !important;
 		font-size: 11.5px !important;
@@ -334,13 +334,13 @@ const base = import.meta.env.BASE_URL.endsWith('/')
 	}
 
 	@media (min-width: 1024px) {
-		.fastfind-search-root .fastfind-search-placeholder,
-		.fastfind-search-root .fastfind-search-kbd {
+		.ripseek-search-root .ripseek-search-placeholder,
+		.ripseek-search-root .ripseek-search-kbd {
 			display: inline-block;
 		}
 	}
 
-	.fastfind-search-dialog {
+	.ripseek-search-dialog {
 		margin: 8vh auto auto;
 		padding: 0;
 		width: min(92vw, 40rem);
@@ -352,12 +352,12 @@ const base = import.meta.env.BASE_URL.endsWith('/')
 		overflow: hidden;
 	}
 
-	.fastfind-search-dialog::backdrop {
+	.ripseek-search-dialog::backdrop {
 		background: rgba(6, 9, 19, 0.72);
 		backdrop-filter: blur(4px);
 	}
 
-	.fastfind-search-input-wrap {
+	.ripseek-search-input-wrap {
 		display: flex;
 		align-items: center;
 		gap: 0.75rem;
@@ -365,14 +365,14 @@ const base = import.meta.env.BASE_URL.endsWith('/')
 		border-bottom: 1px solid #23262d;
 	}
 
-	.fastfind-search-input-icon {
+	.ripseek-search-input-icon {
 		width: 1.1rem;
 		height: 1.1rem;
 		color: #858b98;
 		flex-shrink: 0;
 	}
 
-	.fastfind-search-input {
+	.ripseek-search-input {
 		width: 100%;
 		background: transparent;
 		border: none;
@@ -382,11 +382,11 @@ const base = import.meta.env.BASE_URL.endsWith('/')
 		font-family: Inter, inter-fallback, system-ui, sans-serif;
 	}
 
-	.fastfind-search-input::placeholder {
+	.ripseek-search-input::placeholder {
 		color: #858b98;
 	}
 
-	.fastfind-search-esc {
+	.ripseek-search-esc {
 		font-size: 0.7rem;
 		padding: 0.2rem 0.45rem;
 		border-radius: 0.3rem;
@@ -396,7 +396,7 @@ const base = import.meta.env.BASE_URL.endsWith('/')
 		cursor: pointer;
 	}
 
-	.fastfind-search-results {
+	.ripseek-search-results {
 		max-height: 24rem;
 		overflow-y: auto;
 		padding: 0.5rem;
@@ -405,7 +405,7 @@ const base = import.meta.env.BASE_URL.endsWith('/')
 		gap: 0.25rem;
 	}
 
-	:global(.fastfind-search-item) {
+	:global(.ripseek-search-item) {
 		display: block;
 		padding: 0.65rem 0.75rem;
 		border-radius: 0.5rem;
@@ -414,24 +414,24 @@ const base = import.meta.env.BASE_URL.endsWith('/')
 		transition: background-color 120ms ease;
 	}
 
-	:global(.fastfind-search-item:hover),
-	:global(.fastfind-search-item.is-active) {
+	:global(.ripseek-search-item:hover),
+	:global(.ripseek-search-item.is-active) {
 		background-color: #17191e;
 	}
 
-	:global(.fastfind-search-item-top) {
+	:global(.ripseek-search-item-top) {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
 		gap: 0.5rem;
 	}
 
-	:global(.fastfind-search-item-title) {
+	:global(.ripseek-search-item-title) {
 		font-weight: 500;
 		font-size: 0.9rem;
 	}
 
-	:global(.fastfind-search-item-badge) {
+	:global(.ripseek-search-item-badge) {
 		font-size: 0.7rem;
 		padding: 0.12rem 0.48rem;
 		border-radius: 9999px;
@@ -441,28 +441,28 @@ const base = import.meta.env.BASE_URL.endsWith('/')
 		flex-shrink: 0;
 	}
 
-	:global(.fastfind-search-item-excerpt) {
+	:global(.ripseek-search-item-excerpt) {
 		margin: 0.25rem 0 0;
 		font-size: 0.8rem;
 		color: #858b98;
 		line-height: 1.45;
 	}
 
-	:global(.fastfind-search-item mark) {
+	:global(.ripseek-search-item mark) {
 		background-color: rgba(167, 139, 250, 0.22);
 		color: #f2f6fa;
 		border-radius: 0.2rem;
 		padding: 0 0.15rem;
 	}
 
-	:global(.fastfind-search-empty) {
+	:global(.ripseek-search-empty) {
 		padding: 2rem 1rem;
 		text-align: center;
 		color: #858b98;
 		font-size: 0.9rem;
 	}
 
-	.fastfind-search-footer {
+	.ripseek-search-footer {
 		display: flex;
 		align-items: center;
 		gap: 1rem;
@@ -472,7 +472,7 @@ const base = import.meta.env.BASE_URL.endsWith('/')
 		color: #858b98;
 	}
 
-	.fastfind-search-footer kbd {
+	.ripseek-search-footer kbd {
 		padding: 0.05rem 0.3rem;
 		border-radius: 0.25rem;
 		border: 1px solid #343841;

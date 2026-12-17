@@ -1,2 +1,6 @@
 /target/
 Cargo.lock
+site/node_modules/
+site/dist/
+benches/__pycache__/
+bench-results/

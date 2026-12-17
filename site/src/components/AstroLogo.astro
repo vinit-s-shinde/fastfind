@@ -1,0 +1,24 @@
+---
+import fastfindWhite from '~/assets/fastfind-white-full.svg';
+import fastfindBlack from '~/assets/fastfind-black-full.svg';
+
+interface Props {
+	class?: string;
+	variant?: 'white' | 'black';
+	[key: string]: any;
+}
+
+const { class: className, variant = 'white', ...rest } = Astro.props;
+const logoSrc = variant === 'black' ? fastfindBlack.src : fastfindWhite.src;
+---
+
+<div class:list={['inline-flex items-center', className]} {...rest}>
+	<img
+		src={logoSrc}
+		alt="fastfind"
+		width="360"
+		height="100"
+		class="h-[44px] w-auto block -my-1"
+		draggable="false"
+	/>
+</div>

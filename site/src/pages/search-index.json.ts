@@ -1,0 +1,121 @@
+import { getCollection } from 'astro:content';
+import type { APIRoute } from 'astro';
+
+interface SearchEntry {
+	title: string;
+	section?: string;
+	url: string;
+	category: 'Docs' | 'Page';
+	excerpt: string;
+	body: string;
+}
+
+function slugifyHeading(text: string): string {
+	return text
+		.toLowerCase()
+		.replace(/[`*_~()[\]{}!?:;.,'"/\\]/g, '')
+		.trim()
+		.replace(/\s+/g, '-');
+}
+
+function stripMarkdown(raw: string): string {
+	return raw
+		.replace(/^import\s+.*$/gm, '')
+		.replace(/^export\s+.*$/gm, '')
+		.replace(/<[^>]+>/g, ' ')
+		.replace(/```[\s\S]*?```/g, ' ')
+		.replace(/`([^`]+)`/g, '$1')
+		.replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+		.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+		.replace(/[#*_~>|]/g, ' ')
+		.replace(/\s+/g, ' ')
+		.trim();
+}
+
+function extractSections(
+	rawBody: string | undefined,
+	baseUrl: string,
+	pageTitle: string,
+	category: SearchEntry['category'],
+): SearchEntry[] {
+	if (!rawBody) return [];
+	const lines = rawBody.split(/\r?\n/);
+	const entries: SearchEntry[] = [];
+	let currentHeading = '';
+	let currentAnchor = '';
+	let buffer: string[] = [];
+
+	const flush = () => {
+		const text = stripMarkdown(buffer.join(' '));
+		if (!text && !currentHeading) return;
+		entries.push({
+			title: currentHeading ? `${pageTitle} — ${currentHeading}` : pageTitle,
+			section: currentHeading || undefined,
+			url: currentAnchor ? `${baseUrl}#${currentAnchor}` : baseUrl,
+			category,
+			excerpt: text.slice(0, 150) + (text.length > 150 ? '…' : ''),
+			body: `${currentHeading} ${text}`.trim(),
+		});
+		buffer = [];
+	};
+
+	for (const line of lines) {
+		const headingMatch = line.match(/^(#{2,3})\s+(.+)$/);
+		if (headingMatch) {
+			flush();
+			currentHeading = stripMarkdown(headingMatch[2]);
+			currentAnchor = slugifyHeading(currentHeading);
+		} else {
+			buffer.push(line);
+		}
+	}
+	flush();
+
+	return entries;
+}
+
+export const GET: APIRoute = async () => {
+	const entries: SearchEntry[] = [
+		{
+			title: 'fastfind Home',
+			url: '/',
+			category: 'Page',
+			excerpt:
+				'Sub-second code search for AI & devs. Multi-core Rust CLI and 5-in-1 AI coding toolkit: search, map, read, edit, err.',
+			body: 'fastfind multi-core Rust CLI code search AI coding agents 5-in-1 toolkit search map read edit err startup memory benchmarks grep ripgrep findstr measured 9.28 ms',
+		},
+		{
+			title: 'Benchmarks',
+			url: '/benchmarks/',
+			category: 'Page',
+			excerpt:
+				'Mixed-corpus benchmarks on Windows against findstr, PowerShell, and grep — startup, search, map, and batch read, with macOS and Linux CI pending and legacy 100k-file results clearly labeled.',
+			body: 'fastfind benchmarks Windows macOS Linux findstr PowerShell grep startup RAM memory 9.28 ms 133.07 ms 1,931 files 1.4 million lines tree-sitter map read 10.23 ms legacy 100k historical',
+		},
+	];
+
+	const docs = await getCollection('docs');
+	for (const doc of docs) {
+		const cleanSlug = doc.id.replace(/\/index$/, '').replace(/^index$/, '');
+		const url = cleanSlug ? `/${cleanSlug}/` : '/docs/';
+		const category: SearchEntry['category'] = 'Docs';
+		const title = doc.data.title;
+		const description = doc.data.description ?? '';
+
+		entries.push({
+			title,
+			url,
+			category,
+			excerpt: description,
+			body: `${title} ${description} ${stripMarkdown(doc.body ?? '')}`,
+		});
+
+		entries.push(...extractSections(doc.body, url, title, category));
+	}
+
+	return new Response(JSON.stringify(entries), {
+		headers: {
+			'Content-Type': 'application/json; charset=utf-8',
+		},
+	});
+};

@@ -1,0 +1,61 @@
+---
+import { Icon } from 'astro-icon/components';
+import AstroLogo from './AstroLogo.astro';
+import SiteSearch from './SiteSearch.astro';
+
+const base = import.meta.env.BASE_URL.endsWith('/')
+	? import.meta.env.BASE_URL
+	: `${import.meta.env.BASE_URL}/`;
+
+const githubUrl = 'https://github.com/vinit-s-shinde/fastfind';
+---
+
+<nav class="w-full flex items-center justify-between gap-6">
+	<div class="flex items-center gap-10">
+		<a
+			href={base}
+			data-astro-prefetch
+			title="fastfind Home"
+			data-home-link
+			class="inline-flex items-center leading-none shrink-0"
+		>
+			<span class="sr-only">fastfind logo</span>
+			<AstroLogo aria-hidden="true" />
+		</a>
+
+		<div class="hidden shrink flex-row items-center gap-8 lg:flex text-base leading-none">
+			<a href={`${base}docs/`} data-astro-prefetch class="link">
+				Docs
+			</a>
+			<a href={`${base}benchmarks/`} data-astro-prefetch class="link">
+				Benchmarks
+			</a>
+			<a href={`${base}releases/`} data-astro-prefetch class="link">
+				Releases
+			</a>
+			<a
+				href={githubUrl}
+				target="_blank"
+				rel="noopener noreferrer"
+				aria-label="fastfind on GitHub"
+				class="link inline-flex items-center gap-2"
+			>
+				<Icon name="social/github" class="s-5" aria-hidden="true" />
+				<span>GitHub</span>
+			</a>
+		</div>
+	</div>
+
+	<div class="flex items-center shrink-0 gap-4">
+		<SiteSearch />
+		<a
+			href={githubUrl}
+			target="_blank"
+			rel="noopener noreferrer"
+			aria-label="fastfind on GitHub"
+			class="link inline-flex items-center lg:hidden"
+		>
+			<Icon name="social/github" class="s-6" aria-hidden="true" />
+		</a>
+	</div>
+</nav>

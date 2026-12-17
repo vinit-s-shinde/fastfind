@@ -1,0 +1,94 @@
+---
+import GemIcon from '~/components/GemIcon.astro';
+import { formatMs, rowById, windowsEnvironment } from '~/data/benchmarks';
+import IntroPoint from '../IntroPoint.astro';
+
+const startupRow = rowById(windowsEnvironment?.startup, 'fastfind_version');
+const searchPeaks = (windowsEnvironment?.search ?? [])
+	.filter((row) => row.tool === 'fastfind')
+	.map((row) => row.peakMemoryMb)
+	.filter((value): value is number => typeof value === 'number');
+const startupLabel = formatMs(startupRow?.medianMs);
+const memoryLabel = searchPeaks.length
+	? `${Math.min(...searchPeaks).toFixed(1)}–${Math.max(...searchPeaks).toFixed(1)} MB`
+	: '—';
+const platformLabel = windowsEnvironment?.label ?? 'Windows';
+---
+
+<section class="mt-20 sm:mt-36 xs:p-6 mx-auto w-full max-w-screen-xl space-y-10 p-4 sm:p-8">
+	<div class="space-y-3">
+		<span class="bg-clip-text text-transparent bg-red-pink-gradient font-semibold">
+			What is fastfind?
+		</span>
+		<h2 class="max-w-screen-lg text-balance text-2xl font-light font-heading md:text-3xl xl:text-4xl md:leading-tight">
+			A single-binary Rust toolkit built to replace slow OS shells in AI coding loops.
+		</h2>
+		<p class="max-w-3xl text-sm sm:text-base text-astro-gray-200 font-light leading-relaxed">
+			Built-in Windows (<code class="font-mono text-astro-gray-100">findstr</code>, <code class="font-mono text-astro-gray-100">Get-ChildItem</code>) and macOS (<code class="font-mono text-astro-gray-100">grep</code>, <code class="font-mono text-astro-gray-100">find</code>) tools are single-threaded, ignore <code class="font-mono text-astro-gray-100">.gitignore</code>, and flood LLM context windows. <strong class="font-medium text-white">fastfind</strong> combines multi-core search, <code class="font-mono text-astro-gray-100">tree-sitter</code> AST mapping, batch file reading, atomic editing, and build-error condensing in one offline native binary.
+		</p>
+	</div>
+
+	<div class="grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-10 lg:grid-cols-3">
+		<IntroPoint title="5-in-1 AI coding toolkit">
+			<GemIcon slot="icon" icon="ri/file-list-3-line" gradient="blue-purple" />
+			<Fragment slot="description">
+				Agent-first <code>search</code> (<code>-a</code>), tree-sitter <code>map</code>, batch
+				<code>read</code>, validated atomic <code>edit</code>, and deduplicated <code>err</code> —
+				every step of the coding loop runs in milliseconds without spawning PowerShell.
+			</Fragment>
+		</IntroPoint>
+
+		<IntroPoint title="Engineered for speed">
+			<GemIcon slot="icon" icon="ri/server-line" gradient="blue-green" />
+			<Fragment slot="description">
+				Parallel <code>ignore</code>-aware traversal, <code>memchr</code> SIMD literal matching,
+				automatic <code>memmap2</code> scanning above 64 KiB, and reusable worker buffers keep
+				measured warm startup at {startupLabel} and peak search memory at {memoryLabel} on {platformLabel}.
+			</Fragment>
+		</IntroPoint>
+
+		<IntroPoint title="Zero context bloat" gradient="bg-orange-yellow-gradient">
+			<GemIcon slot="icon" icon="ri/dashboard-line" gradient="orange-yellow" />
+			<Fragment slot="description">
+				<code>-a</code> caps output at 100 hits and centers minified lines around the match.
+				<code>--max-tokens</code> enforces a hard budget, while <code>--json</code> emits clean
+				JSONL records for scripts and tools.
+			</Fragment>
+		</IntroPoint>
+
+		<IntroPoint title="AST-aware across 5 languages">
+			<GemIcon slot="icon" icon="ri/eye-line" gradient="blue-purple" />
+			<Fragment slot="description">
+				Built-in <code>tree-sitter</code> grammars for Rust, Java, Python, TypeScript, and
+				JavaScript power <code>map</code> symbol outlines and catch syntax errors immediately after
+				<code>edit</code>.
+			</Fragment>
+		</IntroPoint>
+
+		<IntroPoint title="Safe &amp; offline by design">
+			<GemIcon slot="icon" icon="ri/shield-fill" gradient="blue-green" />
+			<Fragment slot="description">
+				Zero network calls, zero background daemons, linear-time <code>regex</code> immune to
+				ReDoS, and atomic <code>temp + rename</code> writes so interrupted edits never corrupt
+				files.
+			</Fragment>
+		</IntroPoint>
+
+		<IntroPoint title="Cross-platform &amp; verified" gradient="bg-orange-yellow-gradient">
+			<GemIcon slot="icon" icon="ri/check-line" gradient="orange-yellow" />
+			<Fragment slot="description">
+				Prebuilt native binaries for Windows and macOS, 120+ automated unit &amp; integration
+				tests, a cross-platform 3-OS benchmark matrix, and weekly <code>cargo audit</code>
+				security scans.
+			</Fragment>
+		</IntroPoint>
+	</div>
+</section>
+
+<style>
+	h2 {
+		font-variation-settings:
+			'wght' 290,
+			'wdth' 490 !important;
+	}
+</style>

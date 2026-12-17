@@ -1,0 +1,62 @@
+---
+import smartypants from 'smartypants';
+import siteInfo from '~/data/site-info';
+import '~/styles/fonts.css';
+import Favicon from './Favicon.astro';
+import SEO from './SEO.astro';
+
+export type Props = {
+	title?: string;
+	rawTitle?: string;
+	description?: string;
+	keywords?: string | string[];
+	image?: { src: string; alt: string };
+	canonicalURL?: URL | null;
+	pageType?: 'website' | 'article';
+};
+
+const {
+	rawTitle,
+	description = siteInfo.description,
+	keywords = siteInfo.keywords,
+	image = siteInfo.image,
+	canonicalURL = new URL(Astro.request.url, Astro.site),
+	pageType = 'website',
+} = Astro.props;
+
+const title = rawTitle ?? [Astro.props.title, siteInfo.name].filter(Boolean).join(' | ');
+const resolvedImage = {
+	src: new URL(image.src, Astro.site).toString(),
+	alt: image.alt,
+};
+---
+
+<!-- High Priority Global Metadata -->
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title set:html={smartypants(title, 1)}></title>
+<meta name="generator" content={Astro.generator} />
+<meta name="theme-color" content="#8B5CF6" />
+
+<!-- Low Priority Global Metadata -->
+<Favicon />
+<link rel="manifest" href="/site.webmanifest" />
+<link rel="mask-icon" href="/favicon.svg" color="#8B5CF6" />
+<link rel="sitemap" href="/sitemap-index.xml" />
+<link rel="alternate" type="text/plain" href="/llms.txt" title="fastfind LLMs.txt" />
+<link
+	rel="alternate"
+	type="text/plain"
+	href="/.well-known/ai-instructions.txt"
+	title="fastfind AI Instructions and Architecture Context"
+/>
+
+<SEO
+	name={siteInfo.name}
+	title={title}
+	description={description}
+	keywords={keywords}
+	image={resolvedImage}
+	og={{ type: pageType }}
+	canonicalURL={canonicalURL}
+/>

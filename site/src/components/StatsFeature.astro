@@ -1,0 +1,223 @@
+---
+import { Icon } from 'astro-icon/components';
+import {
+	benchmarksData,
+	fasterFactor,
+	formatCorpusSize,
+	formatInt,
+	formatMb,
+	formatMs,
+	rowById,
+	windowsEnvironment,
+} from '~/data/benchmarks';
+import SectionCopy from '~/pages/_components/SectionCopy.astro';
+
+const base = import.meta.env.BASE_URL.endsWith('/')
+	? import.meta.env.BASE_URL
+	: `${import.meta.env.BASE_URL}/`;
+
+const corpus = benchmarksData.corpus;
+const startupRows = windowsEnvironment?.startup ?? [];
+const searchRows = windowsEnvironment?.search ?? [];
+const mapRows = windowsEnvironment?.map ?? [];
+const readRows = windowsEnvironment?.read ?? [];
+
+const measuredLabels = benchmarksData.environments
+	.filter((env) => env.status === 'measured')
+	.map((env) => env.label);
+const pendingLabels = benchmarksData.environments
+	.filter((env) => env.status === 'pending')
+	.map((env) => env.label);
+const benchmarkDescription = pendingLabels.length
+	? `Numbers generated from the shared mixed-corpus benchmark run: ${measuredLabels.join(', ')} measured, with ${pendingLabels.join(' and ')} pending the GitHub Actions workflow.`
+	: `Numbers generated from the shared mixed-corpus benchmark run: ${measuredLabels.join(', ')} measured on their native runners.`;
+
+const ffStartup = rowById(startupRows, 'fastfind_version');
+const pwshStartup = rowById(startupRows, 'pwsh_startup');
+const powershellStartup = rowById(startupRows, 'powershell_startup');
+const ffCount = rowById(searchRows, 'ff_count_literal');
+const findstr = rowById(searchRows, 'findstr_literal');
+const pwshLiteral = rowById(searchRows, 'pwsh_literal');
+const ffMap = rowById(mapRows, 'ff_map_text');
+const pwshMap = rowById(mapRows, 'pwsh_definitions');
+const ffRead = rowById(readRows, 'ff_read_text');
+const pwshRead = rowById(readRows, 'pwsh_read');
+
+const searchPeaks = searchRows
+	.filter((row) => row.tool === 'fastfind')
+	.map((row) => row.peakMemoryMb)
+	.filter((value): value is number => typeof value === 'number');
+const searchMinMb = searchPeaks.length ? Math.min(...searchPeaks) : null;
+const searchMaxMb = searchPeaks.length ? Math.max(...searchPeaks) : null;
+
+const pct = (value: number | null | undefined, max: number | null | undefined) => {
+	if (typeof value !== 'number' || typeof max !== 'number' || max <= 0) return 2;
+	return Math.max(2, Math.min(100, Math.round((value / max) * 1000) / 10));
+};
+
+const startupMax = powershellStartup?.medianMs ?? pwshStartup?.medianMs ?? 1;
+const memoryMax = Math.max(pwshLiteral?.peakMemoryMb ?? 0, pwshStartup?.peakMemoryMb ?? 0, 1);
+const searchMax = pwshLiteral?.medianMs ?? findstr?.medianMs ?? 1;
+const readMax = pwshRead?.medianMs ?? ffRead?.medianMs ?? 1;
+
+const cards = [
+	{
+		metric: formatMs(ffStartup?.medianMs),
+		tag: 'Windows · warm startup',
+		summary: `Invocation to first output — ${fasterFactor(pwshStartup?.medianMs, ffStartup?.medianMs)} faster than pwsh and ${fasterFactor(powershellStartup?.medianMs, ffStartup?.medianMs)} faster than Windows PowerShell 5.1.`,
+		bars: [
+			{
+				name: 'fastfind --version',
+				value: formatMs(ffStartup?.medianMs),
+				pct: pct(ffStartup?.medianMs, startupMax),
+				highlight: true,
+			},
+			{
+				name: 'PowerShell 7 (pwsh)',
+				value: formatMs(pwshStartup?.medianMs),
+				pct: pct(pwshStartup?.medianMs, startupMax),
+				highlight: false,
+			},
+			{
+				name: 'Windows PowerShell 5.1',
+				value: formatMs(powershellStartup?.medianMs),
+				pct: pct(powershellStartup?.medianMs, startupMax),
+				highlight: false,
+			},
+		],
+	},
+	{
+		metric: formatMb(ffStartup?.peakMemoryMb),
+		tag: 'Windows · peak memory',
+		summary: `Peak working set at startup. Search runs at ${formatMb(searchMinMb)}–${formatMb(searchMaxMb)} and batch read at ${formatMb(ffRead?.peakMemoryMb)} — zero .NET or JVM runtime overhead.`,
+		bars: [
+			{
+				name: 'fastfind --version',
+				value: formatMb(ffStartup?.peakMemoryMb),
+				pct: pct(ffStartup?.peakMemoryMb, memoryMax),
+				highlight: true,
+			},
+			{
+				name: 'PowerShell 7 (pwsh) startup',
+				value: formatMb(pwshStartup?.peakMemoryMb),
+				pct: pct(pwshStartup?.peakMemoryMb, memoryMax),
+				highlight: false,
+			},
+			{
+				name: 'pwsh Select-String search',
+				value: formatMb(pwshLiteral?.peakMemoryMb),
+				pct: pct(pwshLiteral?.peakMemoryMb, memoryMax),
+				highlight: false,
+			},
+		],
+	},
+	{
+		metric: formatMs(ffCount?.medianMs),
+		tag: `Windows · ${formatInt(corpus.totalFiles)} files`,
+		summary: `Full literal count search (${formatCorpusSize(corpus.totalBytes)} corpus) — ${fasterFactor(findstr?.medianMs, ffCount?.medianMs)} faster than findstr and ${fasterFactor(pwshLiteral?.medianMs, ffCount?.medianMs)} faster than PowerShell Select-String.`,
+		bars: [
+			{
+				name: 'fastfind -c -F',
+				value: formatMs(ffCount?.medianMs),
+				pct: pct(ffCount?.medianMs, searchMax),
+				highlight: true,
+			},
+			{
+				name: 'findstr /S /N /C',
+				value: formatMs(findstr?.medianMs),
+				pct: pct(findstr?.medianMs, searchMax),
+				highlight: false,
+			},
+			{
+				name: 'pwsh Get-ChildItem | Select-String',
+				value: formatMs(pwshLiteral?.medianMs),
+				pct: pct(pwshLiteral?.medianMs, searchMax),
+				highlight: false,
+			},
+		],
+	},
+	{
+		metric: formatMs(ffRead?.medianMs),
+		tag: 'Windows · batch read',
+		summary: `Twelve files and line slices in one invocation — ${fasterFactor(pwshRead?.medianMs, ffRead?.medianMs)} faster than PowerShell Get-Content. AST map runs in ${formatMs(ffMap?.medianMs)} vs ${formatMs(pwshMap?.medianMs)} for a line-regex approximation.`,
+		bars: [
+			{
+				name: 'fastfind read',
+				value: formatMs(ffRead?.medianMs),
+				pct: pct(ffRead?.medianMs, readMax),
+				highlight: true,
+			},
+			{
+				name: 'pwsh Get-Content | Select-Object',
+				value: formatMs(pwshRead?.medianMs),
+				pct: pct(pwshRead?.medianMs, readMax),
+				highlight: false,
+			},
+		],
+	},
+];
+---
+
+<section class="mt-20 md:mt-24 lg:mt-28 xl:mt-36 relative w-full max-w-screen-xl mx-auto px-4 sm:px-8">
+	<SectionCopy
+		label="Measured performance"
+		title="Instant startup. Tiny memory. Sub-second search."
+		description={benchmarkDescription}
+	/>
+
+	<div class="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2 lg:gap-6">
+		{cards.map((card) => (
+			<article class="p-6 sm:p-8 bg-astro-dark-800/80 border border-astro-gray-500/50 rounded-2xl flex flex-col justify-between gap-6">
+				<div>
+					<div class="flex items-center justify-between gap-4">
+						<span class="font-heading text-4xl lg:text-5xl font-bold tracking-tight text-white tabular-nums">
+							{card.metric}
+						</span>
+						<span class="rounded-full border border-astro-gray-500/40 bg-astro-dark-900/70 px-3 py-1 text-xs font-mono text-astro-gray-200 whitespace-nowrap">
+							{card.tag}
+						</span>
+					</div>
+					<p class="mt-3 text-sm sm:text-base text-astro-gray-200 font-light leading-relaxed">
+						{card.summary}
+					</p>
+				</div>
+
+				<div class="space-y-3 pt-4 border-t border-astro-gray-500/25 text-xs">
+					{card.bars.map((bar) => (
+						<div>
+							<div class="flex items-center justify-between gap-2">
+								<span class={bar.highlight ? 'font-medium text-white' : 'text-astro-gray-300'}>
+									{bar.name}
+								</span>
+								<span
+									class:list={[
+										'font-mono tabular-nums',
+										bar.highlight ? 'font-semibold text-astro-purple-light' : 'text-astro-gray-300',
+									]}
+								>
+									{bar.value}
+								</span>
+							</div>
+							<div class="mt-1.5 h-1.5 w-full rounded-full bg-astro-dark-900/90 overflow-hidden">
+								<div
+									class:list={[
+										'h-full rounded-full',
+										bar.highlight ? 'bg-blue-purple-gradient' : 'bg-astro-gray-400/60',
+									]}
+									style={`width: ${bar.pct}%`}
+								></div>
+							</div>
+						</div>
+					))}
+				</div>
+			</article>
+		))}
+	</div>
+
+	<div class="mt-6">
+		<a href={`${base}benchmarks/`} class="link inline-flex items-center gap-2 text-sm sm:text-base text-astro-purple-light hover:text-white">
+			See full benchmark tables, methodology, and historical 100k-file results
+			<Icon name="ri/arrow-right-line" class="s-4" aria-hidden="true" />
+		</a>
+	</div>
+</section>

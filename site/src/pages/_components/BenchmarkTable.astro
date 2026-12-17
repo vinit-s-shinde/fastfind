@@ -1,0 +1,115 @@
+---
+import { barWidth, formatMb, formatMs, type BenchmarkRow } from '~/data/benchmarks';
+
+interface Props {
+	rows: BenchmarkRow[];
+	title: string;
+	description?: string;
+	footnote?: string;
+}
+
+const { rows, title, description, footnote } = Astro.props;
+const maxMedian = Math.max(...rows.map((row) => row.medianMs ?? 0), 1);
+const runCount = rows.find((row) => (row.runsMs?.length ?? 0) > 0)?.runsMs?.length ?? 0;
+const runLabel = runCount > 0 ? `${runCount} run${runCount === 1 ? '' : 's'}` : 'measured runs';
+---
+
+<section>
+	<div class="flex flex-wrap items-baseline justify-between gap-2 mb-4">
+		<div>
+			<h3 class="font-heading text-lg font-semibold text-white md:text-xl">{title}</h3>
+			{description && <p class="mt-1 max-w-3xl text-sm text-astro-gray-300">{description}</p>}
+		</div>
+		<span class="text-xs text-astro-gray-300">Lower is better · median of {runLabel}</span>
+	</div>
+
+	<div class="overflow-x-auto rounded-xl border border-astro-gray-500/60 bg-astro-dark-800/80">
+		<table class="w-full min-w-[780px] text-left text-sm">
+			<thead>
+				<tr class="border-b border-astro-gray-500/50 text-xs uppercase tracking-wider text-astro-gray-300">
+					<th scope="col" class="px-6 py-3.5 font-medium">Tool</th>
+					<th scope="col" class="px-6 py-3.5 font-medium">Mode</th>
+					<th scope="col" class="px-6 py-3.5 font-medium w-52">Relative time</th>
+					<th scope="col" class="px-6 py-3.5 text-right font-medium">Median</th>
+					<th scope="col" class="px-6 py-3.5 text-right font-medium">Peak memory</th>
+				</tr>
+			</thead>
+			<tbody class="divide-y divide-astro-gray-500/30">
+				{
+					rows.map((row) => {
+						const highlight = row.tool === 'fastfind';
+						const pct = barWidth(row.medianMs, maxMedian);
+						return (
+							<tr class={highlight ? 'bg-astro-purple/[0.06]' : ''}>
+								<td
+									class:list={[
+										'px-6 py-4 font-medium whitespace-nowrap align-top',
+										highlight ? 'text-white' : 'text-astro-gray-300',
+									]}
+								>
+									{row.tool}
+								</td>
+								<td class="px-6 py-4 align-top">
+									<code class="font-mono text-xs text-astro-gray-100">{row.mode}</code>
+									{row.note && (
+										<p class="mt-1 max-w-md text-[11px] leading-snug text-astro-gray-300">{row.note}</p>
+									)}
+								</td>
+								<td class="px-6 py-4 align-top">
+									<div class="h-2 w-full rounded-full bg-astro-dark-900/90 overflow-hidden">
+										<div
+											class:list={[
+												'h-full rounded-full',
+												highlight ? 'bg-blue-purple-gradient' : 'bg-astro-gray-400/60',
+											]}
+											style={`width: ${pct}%`}
+										></div>
+									</div>
+									<p
+										class:list={[
+											'mt-1.5 text-[11px] font-mono',
+											highlight ? 'text-astro-purple-light' : 'text-astro-gray-300',
+										]}
+									>
+										{row.relative ?? '—'}
+									</p>
+								</td>
+								<td class="px-6 py-4 text-right align-top whitespace-nowrap">
+									{row.ok === false ? (
+										<span class="inline-block rounded-full border border-astro-red/50 bg-astro-red/10 px-2.5 py-0.5 text-xs text-astro-red">
+											failed
+										</span>
+									) : (
+										<>
+											<span
+												class:list={[
+													'block font-mono tabular-nums',
+													highlight ? 'font-semibold text-white' : 'text-astro-gray-200',
+												]}
+											>
+												{formatMs(row.medianMs)}
+											</span>
+											<span class="mt-0.5 block text-[11px] text-astro-gray-300">
+												{formatMs(row.minMs)}–{formatMs(row.maxMs)}
+											</span>
+										</>
+									)}
+								</td>
+								<td
+									class:list={[
+										'px-6 py-4 text-right align-top font-mono tabular-nums whitespace-nowrap',
+										highlight ? 'text-white' : 'text-astro-gray-300',
+									]}
+								>
+									{formatMb(row.peakMemoryMb)}
+								</td>
+							</tr>
+						);
+					})
+				}
+			</tbody>
+		</table>
+	</div>
+
+	{footnote && <p class="mt-3 max-w-4xl text-xs leading-relaxed text-astro-gray-300">{footnote}</p>}
+</section>

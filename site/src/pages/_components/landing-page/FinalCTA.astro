@@ -1,0 +1,47 @@
+---
+import { Image } from 'astro:assets';
+import CodeBlock from '~/components/CodeBlock.astro';
+import Link from '../Link.astro';
+import bg from './_assets/final-cta.webp';
+
+const base = import.meta.env.BASE_URL.endsWith('/')
+	? import.meta.env.BASE_URL
+	: `${import.meta.env.BASE_URL}/`;
+
+const releasesUrl = 'https://github.com/vinit-s-shinde/fastfind/releases/latest';
+---
+
+<section class="mt-20 sm:mt-36 mx-auto w-full max-w-screen-xl px-4 sm:px-8">
+	<div class="relative overflow-clip rounded-2xl border border-astro-dark-100/20">
+		<Image
+			src={bg}
+			alt=""
+			width={1280}
+			loading="lazy"
+			decoding="async"
+			class="absolute inset-0 object-cover size-full -z-10 select-none bg-[#1a3e57]"
+		/>
+		<div class="landing-section h-full min-h-[24rem] gap-8 lg:gap-12 p-8 md:p-20 xl:min-h-[44rem] lg:p-40">
+			<div class="space-y-3">
+				<h2 class="text-balance text-xl md:text-2xl xl:text-4xl font-heading font-bold">
+					Put fastfind to work in <br /> your agent loop today
+				</h2>
+				<p class="text-sm md:text-base text-astro-gray-200 font-light">
+					One binary. No config files. Predictable output.
+				</p>
+			</div>
+
+			<div class="w-full max-w-xl flex flex-col gap-2">
+				<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+					<Link href={releasesUrl} class="primary w-full h-fit">
+						Download v1.0.0
+					</Link>
+					<Link href={`${base}docs/`} class="secondary w-full h-fit">
+						Read Docs
+					</Link>
+				</div>
+				<CodeBlock>cargo install --git https://github.com/vinit-s-shinde/fastfind</CodeBlock>
+			</div>
+		</div>
+	</div>
+</section>

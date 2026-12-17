@@ -1,0 +1,27 @@
+---
+import MainLayout from '~/layouts/MainLayout.astro';
+import Link from './_components/Link.astro';
+---
+
+<MainLayout title="Page not found" canonicalURL={null}>
+	<section class="grid-container relative overflow-hidden py-16 sm:py-24 md:py-28">
+		<div class="my-auto flex flex-col items-center justify-center gap-6 text-center">
+			<p class="code text-sm text-astro-gray-300">
+				$ fastfind -a "this-page" .
+			</p>
+			<h1 class="code text-5xl text-white sm:text-6xl md:text-7xl lg:text-8xl">404</h1>
+			<div class="space-y-2">
+				<p class="body-large text-2xl lg:text-3xl text-astro-gray-100">No matches found.</p>
+				<p class="body lg:body-large text-astro-gray-200">
+					We couldn’t find that page. Check the address or head back to the search results.
+				</p>
+			</div>
+			<div class="flex flex-wrap items-center justify-center gap-3">
+				<Link href="/" class="primary">Back home</Link>
+				<Link href="/docs/" class="secondary">Read Docs</Link>
+				<Link href="/benchmarks/" class="secondary">Benchmarks</Link>
+			</div>
+		</div>
+		<div class="bleed-full absolute inset-x-0 bottom-0 z-blur h-[50vw] translate-y-[60%] bg-blue-purple-gradient opacity-50 mask-radial-gradient"></div>
+	</section>
+</MainLayout>

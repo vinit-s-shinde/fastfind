@@ -1,0 +1,572 @@
+---
+import MainLayout from '~/layouts/MainLayout.astro';
+import BenchmarkTable from '../_components/BenchmarkTable.astro';
+import Link from '../_components/Link.astro';
+import {
+	barWidth,
+	benchmarksData as data,
+	fasterFactor,
+	formatCorpusSize,
+	formatDate,
+	formatInt,
+	formatMs,
+	legacyBenchmark,
+	measuredEnvironments,
+	pendingEnvironments,
+	rowById,
+	type MeasuredEnvironment,
+} from '~/data/benchmarks';
+
+const base = import.meta.env.BASE_URL.endsWith('/')
+	? import.meta.env.BASE_URL
+	: `${import.meta.env.BASE_URL}/`;
+
+const repo = 'https://github.com/vinit-s-shinde/fastfind';
+const workflowUrl = `${repo}/blob/main/.github/workflows/benchmark.yml`;
+const actionsUrl = `${repo}/actions/workflows/benchmark.yml`;
+const benchmarksMdUrl = `${repo}/blob/main/BENCHMARKS.md`;
+const harnessUrl = `${repo}/blob/main/benches/benchmark.py`;
+const jsonUrl = `${repo}/blob/main/site/src/data/benchmarks.json`;
+
+const corpus = data.corpus;
+const corpusSize = formatCorpusSize(corpus.totalBytes);
+const measuredLabels = measuredEnvironments.map((env) => env.label);
+const pendingLabels = pendingEnvironments.map((env) => env.label);
+const measuredPhrase = measuredLabels.length
+	? `measured on ${measuredLabels.join(', ')}`
+	: 'no platforms measured yet';
+const pendingPhrase = pendingLabels.length
+	? `, with ${pendingLabels.join(' and ')} pending CI`
+	: '';
+const metaDescription = `fastfind benchmarks: ${formatInt(corpus.totalFiles)} files (${corpusSize}) ${measuredPhrase} against native baselines${pendingPhrase}.`;
+
+const languageLabels: Record<string, string> = {
+	rust: 'Rust',
+	java: 'Java',
+	python: 'Python',
+	typescript: 'TypeScript',
+	javascript: 'JavaScript',
+	go: 'Go',
+	csharp: 'C#',
+	cpp: 'C++',
+};
+
+const languageRows = Object.entries(corpus.languages).map(([key, stats]) => ({
+	key,
+	label: languageLabels[key] ?? key,
+	files: stats.files,
+	lines: stats.lines,
+	bytes: stats.bytes,
+	bytesLabel: formatCorpusSize(stats.bytes),
+}));
+
+const corpusCards = [
+	{
+		count: formatInt(corpus.sourceFiles),
+		label: 'Source files',
+		detail: `${formatInt(corpus.sourceLines)} lines across ${languageRows.length} languages`,
+	},
+	{
+		count: formatInt(corpus.sourceLines),
+		label: 'Source lines',
+		detail: `${corpus.lineRange} lines per generated source file`,
+	},
+	{
+		count: formatInt(corpus.configFiles),
+		label: 'Config files',
+		detail: '50-line TOML, YAML, and JSON configs',
+	},
+	{
+		count: formatInt(corpus.ignoredFiles),
+		label: 'Ignored files',
+		detail: 'node_modules, target, and dist via .gitignore',
+	},
+	{
+		count: `${corpus.largeFiles} × ${corpus.largeFileSize}`,
+		label: 'Large files',
+		detail: 'Generated and minified; exercises memmap2',
+	},
+	{
+		count: formatInt(corpus.binaryFiles),
+		label: 'Binary blobs',
+		detail: 'NUL-byte detection and clean skipping',
+	},
+	{
+		count: formatInt(corpus.totalFiles),
+		label: 'Total files',
+		detail: `${corpusSize} total corpus size`,
+	},
+	{
+		count: formatInt(corpus.maxDepth),
+		label: 'Max directory depth',
+		detail: 'Deeply nested project trees',
+	},
+];
+
+const environmentMeta = (env: MeasuredEnvironment) => {
+	const parts: string[] = [];
+	if (env.environment.cpu) {
+		const cores = env.environment.cpuCount ? ` (${env.environment.cpuCount} logical cores)` : '';
+		parts.push(`${env.environment.cpu}${cores}`);
+	}
+	if (env.environment.rustc) parts.push(env.environment.rustc);
+	if (env.environment.fastfind) parts.push(env.environment.fastfind);
+	return parts.join(' · ');
+};
+
+const measuredViews = measuredEnvironments.map((env) => {
+	const ffStartup = rowById(env.startup, 'fastfind_version');
+	const pwshStartup = rowById(env.startup, 'pwsh_startup');
+	const powershellStartup = rowById(env.startup, 'powershell_startup');
+	const ffCount = rowById(env.search, 'ff_count_literal');
+	const findstr = rowById(env.search, 'findstr_literal');
+	const ffMap = rowById(env.map, 'ff_map_text');
+	const pwshDefs = rowById(env.map, 'pwsh_definitions');
+	const ffRead = rowById(env.read, 'ff_read_text');
+	const pwshRead = rowById(env.read, 'pwsh_read');
+
+	const highlights = [
+		{
+			label: 'Warm startup',
+			value: formatMs(ffStartup?.medianMs),
+			detail: `vs ${formatMs(pwshStartup?.medianMs)} pwsh and ${formatMs(powershellStartup?.medianMs)} Windows PowerShell`,
+		},
+		{
+			label: 'Count search',
+			value: formatMs(ffCount?.medianMs),
+			detail: `${fasterFactor(findstr?.medianMs, ffCount?.medianMs)} faster than findstr /S /N /C`,
+		},
+		{
+			label: 'Batch read',
+			value: formatMs(ffRead?.medianMs),
+			detail: `${fasterFactor(pwshRead?.medianMs, ffRead?.medianMs)} faster than PowerShell Get-Content`,
+		},
+		{
+			label: 'AST map',
+			value: formatMs(ffMap?.medianMs),
+			detail: `tree-sitter outline vs ${formatMs(pwshDefs?.medianMs)} PowerShell regex approximation`,
+		},
+	];
+
+	const startupRuns = env.startupRuns ?? env.startup[0]?.runsMs?.length;
+	const benchmarkRuns = env.runs ?? env.search[0]?.runsMs?.length;
+	const generatedAt = env.generatedAt ?? env.environment.generatedAt;
+
+	return { env, highlights, startupRuns, benchmarkRuns, generatedAt };
+});
+---
+
+<MainLayout
+	bgClass="bg-astro-dark-900"
+	title="Benchmarks"
+	description={metaDescription}
+	image={{ src: '/og/social.png', alt: 'fastfind Benchmarks' }}
+>
+	<div class="lg:py-18 grid-container relative py-12 sm:py-14 md:py-16 xl:py-20">
+		<div class="bleed-full bg-grid absolute inset-0"></div>
+		<div class="relative flex flex-col items-center gap-4 text-center">
+			<h1 class="heading-3 mx-auto max-w-screen-lg sm:heading-2 lg:heading-1">fastfind benchmarks</h1>
+			<p class="max-w-3xl text-base font-light text-astro-gray-200 md:text-lg">
+				End-to-end timings on a {corpusSize} mixed corpus — startup, search, map, and batch read
+				against the OS built-ins they replace.
+			</p>
+			<p class="max-w-2xl text-xs text-astro-gray-300">
+				Generated {formatDate(data.generatedAt)} · one JSON summary (<a
+					class="link-underline"
+					href={jsonUrl}
+					target="_blank"
+					rel="noopener noreferrer">site/src/data/benchmarks.json</a
+				>) drives this page and <a
+					class="link-underline"
+					href={benchmarksMdUrl}
+					target="_blank"
+					rel="noopener noreferrer">BENCHMARKS.md</a
+				>.
+			</p>
+		</div>
+	</div>
+
+	<div class="mx-auto w-full max-w-screen-xl px-4 sm:px-8 space-y-16 lg:space-y-20">
+		<section>
+			<div class="mb-5 flex flex-wrap items-baseline justify-between gap-2">
+				<h2 class="font-heading text-xl font-semibold text-white md:text-2xl">Test corpus</h2>
+				<p class="text-xs text-astro-gray-300">
+					<code class="font-mono">{corpus.name}</code>
+					· harness
+					<a class="link-underline" href={harnessUrl} target="_blank" rel="noopener noreferrer"
+						>benches/benchmark.py</a
+					>
+					· workflow
+					<a class="link-underline" href={workflowUrl} target="_blank" rel="noopener noreferrer"
+						>benchmark.yml</a
+					>
+				</p>
+			</div>
+
+			<div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+				{corpusCards.map((item) => (
+					<div class="rounded-xl border border-astro-gray-500/60 bg-astro-dark-800/80 p-5">
+						<p class="font-heading text-2xl sm:text-3xl font-bold text-white tabular-nums">
+							{item.count}
+						</p>
+						<p class="mt-1.5 text-sm font-medium text-astro-gray-100">{item.label}</p>
+						<p class="mt-1 text-xs text-astro-gray-300">{item.detail}</p>
+					</div>
+				))}
+			</div>
+
+			<div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-5">
+				<div class="lg:col-span-3 overflow-x-auto rounded-xl border border-astro-gray-500/60 bg-astro-dark-800/80">
+					<table class="w-full min-w-[520px] text-left text-sm">
+						<thead>
+							<tr class="border-b border-astro-gray-500/50 text-xs uppercase tracking-wider text-astro-gray-300">
+								<th scope="col" class="px-6 py-3.5 font-medium">Language</th>
+								<th scope="col" class="px-6 py-3.5 text-right font-medium">Files</th>
+								<th scope="col" class="px-6 py-3.5 text-right font-medium">Lines</th>
+								<th scope="col" class="px-6 py-3.5 text-right font-medium">Size</th>
+							</tr>
+						</thead>
+						<tbody class="divide-y divide-astro-gray-500/30">
+							{languageRows.map((language) => (
+								<tr>
+									<td class="px-6 py-3.5 font-medium text-white">{language.label}</td>
+									<td class="px-6 py-3.5 text-right font-mono tabular-nums text-astro-gray-200">
+										{formatInt(language.files)}
+									</td>
+									<td class="px-6 py-3.5 text-right font-mono tabular-nums text-astro-gray-200">
+										{formatInt(language.lines)}
+									</td>
+									<td class="px-6 py-3.5 text-right font-mono tabular-nums text-astro-gray-300">
+										{language.bytesLabel}
+									</td>
+								</tr>
+							))}
+						</tbody>
+					</table>
+				</div>
+
+				<div class="lg:col-span-2 rounded-xl border border-astro-gray-500/60 bg-astro-dark-800/80 p-6">
+					<h3 class="font-heading text-lg font-semibold text-white">What is inside</h3>
+					<p class="mt-2 text-sm leading-relaxed text-astro-gray-300">
+						The corpus mixes 50-line TOML/YAML/JSON configs, 500–5,000-line
+						Rust/Java/Python/TypeScript/JavaScript sources, 5 MB minified and generated files, deep
+						directory nesting, <code class="font-mono text-astro-gray-200">.gitignore</code>d
+						<code class="font-mono text-astro-gray-200">node_modules/</code>,
+						<code class="font-mono text-astro-gray-200">target/</code>, and
+						<code class="font-mono text-astro-gray-200">dist/</code> trees, and binary
+						<code class="font-mono text-astro-gray-200">.dat</code> blobs.
+					</p>
+					<p class="mt-3 text-sm leading-relaxed text-astro-gray-300">
+						Ignored files also contain the search token, so an ignore-aware tool must skip them to
+						produce the correct result. Every run regenerates the corpus deterministically from
+						<code class="font-mono text-astro-gray-200">benches/benchmark.py</code>.
+					</p>
+				</div>
+			</div>
+		</section>
+
+		{measuredViews.map(({ env, highlights, startupRuns, benchmarkRuns, generatedAt }) => (
+			<section class="space-y-10">
+				<div class="flex flex-wrap items-end justify-between gap-4 border-b border-astro-gray-500/30 pb-5">
+					<div>
+						<p class="font-mono text-xs uppercase tracking-wider text-astro-purple-light">
+							Measured · {env.runner}
+						</p>
+						<h2 class="mt-1 font-heading text-2xl font-semibold text-white md:text-3xl">
+							{env.label}
+						</h2>
+						<p class="mt-2 text-sm text-astro-gray-300">{environmentMeta(env)}</p>
+						<p class="mt-1 text-xs text-astro-gray-300">
+							Median of {startupRuns ?? '—'} startup runs and {benchmarkRuns ?? '—'} search/map/read
+							runs · measured {formatDate(generatedAt)}
+							{env.environment.runUrl && (
+								<>
+									{' · '}
+									<a
+										class="link-underline"
+										href={env.environment.runUrl}
+										target="_blank"
+										rel="noopener noreferrer"
+									>
+										workflow run
+									</a>
+								</>
+							)}
+							{env.environment.commit && (
+								<> · commit <code class="font-mono">{env.environment.commit.slice(0, 12)}</code></>
+							)}
+						</p>
+					</div>
+					<span class="inline-flex items-center gap-1.5 rounded-full border border-astro-green/40 bg-astro-green/10 px-3 py-1 text-xs font-mono text-astro-green">
+						<span class="h-1.5 w-1.5 rounded-full bg-astro-green"></span>
+						Measured
+					</span>
+				</div>
+
+				<div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+					{highlights.map((item) => (
+						<div class="rounded-xl border border-astro-purple/30 bg-astro-purple/[0.06] p-4 sm:p-5">
+							<p class="text-xs uppercase tracking-wider text-astro-gray-300">{item.label}</p>
+							<p class="mt-1 font-heading text-2xl font-bold text-white tabular-nums">
+								{item.value}
+							</p>
+							<p class="mt-1 text-[11px] leading-snug text-astro-gray-300">{item.detail}</p>
+						</div>
+					))}
+				</div>
+
+				<BenchmarkTable
+					title="Startup and memory"
+					description="Warm invocations of fastfind --version against the host shells. Peak memory is the OS-reported peak working set."
+					rows={env.startup}
+					footnote="One warmup run is discarded before timing. Shell baselines include the shell process itself."
+				/>
+
+				<BenchmarkTable
+					title="Search"
+					description="Count, agent-mode, extension-filtered, regex, and --no-ignore scans against findstr and PowerShell Select-String."
+					rows={env.search}
+					footnote="fastfind rows respect .gitignore unless --no-ignore is shown. OS built-ins are not ignore-aware, so their timings include node_modules/, target/, and dist/. Agent mode (-a) stops at the default 100-result cap and is an early-exit workload, not identical work to a full count."
+				/>
+
+				<BenchmarkTable
+					title="Map"
+					description="Tree-sitter structural outline (text and JSON) compared with line-oriented regex definition scans."
+					rows={env.map}
+					footnote="map output is capped at 300 lines/symbols. The findstr and PowerShell baselines find definition-like lines with regexes; they do not parse an AST, strip function bodies, or emit signatures."
+				/>
+
+				<BenchmarkTable
+					title="Read"
+					description="Twelve files and inclusive 1-indexed line slices in one invocation versus a PowerShell pipeline."
+					rows={env.read}
+					footnote="Each baseline run uses one shell process with one Get-Content / Select-Object pass per target. fastfind memory-maps each target and emits only the requested lines."
+				/>
+			</section>
+		))}
+
+		{pendingEnvironments.length > 0 && (
+			<section>
+				<div class="mb-5 flex flex-wrap items-baseline justify-between gap-2">
+					<h2 class="font-heading text-xl font-semibold text-white md:text-2xl">
+						Pending runners
+					</h2>
+					<a
+						class="link-underline text-xs text-astro-gray-300"
+						href={actionsUrl}
+						target="_blank"
+						rel="noopener noreferrer"
+					>
+						View workflow runs
+					</a>
+				</div>
+				<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+					{pendingEnvironments.map((env) => (
+						<article class="rounded-xl border border-dashed border-astro-gray-500/60 bg-astro-dark-800/60 p-6">
+							<div class="flex flex-wrap items-center justify-between gap-3">
+								<h3 class="font-heading text-lg font-semibold text-white">{env.label}</h3>
+								<span class="inline-block rounded-full border border-astro-orange/40 bg-astro-orange/10 px-2.5 py-0.5 text-xs font-medium text-astro-orange">
+									Pending CI
+								</span>
+							</div>
+							<p class="mt-2 text-sm text-astro-gray-300">
+								Runner: <code class="font-mono text-astro-gray-100">{env.runner}</code>
+							</p>
+							<p class="mt-2 text-sm leading-relaxed text-astro-gray-300">
+								The Cross-Platform Benchmarks workflow measures this operating system against its
+								native baselines and uploads <code class="font-mono text-astro-gray-200">bench-results/{env.os}.json</code>.
+								Merged results are auto-committed after the workflow run and appear here and in BENCHMARKS.md.
+							</p>
+						</article>
+					))}
+				</div>
+			</section>
+		)}
+
+		<section>
+			<div class="mb-5">
+				<h2 class="font-heading text-xl font-semibold text-white md:text-2xl">Methodology</h2>
+				<p class="mt-1 max-w-3xl text-sm text-astro-gray-300">
+					How the numbers are produced, and what they do and do not compare.
+				</p>
+			</div>
+			<div class="rounded-xl border border-astro-gray-500/60 bg-astro-dark-800/80 p-6">
+				<ul class="space-y-2.5 text-sm leading-relaxed text-astro-gray-200">
+					<li>
+						<strong class="font-medium text-white">Warm startup:</strong> one warmup run, then ten runs;
+						the median wall-clock time is reported.
+					</li>
+					<li>
+						<strong class="font-medium text-white">Search, map, read:</strong> one warmup run, then the
+						configured number of runs (three by default); the median is reported with min–max spread.
+					</li>
+					<li>
+						<strong class="font-medium text-white">Peak memory:</strong>
+						<code class="font-mono text-xs">PeakWorkingSetSize</code> on Windows and
+						<code class="font-mono text-xs">ru_maxrss</code> from <code class="font-mono text-xs">wait4</code>
+						on macOS/Linux. Values are per measured process; shell baselines include the shell process.
+					</li>
+					<li>
+						<strong class="font-medium text-white">End-to-end commands:</strong> every row includes
+						process startup, traversal, matching, and output formatting. Output is discarded to
+						<code class="font-mono text-xs">NUL</code> or <code class="font-mono text-xs">/dev/null</code>
+						so terminal rendering does not dominate.
+					</li>
+					<li>
+						<strong class="font-medium text-white">OS built-ins are not ignore-aware:</strong>
+						<code class="font-mono text-xs">findstr</code>,
+						<code class="font-mono text-xs">Select-String</code>, and
+						<code class="font-mono text-xs">grep -r</code> scan
+						<code class="font-mono text-xs">node_modules/</code>,
+						<code class="font-mono text-xs">target/</code>, and
+						<code class="font-mono text-xs">dist/</code> too. The
+						<code class="font-mono text-xs">fastfind --no-ignore</code> row shows the same file set for a
+						like-for-like throughput comparison.
+					</li>
+					<li>
+						<strong class="font-medium text-white">Agent mode is an early exit:</strong>
+						<code class="font-mono text-xs">-a</code> stops at 100 results by default, so its time is
+						not directly comparable to a full-corpus count.
+					</li>
+					<li>
+						<strong class="font-medium text-white">Runners vary:</strong> hardware and runner load
+						change between machines; GitHub-hosted runners also share hosts. Treat small differences as
+						noise and compare orders of magnitude, not single-digit percentages.
+					</li>
+				</ul>
+			</div>
+		</section>
+
+		{legacyBenchmark && (
+			<section>
+				<div class="mb-5">
+					<span class="inline-block rounded-full border border-astro-orange/40 bg-astro-orange/10 px-2.5 py-0.5 text-xs font-medium text-astro-orange">
+						Historical · not comparable
+					</span>
+					<h2 class="mt-3 font-heading text-xl font-semibold text-white md:text-2xl">
+						Previous 100,000-file benchmark
+					</h2>
+					<p class="mt-2 max-w-4xl text-sm leading-relaxed text-astro-gray-300">
+						{legacyBenchmark.label} — kept for historical comparison. This run used a different
+						corpus ({legacyBenchmark.corpus}) and older measurement methodology, so its numbers are
+						<strong class="font-medium text-astro-gray-100">not comparable</strong> with the mixed-corpus
+						tables above.
+					</p>
+					{legacyBenchmark.runUrl && (
+						<p class="mt-2 text-xs text-astro-gray-300">
+							Workflow run:
+							<a
+								class="link-underline"
+								href={legacyBenchmark.runUrl}
+								target="_blank"
+								rel="noopener noreferrer"
+							>
+								{legacyBenchmark.runUrl}
+							</a>
+						</p>
+					)}
+				</div>
+				<div class="space-y-6">
+					{legacyBenchmark.environments.map((env) => (
+						<div>
+							<h3 class="mb-2 font-heading text-base font-semibold text-astro-gray-100">
+								{env.label}
+							</h3>
+							<div class="overflow-x-auto rounded-xl border border-astro-gray-500/50 bg-astro-dark-800/60">
+								<table class="w-full min-w-[680px] text-left text-sm">
+									<thead>
+										<tr class="border-b border-astro-gray-500/40 text-xs uppercase tracking-wider text-astro-gray-300">
+											<th scope="col" class="px-6 py-3 font-medium">Tool</th>
+											<th scope="col" class="px-6 py-3 font-medium">Mode</th>
+											<th scope="col" class="px-6 py-3 text-right font-medium">Time</th>
+											<th scope="col" class="px-6 py-3 text-right font-medium">Comparison</th>
+										</tr>
+									</thead>
+									<tbody class="divide-y divide-astro-gray-500/25">
+										{env.rows.map((row) => (
+											<tr>
+												<td
+													class:list={[
+														'px-6 py-3.5 font-medium whitespace-nowrap',
+														row.tool === 'fastfind' ? 'text-astro-gray-100' : 'text-astro-gray-300',
+													]}
+												>
+													{row.tool}
+												</td>
+												<td class="px-6 py-3.5 font-mono text-xs text-astro-gray-300 whitespace-nowrap">
+													{row.mode}
+												</td>
+												<td class="px-6 py-3.5 text-right font-mono tabular-nums text-astro-gray-200 whitespace-nowrap">
+													{row.time}
+												</td>
+												<td class="px-6 py-3.5 text-right text-xs text-astro-gray-300 whitespace-nowrap">
+													{row.comparison}
+												</td>
+											</tr>
+										))}
+									</tbody>
+								</table>
+							</div>
+						</div>
+					))}
+				</div>
+			</section>
+		)}
+
+		<section>
+			<div class="mb-5">
+				<h2 class="font-heading text-xl font-semibold text-white md:text-2xl">Reproduce locally</h2>
+				<p class="mt-1 max-w-3xl text-sm text-astro-gray-300">
+					Generate the same corpus, benchmark your machine, and inspect per-run medians and memory use.
+					The manual GitHub Actions workflow runs the harness one OS at a time on fresh
+					<code class="font-mono text-xs">windows-latest</code>,
+					<code class="font-mono text-xs">macos-latest</code>, and
+					<code class="font-mono text-xs">ubuntu-latest</code> runners, then merges the results and
+					auto-commits BENCHMARKS.md and the site JSON.
+				</p>
+			</div>
+
+			<div class="rounded-xl border border-astro-gray-500/60 bg-astro-dark-800/80 p-6">
+				<pre class="overflow-x-auto rounded-lg border border-astro-gray-500/40 bg-astro-dark-900/90 p-4 font-mono text-xs leading-relaxed text-astro-gray-200"><code>{`cargo build --release
+
+# Windows (use python3 on macOS and Linux)
+python benches/benchmark.py run --binary target/release/fastfind
+python benches/benchmark.py run --binary target/release/fastfind --quick
+
+# Merge per-OS JSON and regenerate BENCHMARKS.md + site/src/data/benchmarks.json
+python benches/benchmark.py merge --input-dir bench-results`}</code></pre>
+				<p class="mt-3 text-xs text-astro-gray-300">
+					Results are written to <code class="font-mono">bench-results/&lt;os&gt;.json</code> and
+					<code class="font-mono">bench-results/&lt;os&gt;.md</code>. See
+					<a class="link-underline" href={harnessUrl} target="_blank" rel="noopener noreferrer"
+						>benches/benchmark.py</a
+					>
+					for every option, including <code class="font-mono">--runs</code>,
+					<code class="font-mono">--startup-runs</code>, and <code class="font-mono">--source-files-per-language</code>.
+				</p>
+			</div>
+		</section>
+
+		<section class="rounded-xl border border-astro-gray-500/60 bg-astro-dark-800/80 p-6 flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+			<div>
+				<h2 class="font-heading text-lg font-semibold text-white">Put the toolkit to work</h2>
+				<p class="mt-1 max-w-xl text-sm text-astro-gray-300">
+					Learn the five commands, complete flag tables, JSONL schemas, and copy-paste agent workflows.
+				</p>
+			</div>
+			<div class="flex flex-wrap items-center gap-3 shrink-0">
+				<Link href={`${base}docs/`} class="primary">Read Docs</Link>
+				<Link href={`${base}releases/`} class="secondary">Releases</Link>
+				<Link href={actionsUrl} class="secondary">Workflow runs</Link>
+			</div>
+		</section>
+	</div>
+
+	<div class="h-20 sm:h-28"></div>
+</MainLayout>
+
+<style>
+	.bg-grid {
+		mask-image: linear-gradient(to bottom, white 0%, white 33%, transparent 90%);
+	}
+</style>

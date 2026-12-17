@@ -1,0 +1,224 @@
+---
+export type Image = {
+	src: string;
+	alt: string;
+};
+export type SEOMetadata = {
+	name: string;
+	title: string;
+	description: string;
+	keywords?: string | string[];
+	image: Image;
+	canonicalURL?: URL | string | null;
+	locale?: string;
+};
+export type OpenGraph = Partial<SEOMetadata> & {
+	type?: string;
+};
+export type Twitter = Partial<SEOMetadata> & {
+	card?: 'summary' | 'summary_large_image';
+};
+export type Props = SEOMetadata & {
+	og?: OpenGraph;
+	twitter?: Twitter;
+	structuredData?: Record<string, unknown> | Record<string, unknown>[];
+};
+const {
+	name,
+	title,
+	description,
+	keywords,
+	image,
+	locale = 'en_US',
+	canonicalURL = new URL(Astro.url.pathname, Astro.site),
+	structuredData,
+} = Astro.props;
+
+const og = {
+	name,
+	title,
+	description,
+	canonicalURL,
+	image,
+	locale,
+	type: 'website',
+	...Astro.props.og,
+} satisfies OpenGraph;
+
+const twitter = {
+	name,
+	title,
+	description,
+	canonicalURL,
+	image,
+	locale,
+	card: 'summary_large_image',
+	...Astro.props.twitter,
+} satisfies Twitter;
+
+/**
+ * Enforce canonical URL formatting across the site.
+ */
+function formatCanonicalURL(url: string | URL) {
+	const path = url.toString();
+	const hasQueryParams = path.includes('?');
+	if (hasQueryParams) {
+		return path.replace(/\/?$/, '');
+	}
+	return path.replace(/\/?$/, '/');
+}
+
+const formattedCanonical = canonicalURL ? formatCanonicalURL(canonicalURL) : '';
+const homeUrl = new URL('/', Astro.site || 'https://fastfind.netlify.app/').href;
+const websiteId = `${homeUrl}#website`;
+const orgId = `${homeUrl}#organization`;
+const webpageId = `${formattedCanonical}#webpage`;
+const repoUrl = 'https://github.com/vinit-s-shinde/fastfind';
+const licenseUrl = `${repoUrl}/blob/main/LICENSE`;
+
+// Clean text for meta & JSON-LD
+const cleanText = (val: string) => val.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+const cleanTitle = cleanText(title);
+const cleanDesc = cleanText(description);
+const defaultKeywords = [
+	'fastfind',
+	'fastfind CLI',
+	'Rust code search',
+	'code search for AI agents',
+	'multi-core code search',
+	'agent-first CLI',
+	'tree-sitter code map',
+	'batch file reader',
+	'atomic code edit',
+	'error condenser',
+];
+const keywordList = Array.isArray(keywords)
+	? keywords
+	: keywords
+		? keywords.split(',').map((k) => k.trim()).filter(Boolean)
+		: defaultKeywords;
+const keywordsContent = keywordList.join(', ');
+
+// Schema.org WebSite, SoftwareApplication, Organization & WebPage Graph for Rich Snippets & GEO LLMs
+const globalSchemaGraph: Record<string, unknown>[] = [
+	{
+		'@type': 'WebSite',
+		'@id': websiteId,
+		url: homeUrl,
+		name: name || 'fastfind',
+		alternateName: ['fastfind CLI', 'fastfind Rust search'],
+		description:
+			'fastfind is a multi-core Rust CLI for instant code search, AST mapping, batch reading, atomic editing, and error condensing.',
+		keywords: keywordsContent,
+		inLanguage: 'en-US',
+		publisher: { '@id': orgId },
+	},
+	{
+		'@type': 'SoftwareApplication',
+		'@id': `${homeUrl}#software`,
+		name: 'fastfind',
+		alternateName: ['fastfind CLI', 'fastfind Rust search'],
+		applicationCategory: 'DeveloperApplication',
+		applicationSubCategory: 'Code Search & AI Agent Toolkit',
+		operatingSystem: 'Windows, macOS, Linux',
+		programmingLanguage: ['Rust'],
+		runtimePlatform: ['Windows', 'macOS', 'Linux'],
+		softwareVersion: '1.0.0',
+		codeRepository: repoUrl,
+		license: licenseUrl,
+		offers: {
+			'@type': 'Offer',
+			price: '0',
+			priceCurrency: 'USD',
+		},
+		description:
+			'Multi-core Rust CLI and 5-in-1 AI coding toolkit: agent-first search, tree-sitter structure maps, batch line reading, atomic validated edits, and deduplicated error output.',
+		keywords: keywordsContent,
+		url: homeUrl,
+		author: { '@id': orgId },
+	},
+	{
+		'@type': 'Organization',
+		'@id': orgId,
+		name: 'fastfind contributors',
+		alternateName: ['fastfind'],
+		url: homeUrl,
+		logo: {
+			'@type': 'ImageObject',
+			url: `${homeUrl}fastfind-gradient-full.svg`,
+		},
+		description:
+			'Open-source contributors behind fastfind, a multi-core Rust code search CLI and AI agent toolkit.',
+		founder: {
+			'@type': 'Person',
+			name: 'Vinit Shinde',
+		},
+		knowsAbout: [
+			'Rust',
+			'Code Search',
+			'Developer Tooling',
+			'Tree-sitter',
+			'AI Coding Agents',
+			'Command-Line Interfaces',
+		],
+		sameAs: [repoUrl],
+	},
+	{
+		'@type': 'WebPage',
+		'@id': webpageId,
+		url: formattedCanonical,
+		name: cleanTitle,
+		description: cleanDesc,
+		isPartOf: { '@id': websiteId },
+		about: { '@id': `${homeUrl}#software` },
+		inLanguage: 'en-US',
+		primaryImageOfPage: {
+			'@type': 'ImageObject',
+			url: image?.src,
+		},
+	},
+];
+
+const customStructuredData: Record<string, unknown>[] = structuredData
+	? (Array.isArray(structuredData) ? structuredData : [structuredData])
+	: [];
+
+const jsonLd = JSON.stringify({
+	'@context': 'https://schema.org',
+	'@graph': [...globalSchemaGraph, ...customStructuredData],
+}).replace(/</g, '\\u003c');
+---
+
+{/* Page Metadata */}
+{formattedCanonical && <link rel="canonical" href={formattedCanonical} />}
+<meta name="description" content={cleanDesc} />
+<meta name="keywords" content={keywordsContent} />
+<meta name="author" content="fastfind contributors" />
+<meta name="application-name" content="fastfind" />
+
+{/* OpenGraph Tags */}
+<meta property="og:title" content={og.title} />
+<meta property="og:type" content={og.type} />
+{og.canonicalURL && <meta property="og:url" content={formatCanonicalURL(og.canonicalURL)} />}
+<meta property="og:locale" content={og.locale} />
+<meta property="og:description" content={og.description} />
+<meta property="og:site_name" content={og.name} />
+{og.image && <meta property="og:image" content={og.image.src} />}
+{og.image && <meta property="og:image:alt" content={og.image.alt} />}
+
+{/* Twitter Tags */}
+{twitter.card && <meta name="twitter:card" content={twitter.card} />}
+{twitter.handle && <meta name="twitter:site" content={twitter.handle} />}
+<meta name="twitter:title" content={twitter.title} />
+<meta name="twitter:description" content={twitter.description} />
+{twitter.image && <meta name="twitter:image" content={twitter.image.src} />}
+{twitter.image && <meta name="twitter:image:alt" content={twitter.image.alt} />}
+
+{/*
+	Robots meta tag for Google Search & AI Discoverability.
+	Enables large image previews, full snippets, and video previews.
+*/}
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+
+{/* Structured Data (JSON-LD) for Search Engine Rich Snippets & Generative Search Engines */}
+<script type="application/ld+json" is:inline set:html={jsonLd} />

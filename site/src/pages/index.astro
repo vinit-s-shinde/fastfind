@@ -1,0 +1,22 @@
+---
+import MainLayout from '~/layouts/MainLayout.astro';
+import Features from './_components/landing-page/Features.astro';
+import FinalCTA from './_components/landing-page/FinalCTA.astro';
+import Hero from './_components/landing-page/Hero.astro';
+import Intro from './_components/landing-page/Intro.astro';
+import StatsFeature from '~/components/StatsFeature.astro';
+---
+
+<MainLayout
+	bgClass="bg-astro-dark-900"
+	rawTitle="fastfind | Sub-second code search for AI & devs"
+	description="fastfind is a multi-core Rust CLI and 5-in-1 AI coding toolkit (search, map, read, edit, err) built for measured ~9 ms warm startup, 6.4–23.6 MB search peak RAM, and zero context bloat."
+	image={{ src: '/og/social.png', alt: 'fastfind - Sub-second code search for AI & devs' }}
+>
+	<Hero />
+	<Intro />
+	<StatsFeature />
+	<Features />
+	<FinalCTA />
+	<div class="h-20 sm:h-36"></div>
+</MainLayout>

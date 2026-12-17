@@ -1,0 +1,302 @@
+---
+import AstroLogo from '../AstroLogo.astro';
+import SiteSearch from '../SiteSearch.astro';
+
+const base = import.meta.env.BASE_URL.endsWith('/')
+	? import.meta.env.BASE_URL
+	: `${import.meta.env.BASE_URL}/`;
+
+const githubUrl = 'https://github.com/vinit-s-shinde/fastfind';
+const releasesUrl = `${githubUrl}/releases/tag/v1.0.0`;
+const links = [
+	{ href: `${base}docs/`, label: 'Docs' },
+	{ href: `${base}benchmarks/`, label: 'Benchmarks' },
+	{ href: `${base}releases/`, label: 'Releases' },
+];
+---
+
+<div class="fastfind-sl-header-shell">
+	<nav aria-label="Primary" class="fastfind-sl-container">
+		<div class="fastfind-sl-nav-inner">
+			<div class="fastfind-sl-left">
+				<a href={base} data-astro-prefetch title="fastfind Home" class="fastfind-sl-logo">
+					<span class="sr-only">fastfind logo</span>
+					<AstroLogo aria-hidden="true" />
+				</a>
+
+				<div class="fastfind-sl-links">
+					{links.map((link) => (
+						<a href={link.href} data-astro-prefetch>
+							{link.label}
+						</a>
+					))}
+					<a
+						href={githubUrl}
+						target="_blank"
+						rel="noopener noreferrer"
+						class="fastfind-sl-github-link"
+					>
+						<svg
+							width="20"
+							height="20"
+							viewBox="0 0 24 24"
+							fill="currentColor"
+							aria-hidden="true"
+						>
+							<path
+								d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"
+							></path>
+						</svg>
+						<span>GitHub</span>
+					</a>
+				</div>
+			</div>
+
+			<div class="fastfind-sl-right">
+				<SiteSearch />
+				<button
+					type="button"
+					class="fastfind-sl-hamburger"
+					aria-label="Show Menu"
+					aria-expanded="false"
+					data-fastfind-sl-menu-btn
+				>
+					<svg
+						width="24"
+						height="24"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						aria-hidden="true"
+					>
+						<line x1="3" y1="6" x2="21" y2="6" />
+						<line x1="3" y1="12" x2="21" y2="12" />
+						<line x1="3" y1="18" x2="21" y2="18" />
+					</svg>
+				</button>
+			</div>
+		</div>
+	</nav>
+
+	<div class="fastfind-sl-drawer" data-fastfind-sl-drawer hidden>
+		<nav aria-label="Mobile Primary" class="fastfind-sl-drawer-nav">
+			<a href={`${base}docs/`} data-astro-prefetch>Docs</a>
+			<a href={`${base}benchmarks/`} data-astro-prefetch>Benchmarks</a>
+			<a href={`${base}releases/`} data-astro-prefetch>Releases</a>
+			<a href={releasesUrl} target="_blank" rel="noopener noreferrer">Releases (v1.0.0)</a>
+			<a href={githubUrl} target="_blank" rel="noopener noreferrer">GitHub</a>
+		</nav>
+	</div>
+</div>
+
+<script>
+	function initSlNavDrawer() {
+		const btn = document.querySelector('[data-fastfind-sl-menu-btn]');
+		const drawer = document.querySelector('[data-fastfind-sl-drawer]') as HTMLElement | null;
+		if (!btn || !drawer || btn.hasAttribute('data-initialized')) return;
+		btn.setAttribute('data-initialized', 'true');
+
+		btn.addEventListener('click', () => {
+			const open = drawer.hasAttribute('hidden');
+			if (open) {
+				drawer.removeAttribute('hidden');
+				btn.setAttribute('aria-expanded', 'true');
+			} else {
+				drawer.setAttribute('hidden', '');
+				btn.setAttribute('aria-expanded', 'false');
+			}
+		});
+	}
+
+	initSlNavDrawer();
+	document.addEventListener('astro:after-swap', initSlNavDrawer);
+</script>
+
+<style>
+	.fastfind-sl-header-shell {
+		position: relative;
+		width: 100%;
+		height: 5rem;
+		background-color: #0d0f14;
+		display: flex;
+		align-items: center;
+		box-sizing: border-box;
+		box-shadow:
+			0 1px 3px 0 rgb(0 0 0 / 0.1),
+			0 1px 2px -1px rgb(0 0 0 / 0.1);
+	}
+
+	.fastfind-sl-container {
+		box-sizing: border-box;
+		width: 100%;
+		height: 5rem;
+		max-width: 1280px;
+		margin-inline: auto;
+		padding-inline: 1rem;
+		display: flex;
+		align-items: center;
+	}
+
+	@media (min-width: 768px) {
+		.fastfind-sl-container {
+			padding-inline: 2rem;
+		}
+	}
+
+	.fastfind-sl-nav-inner {
+		width: 100%;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		font-family:
+			ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+			'Helvetica Neue', Arial, sans-serif;
+	}
+
+	.fastfind-sl-left {
+		display: flex;
+		align-items: center;
+		gap: 2.5rem;
+	}
+
+	.fastfind-sl-logo {
+		display: inline-flex;
+		align-items: center;
+		line-height: 1;
+		flex-shrink: 0;
+		text-decoration: none;
+	}
+
+	.fastfind-sl-logo :global(div) {
+		display: inline-flex;
+		align-items: center;
+		line-height: 1;
+	}
+
+	.fastfind-sl-logo :global(img) {
+		height: 44px;
+		width: auto;
+		display: block;
+		margin-block: -4px;
+	}
+
+	.fastfind-sl-links {
+		display: none;
+		align-items: center;
+		gap: 2rem;
+		font-size: 16px;
+		line-height: 24px;
+	}
+
+	@media (min-width: 1024px) {
+		.fastfind-sl-links {
+			display: flex;
+		}
+	}
+
+	.fastfind-sl-links a {
+		color: #bfc1c9;
+		font-size: 16px;
+		font-weight: 300;
+		line-height: 24px;
+		text-decoration: none;
+		white-space: nowrap;
+		transition: color 300ms cubic-bezier(0, 0, 0.2, 1);
+	}
+
+	.fastfind-sl-links a:hover {
+		color: #ffffff;
+	}
+
+	.fastfind-sl-github-link {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+	}
+
+	.fastfind-sl-right {
+		display: flex;
+		align-items: center;
+		gap: 1.25rem;
+		flex-shrink: 0;
+	}
+
+	.fastfind-sl-hamburger {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		background: transparent;
+		border: none;
+		padding: 0;
+		color: #bfc1c9;
+		cursor: pointer;
+		transition: color 200ms ease;
+	}
+
+	.fastfind-sl-hamburger:hover {
+		color: #ffffff;
+	}
+
+	@media (min-width: 1024px) {
+		.fastfind-sl-hamburger {
+			display: none;
+		}
+	}
+
+	.fastfind-sl-drawer {
+		position: fixed;
+		top: 5rem;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		background-color: #0d0f14;
+		border-top: 1px solid #343841;
+		z-index: 50;
+		overflow-y: auto;
+		transform: translateX(-1rem);
+		opacity: 0;
+		pointer-events: none;
+		transition:
+			transform 200ms ease,
+			opacity 200ms ease;
+	}
+
+	.fastfind-sl-drawer:not([hidden]) {
+		display: block;
+		transform: translateX(0);
+		opacity: 1;
+		pointer-events: auto;
+	}
+
+	@media (min-width: 1024px) {
+		.fastfind-sl-drawer {
+			display: none !important;
+		}
+	}
+
+	.fastfind-sl-drawer-nav {
+		display: flex;
+		flex-direction: column;
+		padding-bottom: 3rem;
+		text-align: left;
+		font-size: 1.25rem;
+		line-height: 1.75rem;
+		font-weight: 300;
+	}
+
+	.fastfind-sl-drawer-nav a {
+		padding: 1.5rem;
+		color: #bfc1c9;
+		text-decoration: none;
+		border-bottom: 1px solid #343841;
+		transition: color 300ms ease-out;
+	}
+
+	.fastfind-sl-drawer-nav a:hover {
+		color: #ffffff;
+	}
+</style>

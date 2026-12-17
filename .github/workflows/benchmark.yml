@@ -1,142 +1,38 @@
-name: Head-to-Head Benchmark
+name: Cross-Platform Benchmarks
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main, master]
-    paths:
-      - "benches/**"
-      - ".github/workflows/benchmark.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cross-platform-benchmarks
+  cancel-in-progress: false
 
 jobs:
-  benchmark-windows:
-    runs-on: windows-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v6
+  benchmark:
+    name: Benchmark (${{ matrix.label }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - os: windows-latest
+            label: windows
+            python: python
+            binary: target/release/fastfind.exe
+          - os: macos-latest
+            label: macos
+            python: python3
+            binary: target/release/fastfind
+          - os: ubuntu-latest
+            label: linux
+            python: python3
+            binary: target/release/fastfind
 
-      - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: x86_64-pc-windows-msvc
-
-      - name: Cache Cargo dependencies
-        uses: actions/cache@v6
-        with:
-          path: |
-            ~/.cargo/bin/
-            ~/.cargo/registry/index/
-            ~/.cargo/registry/cache/
-            ~/.cargo/git/db/
-            target/
-          key: ${{ runner.os }}-bench-cargo-${{ hashFiles('**/Cargo.toml') }}
-
-      - name: Build release binary
-        run: cargo build --release --target x86_64-pc-windows-msvc
-
-      - name: Generate 100,000-file complex benchmark corpus
-        shell: pwsh
-        run: |
-          $benchDir = Join-Path $env:RUNNER_TEMP "bench_repo_xl"
-          if (Test-Path $benchDir) { Remove-Item $benchDir -Recurse -Force }
-          New-Item -ItemType Directory -Path $benchDir | Out-Null
-
-          @'
-          import concurrent.futures, os, sys
-
-          root = sys.argv[1]
-          with open(os.path.join(root, ".gitignore"), "w") as f:
-              f.write("node_modules/\ntarget/\ndist/\n*.bin\n")
-
-          exts = [".rs", ".java", ".py", ".ts"]
-          src_lines = "\n".join(
-              f"pub async fn handler_{l}(req: Request) -> Result<(), Error> {{ /* TARGET_TOKEN_{l % 10} */ Ok(()) }}"
-              if l % 60 == 0
-              else f"let computed_value_{l} = transform_payload(input_{l}, {l});"
-              for l in range(200)
-          ) + "\n"
-          noise_lines = "var TARGET_TOKEN_0 = require('./chunk'); // generated bundle noise\n" * 200
-
-          def build_shard(m):
-              for s in range(10):
-                  sub = os.path.join(root, "src", f"pkg_{m}", f"mod_{s}")
-                  os.makedirs(sub, exist_ok=True)
-                  for f_idx in range(125):
-                      ext = exts[(m + s + f_idx) % 4]
-                      with open(os.path.join(sub, f"service_{f_idx}{ext}"), "w") as fp:
-                          fp.write(src_lines)
-                  ig = os.path.join(root, "node_modules", f"pkg_{m}", f"dist_{s}")
-                  os.makedirs(ig, exist_ok=True)
-                  for f_idx in range(125):
-                      with open(os.path.join(ig, f"bundle_{f_idx}.js"), "w") as fp:
-                          fp.write(noise_lines)
-
-          # 40 * 10 * 125 = 50,000 source files + 50,000 ignored files = 100,000 files
-          with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
-              list(ex.map(build_shard, range(40)))
-
-          # Add 10 large ~2 MB files to trigger mmap fast path + binary files to verify skipping
-          large_dir = os.path.join(root, "src", "generated_large")
-          os.makedirs(large_dir, exist_ok=True)
-          large_chunk = src_lines * 150
-          for i in range(10):
-              with open(os.path.join(large_dir, f"huge_{i}.rs"), "w") as fp:
-                  fp.write(large_chunk)
-          bin_dir = os.path.join(root, "assets")
-          os.makedirs(bin_dir, exist_ok=True)
-          for i in range(20):
-              with open(os.path.join(bin_dir, f"blob_{i}.dat"), "wb") as fp:
-                  fp.write(b"\x00\x01\x02TARGET_TOKEN_0\x00" * 1000)
-
-          print("Generated 100,000+ complex files in", root)
-          '@ | python - "$benchDir"
-
-      - name: Run head-to-head Windows benchmark
-        shell: pwsh
-        run: |
-          $bin = (Resolve-Path "target/x86_64-pc-windows-msvc/release/fastfind.exe").Path
-          $benchDir = Join-Path $env:RUNNER_TEMP "bench_repo_xl"
-          Push-Location $benchDir
-
-          function Measure-Ms([scriptblock]$Action) {
-            $sw = [System.Diagnostics.Stopwatch]::StartNew()
-            & $Action | Out-Null
-            $sw.Stop()
-            return [math]::Round($sw.Elapsed.TotalMilliseconds, 2)
-          }
-
-          # Warm-up fastfind once, then time all tools
-          & $bin -a -F "TARGET_TOKEN_0" . *> $null
-
-          $ffCountLitMs = Measure-Ms { & $bin -c -F "TARGET_TOKEN_0" . 2>$null }
-          $ffRegexMs    = Measure-Ms { & $bin -c "pub\s+async\s+fn\s+handler_\d+" . 2>$null }
-          $ffExtMs      = Measure-Ms { & $bin -c -e rs -F "TARGET_TOKEN_0" . 2>$null }
-          $ffAgentMs    = Measure-Ms { & $bin -a -F "TARGET_TOKEN_0" . 2>$null }
-          $psMs         = Measure-Ms { Get-ChildItem -Recurse -File | Select-String -SimpleMatch "TARGET_TOKEN_0" 2>$null }
-          $findstrMs    = Measure-Ms { cmd /c "findstr /S /N /C:`"TARGET_TOKEN_0`" * >nul 2>&1" }
-
-          $speedupFindstr = [math]::Round($findstrMs / [math]::Max($ffCountLitMs, 0.01), 1)
-          $speedupPs      = [math]::Round($psMs / [math]::Max($ffCountLitMs, 0.01), 1)
-
-          $summary = @(
-            "## Windows Complex Benchmark (50,000 multi-lang + 2MB mmap files + binaries + 50,000 ignored files)",
-            "",
-            "| Tool | Mode | Time (ms) | Speedup vs fastfind |",
-            "| --- | --- | ---: | ---: |",
-            "| **fastfind** | ``-c -F`` (count, literal) | **$ffCountLitMs ms** | **1.0x (baseline)** |",
-            "| **fastfind** | ``-c`` (complex regex) | **$ffRegexMs ms** | — |",
-            "| **fastfind** | ``-c -e rs -F`` (ext filter) | **$ffExtMs ms** | — |",
-            "| **fastfind** | ``-a -F`` (agent, capped 100) | **$ffAgentMs ms** | — |",
-            "| PowerShell | ``Get-ChildItem \| Select-String`` | $psMs ms | ${speedupPs}x slower |",
-            "| ``findstr`` | ``/S /N /C`` | $findstrMs ms | ${speedupFindstr}x slower |"
-          ) -join "`n"
-
-          Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value $summary
-          Write-Output $summary
-          Pop-Location
-
-  benchmark-macos:
-    runs-on: macos-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
@@ -153,105 +49,84 @@ jobs:
             ~/.cargo/registry/cache/
             ~/.cargo/git/db/
             target/
-          key: ${{ runner.os }}-bench-cargo-${{ hashFiles('**/Cargo.toml') }}
+          key: ${{ runner.os }}-bench-${{ hashFiles('Cargo.toml') }}
 
       - name: Build release binary
         run: cargo build --release
 
-      - name: Generate 100,000-file complex benchmark corpus
+      - name: Run cross-platform benchmark
+        shell: bash
+        env:
+          BENCHMARK_RUN_URL: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          ${{ matrix.python }} benches/benchmark.py run \
+            --binary "${{ matrix.binary }}" \
+            --corpus-dir "${RUNNER_TEMP:-$PWD}/bench-corpus-mixed" \
+            --output-dir bench-results \
+            --runs 3 \
+            --startup-runs 10
+
+      - name: Publish per-OS summary
+        shell: bash
+        run: cat "bench-results/${{ matrix.label }}.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload per-OS benchmark results
+        uses: actions/upload-artifact@v6
+        with:
+          name: benchmark-${{ matrix.label }}
+          path: |
+            bench-results/${{ matrix.label }}.json
+            bench-results/${{ matrix.label }}.md
+          if-no-files-found: error
+
+  merge:
+    name: Merge benchmark report
+    needs: benchmark
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Download per-OS benchmark results
+        uses: actions/download-artifact@v6
+        with:
+          pattern: benchmark-*
+          path: bench-results
+          merge-multiple: true
+
+      - name: Render BENCHMARKS.md and site JSON
+        run: |
+          python3 benches/benchmark.py merge \
+            --input-dir bench-results \
+            --markdown BENCHMARKS.md \
+            --site-data site/src/data/benchmarks.json
+
+      - name: Publish merged summary
+        run: cat BENCHMARKS.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload merged benchmark report
+        uses: actions/upload-artifact@v6
+        with:
+          name: benchmark-report
+          path: |
+            BENCHMARKS.md
+            site/src/data/benchmarks.json
+            bench-results/*.json
+          if-no-files-found: error
+
+      - name: Commit updated benchmark report and site data
         shell: bash
         run: |
-          BENCH_DIR="${RUNNER_TEMP}/bench_repo_xl"
-          rm -rf "$BENCH_DIR"
-          mkdir -p "$BENCH_DIR"
-          python3 - "$BENCH_DIR" << 'PYEOF'
-          import concurrent.futures, os, sys
-
-          root = sys.argv[1]
-          with open(os.path.join(root, ".gitignore"), "w") as f:
-              f.write("node_modules/\ntarget/\ndist/\n*.bin\n")
-
-          exts = [".rs", ".java", ".py", ".ts"]
-          src_lines = "\n".join(
-              f"pub async fn handler_{l}(req: Request) -> Result<(), Error> {{ /* TARGET_TOKEN_{l % 10} */ Ok(()) }}"
-              if l % 60 == 0
-              else f"let computed_value_{l} = transform_payload(input_{l}, {l});"
-              for l in range(200)
-          ) + "\n"
-          noise_lines = "var TARGET_TOKEN_0 = require('./chunk'); // generated bundle noise\n" * 200
-
-          def build_shard(m):
-              for s in range(10):
-                  sub = os.path.join(root, "src", f"pkg_{m}", f"mod_{s}")
-                  os.makedirs(sub, exist_ok=True)
-                  for f_idx in range(125):
-                      ext = exts[(m + s + f_idx) % 4]
-                      with open(os.path.join(sub, f"service_{f_idx}{ext}"), "w") as fp:
-                          fp.write(src_lines)
-                  ig = os.path.join(root, "node_modules", f"pkg_{m}", f"dist_{s}")
-                  os.makedirs(ig, exist_ok=True)
-                  for f_idx in range(125):
-                      with open(os.path.join(ig, f"bundle_{f_idx}.js"), "w") as fp:
-                          fp.write(noise_lines)
-
-          with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
-              list(ex.map(build_shard, range(40)))
-
-          large_dir = os.path.join(root, "src", "generated_large")
-          os.makedirs(large_dir, exist_ok=True)
-          large_chunk = src_lines * 150
-          for i in range(10):
-              with open(os.path.join(large_dir, f"huge_{i}.rs"), "w") as fp:
-                  fp.write(large_chunk)
-          bin_dir = os.path.join(root, "assets")
-          os.makedirs(bin_dir, exist_ok=True)
-          for i in range(20):
-              with open(os.path.join(bin_dir, f"blob_{i}.dat"), "wb") as fp:
-                  fp.write(b"\x00\x01\x02TARGET_TOKEN_0\x00" * 1000)
-
-          print("Generated 100,000+ complex files in", root)
-          PYEOF
-
-      - name: Run head-to-head macOS benchmark
-        shell: bash
-        run: |
-          BIN="$(pwd)/target/release/fastfind"
-          BENCH_DIR="${RUNNER_TEMP}/bench_repo_xl"
-          cd "$BENCH_DIR"
-          python3 - "$BIN" << 'PYEOF' | tee -a "$GITHUB_STEP_SUMMARY"
-          import subprocess, sys, time
-
-          bin_path = sys.argv[1]
-
-          def measure_ms(cmd):
-              t0 = time.perf_counter()
-              subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-              return round((time.perf_counter() - t0) * 1000.0, 2)
-
-          # Warm-up
-          subprocess.run([bin_path, "-a", "-F", "TARGET_TOKEN_0", "."], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-
-          ff_count_lit = measure_ms([bin_path, "-c", "-F", "TARGET_TOKEN_0", "."])
-          ff_regex     = measure_ms([bin_path, "-c", r"pub\s+async\s+fn\s+handler_\d+", "."])
-          ff_ext       = measure_ms([bin_path, "-c", "-e", "rs", "-F", "TARGET_TOKEN_0", "."])
-          ff_agent     = measure_ms([bin_path, "-a", "-F", "TARGET_TOKEN_0", "."])
-          grep_lit     = measure_ms(["grep", "-rnF", "TARGET_TOKEN_0", "."])
-          grep_regex   = measure_ms(["grep", "-rnE", r"pub[[:space:]]+async[[:space:]]+fn[[:space:]]+handler_[0-9]+", "."])
-
-          speedup_grep_lit   = round(grep_lit / max(ff_count_lit, 0.01), 1)
-          speedup_grep_regex = round(grep_regex / max(ff_regex, 0.01), 1)
-
-          summary = "\n".join([
-              "## macOS Complex Benchmark (50,000 multi-lang + 2MB mmap files + binaries + 50,000 ignored files)",
-              "",
-              "| Tool | Mode | Time (ms) | Speedup vs fastfind |",
-              "| --- | --- | ---: | ---: |",
-              f"| **fastfind** | `-c -F` (count, literal) | **{ff_count_lit} ms** | **1.0x (baseline)** |",
-              f"| **fastfind** | `-c` (complex regex) | **{ff_regex} ms** | — |",
-              f"| **fastfind** | `-c -e rs -F` (ext filter) | **{ff_ext} ms** | — |",
-              f"| **fastfind** | `-a -F` (agent, capped 100) | **{ff_agent} ms** | — |",
-              f"| `grep` | `-rnF` (literal) | {grep_lit} ms | {speedup_grep_lit}x slower |",
-              f"| `grep` | `-rnE` (regex) | {grep_regex} ms | {speedup_grep_regex}x slower |",
-          ])
-          print(summary)
-          PYEOF
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add BENCHMARKS.md site/src/data/benchmarks.json
+          if git diff --cached --quiet; then
+            echo "Benchmark results are unchanged; nothing to commit."
+          else
+            git commit -m "chore(benchmarks): update cross-platform results"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi

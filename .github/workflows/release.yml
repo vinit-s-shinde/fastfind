@@ -4,8 +4,20 @@ on:
   push:
     branches: [main, master]
     tags: ["v*"]
+    paths-ignore:
+      - "site/**"
+      - "README.md"
+      - "BENCHMARKS.md"
+      - "bench-results/**"
+      - "netlify.toml"
   pull_request:
     branches: [main, master]
+    paths-ignore:
+      - "site/**"
+      - "README.md"
+      - "BENCHMARKS.md"
+      - "bench-results/**"
+      - "netlify.toml"
   workflow_dispatch:
 
 permissions:

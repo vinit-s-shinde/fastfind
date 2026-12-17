@@ -153,6 +153,8 @@ pub enum Commands {
     Edit(EditArgs),
     /// Run a command and print deduplicated actionable errors
     Err(ErrArgs),
+    /// Configure installed AI coding agents to use ripseek
+    Setup(SetupArgs),
 }
 
 /// Arguments for `ripseek map [PATH]`.
@@ -207,6 +209,26 @@ pub struct EditArgs {
     /// Read the JSON edit array from a file
     #[arg(long = "patch-file", value_name = "PATH")]
     pub patch_file: Option<PathBuf>,
+}
+
+/// Arguments for `ripseek setup`.
+#[derive(Args, Debug, Clone)]
+pub struct SetupArgs {
+    /// Configure user-level agent directories under $HOME / %USERPROFILE%
+    #[arg(long = "global", conflicts_with = "project")]
+    pub global: bool,
+
+    /// Configure project-level files in the current directory (./AGENTS.md)
+    #[arg(long = "project", conflicts_with = "global")]
+    pub project: bool,
+
+    /// Print planned changes without modifying any file
+    #[arg(long = "dry-run")]
+    pub dry_run: bool,
+
+    /// Skip the confirmation prompt
+    #[arg(short = 'y', long = "yes")]
+    pub yes: bool,
 }
 
 /// Arguments for `ripseek err -- <COMMAND>...`.
@@ -533,5 +555,40 @@ mod tests {
             other => panic!("expected err command, got {other:?}"),
         }
         assert!(Cli::try_parse_from(["ripseek", "err"]).is_err());
+
+        let setup = Cli::try_parse_from(["ripseek", "setup", "--global", "--dry-run", "--yes"])
+            .expect("setup args");
+        match setup.command {
+            Some(Commands::Setup(args)) => {
+                assert!(args.global);
+                assert!(!args.project);
+                assert!(args.dry_run);
+                assert!(args.yes);
+            }
+            other => panic!("expected setup command, got {other:?}"),
+        }
+
+        let default_setup = Cli::try_parse_from(["ripseek", "setup"]).expect("setup default");
+        match default_setup.command {
+            Some(Commands::Setup(args)) => {
+                assert!(!args.global);
+                assert!(!args.project);
+                assert!(!args.dry_run);
+                assert!(!args.yes);
+            }
+            other => panic!("expected setup command, got {other:?}"),
+        }
+
+        let short_yes =
+            Cli::try_parse_from(["ripseek", "setup", "--project", "-y"]).expect("setup -y");
+        match short_yes.command {
+            Some(Commands::Setup(args)) => {
+                assert!(args.project);
+                assert!(args.yes);
+            }
+            other => panic!("expected setup command, got {other:?}"),
+        }
+
+        assert!(Cli::try_parse_from(["ripseek", "setup", "--global", "--project"]).is_err());
     }
 }

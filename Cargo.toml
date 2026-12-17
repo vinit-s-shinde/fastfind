@@ -1,6 +1,6 @@
 [package]
 name = "ripseek"
-version = "1.0.0"
+version = "1.0.1"
 edition = "2021"
 description = "Blazing-fast file, symbol, and Tree-sitter AST search & structural editing CLI for developers and AI agents"
 license = "Apache-2.0"
@@ -13,6 +13,25 @@ categories = ["command-line-utilities", "development-tools"]
 [[bin]]
 name = "ripseek"
 path = "src/main.rs"
+
+[package.metadata.binstall]
+pkg-url = "https://github.com/vinit-s-shinde/ripseek/releases/download/v{ version }/{ name }-{ target }"
+pkg-fmt = "bin"
+
+[package.metadata.binstall.overrides.x86_64-pc-windows-msvc]
+pkg-url = "https://github.com/vinit-s-shinde/ripseek/releases/download/v{ version }/ripseek.exe"
+
+[package.metadata.binstall.overrides.x86_64-apple-darwin]
+pkg-url = "https://github.com/vinit-s-shinde/ripseek/releases/download/v{ version }/ripseek-macos"
+
+[package.metadata.binstall.overrides.aarch64-apple-darwin]
+pkg-url = "https://github.com/vinit-s-shinde/ripseek/releases/download/v{ version }/ripseek-macos"
+
+[package.metadata.binstall.overrides.x86_64-unknown-linux-gnu]
+pkg-url = "https://github.com/vinit-s-shinde/ripseek/releases/download/v{ version }/ripseek-linux"
+
+[package.metadata.binstall.overrides.x86_64-unknown-linux-musl]
+pkg-url = "https://github.com/vinit-s-shinde/ripseek/releases/download/v{ version }/ripseek-linux"
 
 [dependencies]
 clap = { version = "4.5", features = ["derive"] }

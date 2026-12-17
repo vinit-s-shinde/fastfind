@@ -6,6 +6,7 @@ pub mod matcher;
 pub mod output;
 pub mod read;
 pub mod searcher;
+pub mod setup;
 pub mod syntax;
 pub mod walker;
 
@@ -37,6 +38,10 @@ pub fn execute(mut cli: Cli) -> Result<i32, String> {
                 Ok(0)
             }
             Commands::Err(args) => err::run(args),
+            Commands::Setup(args) => {
+                setup::run(args)?;
+                Ok(0)
+            }
         }
     } else {
         run_search(&cli)?;

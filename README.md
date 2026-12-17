@@ -6,7 +6,7 @@
 
 **`rip` + `seek`**: `rip` stands for `ripgrep`-class multi-core Rust speed; `seek` stands for precision file, symbol, and Tree-sitter AST node lookup and structural editing.
 
-`ripseek` is a fast, ignore-aware CLI searcher and 5-in-1 coding toolkit (`search`, `map`, `read`, `edit`, `err`) written in Rust. It pairs parallel directory traversal with agent-first output — compact trimmed lines, file lists, per-file counts, and JSONL — plus the flags developers and AI agents actually reach for: token budgets, minified-line truncation, symbol outlines, language presets, globs, context, hidden-file overrides, deterministic sorting, per-file match limits, and scan statistics. Four subcommands (`map`, `read`, `edit`, `err`) add parallel Tree-sitter structure outlines, batch line-addressed reads, validated atomic edits, and condensed build/compiler errors.
+`ripseek` is a fast, ignore-aware CLI searcher and 5-in-1 coding toolkit (`search`, `map`, `read`, `edit`, `err`) written in Rust. It pairs parallel directory traversal with agent-first output — compact trimmed lines, file lists, per-file counts, and JSONL — plus the flags developers and AI agents actually reach for: token budgets, minified-line truncation, symbol outlines, language presets, globs, context, hidden-file overrides, deterministic sorting, per-file match limits, and scan statistics. Four subcommands (`map`, `read`, `edit`, `err`) add parallel Tree-sitter structure outlines, batch line-addressed reads, validated atomic edits, and condensed build/compiler errors, and `ripseek setup` safely wires the instructions into installed AI coding agents.
 
 Under the hood it scans bytes, reuses per-worker buffers, memory-maps large files, and streams results through a bounded queue so a full-drive search does not balloon memory.
 
@@ -73,10 +73,32 @@ Ripgrep remains the benchmark for general-purpose search and is an excellent too
 
 ### Install
 
-**From crates.io (Cargo):**
+**One-line installer (recommended):**
+
+Windows PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/vinit-s-shinde/ripseek/main/install.ps1 | iex
+```
+
+macOS / Linux:
 
 ```bash
-cargo install ripseek
+curl -fsSL https://raw.githubusercontent.com/vinit-s-shinde/ripseek/main/install.sh | sh
+```
+
+The Windows installer places `ripseek.exe` in `%LOCALAPPDATA%\ripseek\bin` and adds it to your user `PATH`. The macOS/Linux installer places the binary at `~/.local/bin/ripseek` and reminds you if `~/.local/bin` is not on `PATH`.
+
+**cargo-binstall:**
+
+```bash
+cargo binstall ripseek
+```
+
+**Winget (once published):**
+
+```powershell
+winget install ripseek
 ```
 
 **From GitHub Releases (prebuilt binaries for Windows, macOS, and Linux):**
@@ -87,11 +109,14 @@ Download the latest release binary from [GitHub Releases](https://github.com/vin
 - **macOS:** `ripseek-macos` (chmod `+x` and place on your `PATH` as `ripseek`)
 - **Linux (`x86_64`):** `ripseek-linux` (chmod `+x` and place on your `PATH` as `ripseek`)
 
-**From source (GitHub or local checkout):**
+### Build from source
 
-**Prerequisite:** a recent stable Rust toolchain (2021 edition). `ripseek` builds on Windows, macOS, and Linux; macOS and Linux also need a working C compiler (`xcode-select --install`, `gcc`, or `clang`) for the tree-sitter grammar crates. On Windows, the MSVC target needs a working linker — see [Building on Windows](#building-on-windows).
+**Prerequisite:** a recent stable Rust toolchain (2021 edition). `ripseek` builds on Windows, macOS, and Linux; macOS and Linux also need a working C compiler (`xcode-select --install`, `gcc`, or `clang`) for the tree-sitter grammar crates. On Windows, install Visual Studio C++ Build Tools with the **Desktop development with C++** workload so the MSVC linker is available — see [Building on Windows](#building-on-windows).
 
 ```powershell
+# From crates.io (compiles from source)
+cargo install ripseek
+
 # Install the latest commit directly from GitHub
 cargo install --git https://github.com/vinit-s-shinde/ripseek
 
@@ -107,7 +132,10 @@ ripseek --help
 On macOS and Linux:
 
 ```bash
-# Build and install from a local checkout (or use cargo install ripseek)
+# From crates.io (compiles from source)
+cargo install ripseek
+
+# Build and install from a local checkout
 cargo install --path .
 ripseek --version
 ```
@@ -300,6 +328,35 @@ ripseek err --warnings -- npm run build
 - **`edit`** validates every edit across all target files before writing anything. `search` must match exactly once; if there is no exact match, a whitespace-normalized fallback is tried. Zero or multiple matches abort all writes and report the conflicting line numbers. Successful edits are written atomically via a temp file in the same directory and a rename, checked with tree-sitter for newly introduced syntax errors (warnings only), and shown as a compact unified diff on stdout. Large diffs fall back to a linear `-/+` rendering instead of allocating a huge LCS matrix.
 - **`err -- <COMMAND>...`** combines stdout and stderr, strips ANSI escape sequences by scanning bytes with `memchr` (borrowing clean output without allocating and copying only when escapes are removed), progress bars, download/build noise, and repetitive warning blocks unless `--warnings` is passed. Actionable lines (`error[E...]`, `ERROR`, `TS####`, `Exception`, and `file:line:col`) are grouped with two lines of context, deduplicated, and printed to stdout. The wrapped command's exit code is preserved.
 
+### Configure AI coding agents (`ripseek setup`)
+
+`ripseek setup` adds a managed `ripseek` instructions block to AI coding agent instruction files. It is safe by design: it only targets agent directories that already exist, never creates directories for tools you have not installed, preserves existing content and line endings, and writes atomically.
+
+```powershell
+# Global mode (default): configure installed agents under $HOME / %USERPROFILE%
+ripseek setup --global
+ripseek setup -y                 # default --global, skip confirmation
+
+# Project mode: create or update ./AGENTS.md in the current directory
+ripseek setup --project
+ripseek setup --project --yes
+
+# Preview exact planned changes without touching any file
+ripseek setup --global --dry-run
+ripseek setup --project --dry-run
+```
+
+Global mode detects and updates only agents whose config directory already exists:
+
+| Agent | Directory (must exist) | File |
+| --- | --- | --- |
+| Claude Code | `~/.claude` | `CLAUDE.md` |
+| OpenCode | `~/.config/opencode` | `AGENTS.md` |
+| Gemini CLI / Antigravity | `~/.gemini` | `GEMINI.md` |
+| Codex CLI | `~/.codex` | `AGENTS.md` |
+
+Project mode targets `./AGENTS.md`, creating it if missing or updating it if present. Managed instructions are wrapped in `<!-- ripseek:start -->` and `<!-- ripseek:end -->` markers. Re-running setup replaces only the text between those markers, preserving surrounding user content and line endings. Files without markers get the block appended after a blank line, and malformed or duplicated markers are refused with exit code `2` before anything is written. `--yes` / `-y` skips the confirmation prompt; `--dry-run` prints the planned changes and modifies nothing.
+
 ### Structured output for tooling
 
 ```powershell
@@ -341,6 +398,7 @@ ripseek map [PATH] [--max-lines N] [--max-filesize SIZE] [--json]
 ripseek read <TARGETS>... [--json]
 ripseek edit (--stdin | --patch-file <PATH>)
 ripseek err [--warnings] -- <COMMAND>...
+ripseek setup [--global | --project] [--dry-run] [--yes]
 ```
 
 | Flag | Default | Description |
@@ -374,14 +432,14 @@ ripseek err [--warnings] -- <COMMAND>...
 | `-h, --help` | | Print help. |
 | `-V, --version` | | Print version. |
 
-Subcommand flags: `map` accepts `--max-lines <N>` (default `300`), `--max-filesize <SIZE>` (default `2M`, alias `--max-file-size`), and `--json`; `read` accepts `--json`; `edit` requires one of `--stdin` or `--patch-file <PATH>`; `err` accepts `--warnings` before `-- <COMMAND>...`.
+Subcommand flags: `map` accepts `--max-lines <N>` (default `300`), `--max-filesize <SIZE>` (default `2M`, alias `--max-file-size`), and `--json`; `read` accepts `--json`; `edit` requires one of `--stdin` or `--patch-file <PATH>`; `err` accepts `--warnings` before `-- <COMMAND>...`; `setup` accepts `--global`, `--project`, `--dry-run`, and `-y` / `--yes` (defaults to `--global`).
 
 ### Exit codes
 
 | Code | Meaning |
 | --- | --- |
 | `0` | Search completed (including zero matches), or the subcommand succeeded. |
-| `2` | Invalid arguments, regex, glob, language type, or size; a fatal output/edit error; or `read` encountered a missing file. |
+| `2` | Invalid arguments, regex, glob, language type, or size; a fatal output/edit/setup error (including malformed markers); or `read` encountered a missing file. |
 | child code | `err` exits with the wrapped command's exit code. |
 
 Unlike `grep`, no matches is still a successful run. Scripts should inspect stdout or JSON records rather than relying on exit code `1`. `edit` conflicts and validation failures exit with code `2` and leave all target files untouched.
@@ -492,7 +550,7 @@ Unknown types fail with exit code `2` and print the list of supported names.
 flowchart LR
     CLI["cli.rs<br/>flags · parsing · subcommands · type presets"] --> MATCH["matcher.rs<br/>bytes regex · memchr · smart-case"]
     CLI --> WALK["walker.rs<br/>ignore traversal · globs · threads · symlinks"]
-    CLI --> AGENT["map.rs · read.rs · edit.rs · err.rs<br/>AI-agent subcommands"]
+    CLI --> AGENT["map.rs · read.rs · edit.rs · err.rs · setup.rs<br/>AI-agent subcommands"]
     SYNTAX["syntax.rs<br/>tree-sitter grammars · error checks"] --> AGENT
     MATCH --> SEARCH["searcher.rs<br/>mmap · reusable buffers · byte scans"]
     WALK --> SEARCH
@@ -504,7 +562,7 @@ flowchart LR
 | --- | --- |
 | `src/main.rs` | Thin entrypoint: parse arguments, call `ripseek::execute`, exit with its status or map errors to exit code `2`. |
 | `src/lib.rs` | Public API and orchestration: subcommand dispatch, matcher construction, outline/path inference, mode selection, thread/queue/stop setup, rendering, stats. |
-| `src/cli.rs` | Clap `Cli` struct, subcommands (`map`, `read`, `edit`, `err`), size/thread parsers, language preset lookup. |
+| `src/cli.rs` | Clap `Cli` struct, subcommands (`map`, `read`, `edit`, `err`, `setup`), size/thread parsers, language preset lookup. |
 | `src/matcher.rs` | `regex::bytes` regexes, `memchr`/`memmem` literal matching, match offsets, outline pattern, Unicode case fallback, smart-case detection. |
 | `src/walker.rs` | `WalkBuilder` + `OverrideBuilder`, parallel/sorted traversal, hidden/ignore handling, symlink following. |
 | `src/searcher.rs` | Byte-level scanning, mmap fast path, reusable per-worker buffers, outline filtering, binary/UTF-8 checks, context, caps, stats. |
@@ -514,7 +572,8 @@ flowchart LR
 | `src/read.rs` | Batch target/range parser, `memmap2`/buffered reader, lazy `memchr` line scanner with range early exit, human/JSONL output. |
 | `src/edit.rs` | Edit JSON parsing, unique/whitespace-fallback validation, conflict reporting, tree-sitter warning check, atomic temp-file writes, guarded-LCS/linear-fallback unified diff. |
 | `src/err.rs` | Child-process capture, byte-based `memchr` ANSI stripping, noise/warning filtering, actionable-error anchoring, context grouping/deduplication, exit-code passthrough. |
-| `tests/` | End-to-end binary suites: shared helpers in `common/mod.rs`, plus `search_tests`, `agent_tests`, `map_tests`, `read_tests`, `edit_tests`, and `err_tests`. |
+| `src/setup.rs` | Safe installed-agent detection, marker-wrapped instruction block insertion/replacement with preserved line endings, dry-run planning, confirmation prompt, staged atomic writes. |
+| `tests/` | End-to-end binary suites: shared helpers in `common/mod.rs`, plus `search_tests`, `agent_tests`, `map_tests`, `read_tests`, `edit_tests`, `err_tests`, and `setup_tests`. |
 | `benches/search.rs` | Literal vs regex, count vs content, mmap vs buffered. |
 | `benches/search_bench.rs` | Synthetic-repo walk and CLI count benchmarks. |
 
@@ -624,8 +683,8 @@ cargo bench --no-run
 
 At the time of writing:
 
-- **66 unit tests** cover size/thread parsing, language presets, subcommand parsing, smart-case, literal matching (ASCII, Unicode, invalid UTF-8), match offsets, the outline definition pattern, byte regex matching, extension/type filters, per-file caps, files-without-match, binary/UTF-8 scan behavior, token estimates, agent truncation, byte formatting, tree-sitter parsing/error detection, symbol extraction across Rust/Java/Python/TypeScript/JavaScript, map hard-skip/prioritization, read range parsing/clamping/raw line scanning/CRLF lossy decoding, edit validation/conflict/whitespace fallback/diff/large-diff fallback/syntax warnings, and error filtering/grouping/CRLF/disjoint groups/empty-command rejection/byte-based ANSI stripping.
-- **59 integration tests** exercise the compiled binary against temporary directories: fixed strings, context grouping, JSONL schemas, binary and non-UTF-8 files, CRLF handling, globs, size limits, max-result early exit, parallel output contiguity, sorted determinism, hidden/ignored overrides, file lists, counts, language presets, `--max-count`, `--files-without-match`, `--stats`, `-j`, `--follow`, the large-file mmap path, `--max-tokens` (including parallel worker shutdown), match-centered agent truncation, patternless/patterned `--outline`, plus `map` extraction/skips/JSON/limits/size caps/parallel determinism/empty-single-missing paths/case-insensitive hard skips, `read` batching/clamping/missing files/JSON/empty-single-line/CRLF/invalid UTF-8/malformed targets/JSON escaping, `edit` atomic success/conflict abort/whitespace fallback/stdin/syntax warnings/sequential path spellings/ambiguous whitespace/missing files/empty-noop/preexisting syntax errors/invalid schema/non-UTF-8 abort, and `err` filtering/deduplication/warnings/exit-code preservation/spawn failure/noise-only output/quiet failures/merged-split groups/stdout+stderr/ANSI-TS-file-line anchors.
+- **72 unit tests** cover size/thread parsing, language presets, subcommand parsing, smart-case, literal matching (ASCII, Unicode, invalid UTF-8), match offsets, the outline definition pattern, byte regex matching, extension/type filters, per-file caps, files-without-match, binary/UTF-8 scan behavior, token estimates, agent truncation, byte formatting, tree-sitter parsing/error detection, symbol extraction across Rust/Java/Python/TypeScript/JavaScript, map hard-skip/prioritization, read range parsing/clamping/raw line scanning/CRLF lossy decoding, edit validation/conflict/whitespace fallback/diff/large-diff fallback/syntax warnings, error filtering/grouping/CRLF/disjoint groups/empty-command rejection/byte-based ANSI stripping, and setup block creation/append/marker replacement/CRLF preservation/malformed-marker refusal/agent-directory detection.
+- **66 integration tests** exercise the compiled binary against temporary directories: fixed strings, context grouping, JSONL schemas, binary and non-UTF-8 files, CRLF handling, globs, size limits, max-result early exit, parallel output contiguity, sorted determinism, hidden/ignored overrides, file lists, counts, language presets, `--max-count`, `--files-without-match`, `--stats`, `-j`, `--follow`, the large-file mmap path, `--max-tokens` (including parallel worker shutdown), match-centered agent truncation, patternless/patterned `--outline`, plus `map` extraction/skips/JSON/limits/size caps/parallel determinism/empty-single-missing paths/case-insensitive hard skips, `read` batching/clamping/missing files/JSON/empty-single-line/CRLF/invalid UTF-8/malformed targets/JSON escaping, `edit` atomic success/conflict abort/whitespace fallback/stdin/syntax warnings/sequential path spellings/ambiguous whitespace/missing files/empty-noop/preexisting syntax errors/invalid schema/non-UTF-8 abort, `err` filtering/deduplication/warnings/exit-code preservation/spawn failure/noise-only output/quiet failures/merged-split groups/stdout+stderr/ANSI-TS-file-line anchors, and `setup` global agent detection/idempotency/CRLF marker replacement/project create-update/default-global/dry-run/confirmation prompt/malformed-marker refusal/no-agent no-op.
 
 GitHub Actions runs the test suite on `windows-latest`, `macos-latest`, and `ubuntu-latest` and creates a GitHub Release with platform binaries when a `v*` tag is pushed (`.github/workflows/release.yml`). The cross-platform benchmark matrix runs manually on `windows-latest`, `macos-latest`, and `ubuntu-latest` one OS at a time (`.github/workflows/benchmark.yml`), then auto-commits the merged report and site data. `.github/workflows/security.yml` runs weekly `cargo audit`, strict Clippy, and a static scan for unexpected build scripts, network APIs, secret patterns, unsafe sprawl, and Trojan Source characters. Site-only and benchmark-data-only pushes are ignored by `release.yml` and `security.yml` so updating docs or benchmark output does not re-run Rust builds or scans.
 
@@ -679,7 +738,8 @@ ripseek/
 │   ├── map.rs                 # parallel structural code map (symbols, size cap, limits, JSON)
 │   ├── read.rs                # batch file/range line reader
 │   ├── edit.rs                # validated atomic search/replace with guarded diff
-│   └── err.rs                 # filtered, grouped command error output
+│   ├── err.rs                 # filtered, grouped command error output
+│   └── setup.rs               # safe AI agent instruction-file setup
 ├── benches/
 │   ├── benchmark.py           # cross-platform benchmark harness (run + merge)
 │   ├── legacy-benchmarks.json # historical 100k-file results data source
@@ -693,7 +753,8 @@ ripseek/
 │   ├── map_tests.rs           # ripseek map
 │   ├── read_tests.rs          # ripseek read
 │   ├── edit_tests.rs          # ripseek edit
-│   └── err_tests.rs           # ripseek err
+│   ├── err_tests.rs           # ripseek err
+│   └── setup_tests.rs         # ripseek setup
 └── site/                      # Astro + Starlight docs site (shared benchmark JSON + pages)
 ```
 

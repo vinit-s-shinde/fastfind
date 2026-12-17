@@ -1,0 +1,816 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-16T21:21:23Z",
+  "corpus": {
+    "name": "mixed-heavy-v1",
+    "generatedAt": "2026-12-16T21:08:34Z",
+    "sourceFiles": 601,
+    "sourceLines": 1374113,
+    "sourceBytes": 37971741,
+    "configFiles": 204,
+    "ignoredFiles": 1101,
+    "ignoredBytes": 5589369,
+    "largeFiles": 4,
+    "largeBytes": 20971533,
+    "binaryFiles": 20,
+    "binaryBytes": 5242880,
+    "totalFiles": 1931,
+    "totalBytes": 69949587,
+    "maxDepth": 25,
+    "lineRange": "500\u20135,000",
+    "largeFileSize": "5 MB",
+    "languages": {
+      "rust": {
+        "files": 120,
+        "lines": 274755,
+        "bytes": 10550360
+      },
+      "java": {
+        "files": 120,
+        "lines": 274635,
+        "bytes": 7173870
+      },
+      "python": {
+        "files": 120,
+        "lines": 274500,
+        "bytes": 7297890
+      },
+      "typescript": {
+        "files": 121,
+        "lines": 275363,
+        "bytes": 6998596
+      },
+      "javascript": {
+        "files": 120,
+        "lines": 274860,
+        "bytes": 5951025
+      }
+    },
+    "quick": false
+  },
+  "environments": [
+    {
+      "schemaVersion": 1,
+      "os": "windows",
+      "label": "Windows",
+      "runner": "Windows-11-10.0.26300-SP0",
+      "environment": {
+        "os": "windows",
+        "runner": "Windows-11-10.0.26300-SP0",
+        "platform": "Windows-11-10.0.26300-SP0",
+        "machine": "AMD64",
+        "cpu": "Intel(R) Core(TM) i5-10300H CPU @ 2.50GHz",
+        "cpuCount": 8,
+        "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+        "fastfind": "fastfind 1.0.0",
+        "python": "3.14.0",
+        "generatedAt": "2026-12-16T21:08:37Z",
+        "runUrl": null,
+        "commit": null
+      },
+      "corpus": {
+        "name": "mixed-heavy-v1",
+        "generatedAt": "2026-12-16T21:08:34Z",
+        "sourceFiles": 601,
+        "sourceLines": 1374113,
+        "sourceBytes": 37971741,
+        "configFiles": 204,
+        "ignoredFiles": 1101,
+        "ignoredBytes": 5589369,
+        "largeFiles": 4,
+        "largeBytes": 20971533,
+        "binaryFiles": 20,
+        "binaryBytes": 5242880,
+        "totalFiles": 1931,
+        "totalBytes": 69949587,
+        "maxDepth": 25,
+        "lineRange": "500\u20135,000",
+        "largeFileSize": "5 MB",
+        "languages": {
+          "rust": {
+            "files": 120,
+            "lines": 274755,
+            "bytes": 10550360
+          },
+          "java": {
+            "files": 120,
+            "lines": 274635,
+            "bytes": 7173870
+          },
+          "python": {
+            "files": 120,
+            "lines": 274500,
+            "bytes": 7297890
+          },
+          "typescript": {
+            "files": 121,
+            "lines": 275363,
+            "bytes": 6998596
+          },
+          "javascript": {
+            "files": 120,
+            "lines": 274860,
+            "bytes": 5951025
+          }
+        },
+        "quick": false
+      },
+      "startup": [
+        {
+          "id": "fastfind_version",
+          "tool": "fastfind",
+          "mode": "--version",
+          "command": [
+            "C:\\Users\\Vineet\\Desktop\\micronaut\\fastfind\\target\\release\\fastfind.exe",
+            "--version"
+          ],
+          "family": "startup",
+          "baseline": true,
+          "ok": true,
+          "medianMs": 9.28,
+          "minMs": 8.29,
+          "maxMs": 10.9,
+          "runsMs": [
+            10.14,
+            9.36,
+            10.83,
+            8.82,
+            9.2,
+            9.9,
+            8.81,
+            8.29,
+            8.59,
+            10.9
+          ],
+          "peakMemoryMb": 4.84,
+          "exitCode": 0,
+          "errors": [],
+          "relative": "baseline"
+        },
+        {
+          "id": "pwsh_startup",
+          "tool": "pwsh",
+          "mode": "-NoProfile -Command exit",
+          "command": [
+            "C:\\Program Files\\PowerShell\\7\\pwsh.EXE",
+            "-NoLogo",
+            "-NoProfile",
+            "-Command",
+            "exit"
+          ],
+          "family": "startup",
+          "baseline": false,
+          "compareTo": "fastfind_version",
+          "ok": true,
+          "medianMs": 418.75,
+          "minMs": 349.18,
+          "maxMs": 572.57,
+          "runsMs": [
+            392.92,
+            362.88,
+            388.98,
+            360.67,
+            349.18,
+            453.17,
+            513.07,
+            572.57,
+            491.88,
+            444.58
+          ],
+          "peakMemoryMb": 72.72,
+          "exitCode": 0,
+          "errors": [],
+          "relative": "45.1\u00d7 slower"
+        },
+        {
+          "id": "powershell_startup",
+          "tool": "powershell",
+          "mode": "-NoProfile -Command exit",
+          "command": [
+            "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.EXE",
+            "-NoLogo",
+            "-NoProfile",
+            "-Command",
+            "exit"
+          ],
+          "family": "startup",
+          "baseline": false,
+          "compareTo": "fastfind_version",
+          "ok": true,
+          "medianMs": 1440.64,
+          "minMs": 1148.75,
+          "maxMs": 1718.28,
+          "runsMs": [
+            1148.75,
+            1477.07,
+            1447.84,
+            1573.67,
+            1249.35,
+            1602.97,
+            1433.44,
+            1718.28,
+            1235.72,
+            1200.75
+          ],
+          "peakMemoryMb": 81.2,
+          "exitCode": 0,
+          "errors": [],
+          "relative": "155.2\u00d7 slower"
+        }
+      ],
+      "search": [
+        {
+          "id": "ff_agent",
+          "tool": "fastfind",
+          "mode": "-a -F (agent, capped 100)",
+          "command": [
+            "C:\\Users\\Vineet\\Desktop\\micronaut\\fastfind\\target\\release\\fastfind.exe",
+            "-a",
+            "-F",
+            "TARGET_TOKEN",
+            "."
+          ],
+          "family": "agent",
+          "baseline": true,
+          "compareTo": "ff_count_literal",
+          "note": "Early-exit mode; compare with the full count row, not as identical work.",
+          "ok": true,
+          "medianMs": 32.43,
+          "minMs": 17.93,
+          "maxMs": 38.96,
+          "runsMs": [
+            38.96,
+            32.43,
+            17.93
+          ],
+          "peakMemoryMb": 6.42,
+          "exitCode": 0,
+          "errors": [],
+          "relative": "4.1\u00d7 faster"
+        },
+        {
+          "id": "ff_count_literal",
+          "tool": "fastfind",
+          "mode": "-c -F (count, literal)",
+          "command": [
+            "C:\\Users\\Vineet\\Desktop\\micronaut\\fastfind\\target\\release\\fastfind.exe",
+            "-c",
+            "-F",
+            "TARGET_TOKEN",
+            "."
+          ],
+          "family": "literal",
+          "baseline": true,
+          "ok": true,
+          "medianMs": 133.07,
+          "minMs": 125.34,
+          "maxMs": 136.56,
+          "runsMs": [
+            125.34,
+            136.56,
+            133.07
+          ],
+          "peakMemoryMb": 23.62,
+          "exitCode": 0,
+          "errors": [],
+          "relative": "baseline"
+        },
+        {
+          "id": "ff_count_literal_no_ignore",
+          "tool": "fastfind",
+          "mode": "-c -F --no-ignore",
+          "command": [
+            "C:\\Users\\Vineet\\Desktop\\micronaut\\fastfind\\target\\release\\fastfind.exe",
+            "-c",
+            "-F",
+            "TARGET_TOKEN",
+            "--no-ignore",
+            "."
+          ],
+          "family": "literal_full",
+          "baseline": true,
+          "note": "Same file set as the OS built-ins: ignored dependency trees included.",
+          "ok": true,
+          "medianMs": 140.99,
+          "minMs": 129.89,
+          "maxMs": 143.95,
+          "runsMs": [
+            140.99,
+            129.89,
+            143.95
+          ],
+          "peakMemoryMb": 19.36,
+          "exitCode": 0,
+          "errors": [],
+          "relative": "baseline"
+        },
+        {
+          "id": "ff_count_regex",
+          "tool": "fastfind",
+          "mode": "-c (complex regex)",
+          "command": [
+            "C:\\Users\\Vineet\\Desktop\\micronaut\\fastfind\\target\\release\\fastfind.exe",
+            "-c",
+            "pub\\s+async\\s+fn\\s+handler_\\d+",
+            "."
+          ],
+          "family": "regex",
+          "baseline": true,
+          "ok": true,
+          "medianMs": 170.2,
+          "minMs": 169.0,
+          "maxMs": 171.29,
+          "runsMs": [
+            169.0,
+            170.2,
+            171.29
+          ],
+          "peakMemoryMb": 17.37,
+          "exitCode": 0,
+          "errors": [],
+          "relative": "baseline"
+        },
+        {
+          "id": "ff_count_ext",
+          "tool": "fastfind",
+          "mode": "-c -e rs -F (extension filter)",
+          "command": [
+            "C:\\Users\\Vineet\\Desktop\\micronaut\\fastfind\\target\\release\\fastfind.exe",
+            "-c",
+            "-e",
+            "rs",
+            "-F",
+            "TARGET_TOKEN",
+            "."
+          ],
+          "family": "ext",
+          "baseline": true,
+          "ok": true,
+          "medianMs": 46.07,
+          "minMs": 45.46,
+          "maxMs": 48.53,
+          "runsMs": [
+            48.53,
+            45.46,
+            46.07
+          ],
+          "peakMemoryMb": 7.37,
+          "exitCode": 0,
+          "errors": [],
+          "relative": "baseline"
+        },
+        {
+          "id": "findstr_literal",
+          "tool": "findstr",
+          "mode": "/S /N /C (literal)",
+          "command": [
+            "findstr",
+            "/S",
+            "/N",
+            "/C:TARGET_TOKEN",
+            "*"
+          ],
+          "family": "literal",
+          "baseline": false,
+          "compareTo": "ff_count_literal",
+          "note": "Not ignore-aware; scans node_modules and target too.",
+          "ok": true,
+          "medianMs": 2553.41,
+          "minMs": 2545.21,
+          "maxMs": 2597.92,
+          "runsMs": [
+            2597.92,
+            2545.21,
+            2553.41
+          ],
+          "peakMemoryMb": 10.71,
+          "exitCode": 0,
+          "errors": [],
+          "relative": "19.2\u00d7 slower"
+        },
+        {
+          "id": "pwsh_literal",
+          "tool": "pwsh",
+          "mode": "Get-ChildItem | Select-String",
+          "command": [
+            "C:\\Program Files\\PowerShell\\7\\pwsh.EXE",
+            "-NoLogo",
+            "-NoProfile",
+            "-Command",
+            "Get-ChildItem -LiteralPath . -Recurse -File -ErrorAction SilentlyContinue | Select-String -SimpleMatch -Pattern 'TARGET_TOKEN' -ErrorAction SilentlyContinue"
+          ],
+          "family": "literal",
+          "baseline": false,
+          "compareTo": "ff_count_literal",
+          "note": "Not ignore-aware; scans node_modules and target too.",
+          "ok": true,
+          "medianMs": 58789.44,
+          "minMs": 55481.37,
+          "maxMs": 62537.82,
+          "runsMs": [
+            55481.37,
+            58789.44,
+            62537.82
+          ],
+          "peakMemoryMb": 268.86,
+          "exitCode": 0,
+          "errors": [],
+          "relative": "441.8\u00d7 slower"
+        },
+        {
+          "id": "pwsh_regex",
+          "tool": "pwsh",
+          "mode": "Get-ChildItem | Select-String -Pattern",
+          "command": [
+            "C:\\Program Files\\PowerShell\\7\\pwsh.EXE",
+            "-NoLogo",
+            "-NoProfile",
+            "-Command",
+            "Get-ChildItem -LiteralPath . -Recurse -File -ErrorAction SilentlyContinue | Select-String -Pattern 'pub\\s+async\\s+fn\\s+handler_\\d+' -ErrorAction SilentlyContinue"
+          ],
+          "family": "regex",
+          "baseline": false,
+          "compareTo": "ff_count_regex",
+          "note": "Not ignore-aware; scans node_modules and target too.",
+          "ok": true,
+          "medianMs": 1532.93,
+          "minMs": 1433.86,
+          "maxMs": 1570.0,
+          "runsMs": [
+            1433.86,
+            1532.93,
+            1570.0
+          ],
+          "peakMemoryMb": 144.29,
+          "exitCode": 0,
+          "errors": [],
+          "relative": "9.0\u00d7 slower"
+        }
+      ],
+      "map": [
+        {
+          "id": "ff_map_text",
+          "tool": "fastfind",
+          "mode": "map --max-lines 300",
+          "command": [
+            "C:\\Users\\Vineet\\Desktop\\micronaut\\fastfind\\target\\release\\fastfind.exe",
+            "map",
+            ".",
+            "--max-lines",
+            "300"
+          ],
+          "family": "map",
+          "baseline": true,
+          "ok": true,
+          "medianMs": 2020.94,
+          "minMs": 2001.33,
+          "maxMs": 2049.43,
+          "runsMs": [
+            2020.94,
+            2001.33,
+            2049.43
+          ],
+          "peakMemoryMb": 70.52,
+          "exitCode": 0,
+          "errors": [],
+          "relative": "baseline"
+        },
+        {
+          "id": "ff_map_json",
+          "tool": "fastfind",
+          "mode": "map --json --max-lines 300",
+          "command": [
+            "C:\\Users\\Vineet\\Desktop\\micronaut\\fastfind\\target\\release\\fastfind.exe",
+            "map",
+            ".",
+            "--json",
+            "--max-lines",
+            "300"
+          ],
+          "family": "map_json",
+          "baseline": true,
+          "ok": true,
+          "medianMs": 2310.01,
+          "minMs": 2237.72,
+          "maxMs": 2330.13,
+          "runsMs": [
+            2330.13,
+            2310.01,
+            2237.72
+          ],
+          "peakMemoryMb": 69.4,
+          "exitCode": 0,
+          "errors": [],
+          "relative": "baseline"
+        },
+        {
+          "id": "findstr_definitions",
+          "tool": "findstr",
+          "mode": "/S /N /R definition regex",
+          "command": [
+            "findstr",
+            "/S",
+            "/N",
+            "/R",
+            "/C:^pub fn",
+            "/C:^class ",
+            "/C:^def ",
+            "/C:^export ",
+            "/C:^interface ",
+            "/C:^struct ",
+            "/C:^enum ",
+            "/C:^trait ",
+            "/C:^impl ",
+            "*"
+          ],
+          "family": "map",
+          "baseline": false,
+          "compareTo": "ff_map_text",
+          "note": "Line-oriented approximation; no AST, no signatures, no bodies stripped.",
+          "ok": true,
+          "medianMs": 1809.02,
+          "minMs": 1647.79,
+          "maxMs": 1866.66,
+          "runsMs": [
+            1866.66,
+            1647.79,
+            1809.02
+          ],
+          "peakMemoryMb": 10.82,
+          "exitCode": 0,
+          "errors": [],
+          "relative": "1.1\u00d7 faster"
+        },
+        {
+          "id": "pwsh_definitions",
+          "tool": "pwsh",
+          "mode": "Get-ChildItem | Select-String definition regex",
+          "command": [
+            "C:\\Program Files\\PowerShell\\7\\pwsh.EXE",
+            "-NoLogo",
+            "-NoProfile",
+            "-Command",
+            "Get-ChildItem -LiteralPath . -Recurse -File -ErrorAction SilentlyContinue | Select-String -Pattern '^\\s*(pub\\s+)?(async\\s+)?(fn|class|struct|interface|enum|trait|impl|def|function)\\b' -ErrorAction SilentlyContinue"
+          ],
+          "family": "map",
+          "baseline": false,
+          "compareTo": "ff_map_text",
+          "note": "Line-oriented approximation; no AST, no signatures, no bodies stripped.",
+          "ok": true,
+          "medianMs": 18908.79,
+          "minMs": 18882.86,
+          "maxMs": 20170.08,
+          "runsMs": [
+            20170.08,
+            18882.86,
+            18908.79
+          ],
+          "peakMemoryMb": 164.5,
+          "exitCode": 0,
+          "errors": [],
+          "relative": "9.4\u00d7 slower"
+        },
+        {
+          "id": "pwsh_walk",
+          "tool": "pwsh",
+          "mode": "Get-ChildItem -Recurse -File",
+          "command": [
+            "C:\\Program Files\\PowerShell\\7\\pwsh.EXE",
+            "-NoLogo",
+            "-NoProfile",
+            "-Command",
+            "Get-ChildItem -LiteralPath . -Recurse -File -ErrorAction SilentlyContinue"
+          ],
+          "family": "walk",
+          "baseline": true,
+          "note": "Traversal-only baseline: no parsing or symbol extraction.",
+          "ok": true,
+          "medianMs": 1511.06,
+          "minMs": 1448.55,
+          "maxMs": 1532.31,
+          "runsMs": [
+            1448.55,
+            1532.31,
+            1511.06
+          ],
+          "peakMemoryMb": 91.14,
+          "exitCode": 0,
+          "errors": [],
+          "relative": "baseline"
+        }
+      ],
+      "read": [
+        {
+          "id": "ff_read_text",
+          "tool": "fastfind",
+          "mode": "read <12 targets>",
+          "command": [
+            "C:\\Users\\Vineet\\Desktop\\micronaut\\fastfind\\target\\release\\fastfind.exe",
+            "read",
+            "src/rust/pkg_00/mod_00/service_0000.rs:166-245",
+            "src/rust/pkg_01/mod_00/service_0001.rs:266-345",
+            "src/java/pkg_00/mod_00/service_0120.java:166-245",
+            "src/java/pkg_01/mod_00/service_0121.java:266-345",
+            "src/python/pkg_00/mod_00/service_0240.py:166-245",
+            "src/python/pkg_01/mod_00/service_0241.py:266-345",
+            "src/typescript/pkg_00/mod_00/service_0360.ts:166-245",
+            "src/typescript/pkg_01/mod_00/service_0361.ts:266-345",
+            "src/javascript/pkg_00/mod_00/service_0480.js:166-245",
+            "src/javascript/pkg_01/mod_00/service_0481.js:266-345",
+            "src/deep/level_01/level_02/level_03/level_04/level_05/level_06/level_07/level_08/level_09/level_10/level_11/level_12/level_13/level_14/level_15/level_16/level_17/level_18/level_19/level_20/leaf.ts:100-180",
+            "config/toml/config_000.toml:1-50"
+          ],
+          "family": "read",
+          "baseline": true,
+          "ok": true,
+          "medianMs": 10.23,
+          "minMs": 9.98,
+          "maxMs": 11.14,
+          "runsMs": [
+            9.98,
+            11.14,
+            10.23
+          ],
+          "peakMemoryMb": 5.07,
+          "exitCode": 0,
+          "errors": [],
+          "relative": "baseline"
+        },
+        {
+          "id": "ff_read_json",
+          "tool": "fastfind",
+          "mode": "read --json <12 targets>",
+          "command": [
+            "C:\\Users\\Vineet\\Desktop\\micronaut\\fastfind\\target\\release\\fastfind.exe",
+            "read",
+            "--json",
+            "src/rust/pkg_00/mod_00/service_0000.rs:166-245",
+            "src/rust/pkg_01/mod_00/service_0001.rs:266-345",
+            "src/java/pkg_00/mod_00/service_0120.java:166-245",
+            "src/java/pkg_01/mod_00/service_0121.java:266-345",
+            "src/python/pkg_00/mod_00/service_0240.py:166-245",
+            "src/python/pkg_01/mod_00/service_0241.py:266-345",
+            "src/typescript/pkg_00/mod_00/service_0360.ts:166-245",
+            "src/typescript/pkg_01/mod_00/service_0361.ts:266-345",
+            "src/javascript/pkg_00/mod_00/service_0480.js:166-245",
+            "src/javascript/pkg_01/mod_00/service_0481.js:266-345",
+            "src/deep/level_01/level_02/level_03/level_04/level_05/level_06/level_07/level_08/level_09/level_10/level_11/level_12/level_13/level_14/level_15/level_16/level_17/level_18/level_19/level_20/leaf.ts:100-180",
+            "config/toml/config_000.toml:1-50"
+          ],
+          "family": "read_json",
+          "baseline": true,
+          "ok": true,
+          "medianMs": 12.34,
+          "minMs": 11.89,
+          "maxMs": 13.02,
+          "runsMs": [
+            13.02,
+            12.34,
+            11.89
+          ],
+          "peakMemoryMb": 5.1,
+          "exitCode": 0,
+          "errors": [],
+          "relative": "baseline"
+        },
+        {
+          "id": "pwsh_read",
+          "tool": "pwsh",
+          "mode": "Get-Content | Select-Object",
+          "command": [
+            "C:\\Program Files\\PowerShell\\7\\pwsh.EXE",
+            "-NoLogo",
+            "-NoProfile",
+            "-Command",
+            "$targets = @(@{ Path = 'src/rust/pkg_00/mod_00/service_0000.rs'; Start = 166; End = 245 }, @{ Path = 'src/rust/pkg_01/mod_00/service_0001.rs'; Start = 266; End = 345 }, @{ Path = 'src/java/pkg_00/mod_00/service_0120.java'; Start = 166; End = 245 }, @{ Path = 'src/java/pkg_01/mod_00/service_0121.java'; Start = 266; End = 345 }, @{ Path = 'src/python/pkg_00/mod_00/service_0240.py'; Start = 166; End = 245 }, @{ Path = 'src/python/pkg_01/mod_00/service_0241.py'; Start = 266; End = 345 }, @{ Path = 'src/typescript/pkg_00/mod_00/service_0360.ts'; Start = 166; End = 245 }, @{ Path = 'src/typescript/pkg_01/mod_00/service_0361.ts'; Start = 266; End = 345 }, @{ Path = 'src/javascript/pkg_00/mod_00/service_0480.js'; Start = 166; End = 245 }, @{ Path = 'src/javascript/pkg_01/mod_00/service_0481.js'; Start = 266; End = 345 }, @{ Path = 'src/deep/level_01/level_02/level_03/level_04/level_05/level_06/level_07/level_08/level_09/level_10/level_11/level_12/level_13/level_14/level_15/level_16/level_17/level_18/level_19/level_20/leaf.ts'; Start = 100; End = 180 }, @{ Path = 'config/toml/config_000.toml'; Start = 1; End = 50 }); foreach ($target in $targets) { Get-Content -LiteralPath $target.Path -ErrorAction SilentlyContinue | Select-Object -Skip ($target.Start - 1) -First ($target.End - $target.Start + 1) }"
+          ],
+          "family": "read",
+          "baseline": false,
+          "compareTo": "ff_read_text",
+          "note": "One shell process; each file is read with Get-Content.",
+          "ok": true,
+          "medianMs": 569.1,
+          "minMs": 539.23,
+          "maxMs": 712.0,
+          "runsMs": [
+            539.23,
+            712.0,
+            569.1
+          ],
+          "peakMemoryMb": 87.11,
+          "exitCode": 0,
+          "errors": [],
+          "relative": "55.6\u00d7 slower"
+        }
+      ],
+      "runs": 3,
+      "startupRuns": 10,
+      "generatedAt": "2026-12-16T21:15:08Z",
+      "status": "measured"
+    },
+    {
+      "os": "macos",
+      "label": "macOS",
+      "runner": "macos-latest",
+      "status": "pending"
+    },
+    {
+      "os": "linux",
+      "label": "Linux",
+      "runner": "ubuntu-latest",
+      "status": "pending"
+    }
+  ],
+  "legacy": {
+    "label": "Previous 100,000-file corpus (v1.0.0)",
+    "workflow": ".github/workflows/benchmark.yml",
+    "runUrl": "https://github.com/vinit-s-shinde/fastfind/actions/runs/49346418353",
+    "corpus": "50,000 multi-language source files, 50,000 ignored node_modules files, 10 large ~2 MB files, 20 binary blobs",
+    "environments": [
+      {
+        "os": "windows",
+        "label": "Windows (windows-latest)",
+        "rows": [
+          {
+            "tool": "fastfind",
+            "mode": "-c -F (count, literal)",
+            "time": "3,028.32 ms",
+            "comparison": "1.0x baseline"
+          },
+          {
+            "tool": "fastfind",
+            "mode": "-c (complex regex)",
+            "time": "2,769.53 ms",
+            "comparison": "\u2014"
+          },
+          {
+            "tool": "fastfind",
+            "mode": "-c -e rs -F (ext filter)",
+            "time": "484.49 ms",
+            "comparison": "6.3x faster (filtered)"
+          },
+          {
+            "tool": "fastfind",
+            "mode": "-a -F (agent, capped 100)",
+            "time": "11.82 ms",
+            "comparison": "3,827x faster than findstr"
+          },
+          {
+            "tool": "PowerShell",
+            "mode": "Get-ChildItem | Select-String",
+            "time": "16,856.22 ms",
+            "comparison": "5.6x slower"
+          },
+          {
+            "tool": "findstr",
+            "mode": "/S /N /C",
+            "time": "45,237.65 ms",
+            "comparison": "14.9x slower"
+          }
+        ]
+      },
+      {
+        "os": "macos",
+        "label": "macOS (macos-latest)",
+        "rows": [
+          {
+            "tool": "fastfind",
+            "mode": "-c -F (count, literal)",
+            "time": "8,183.21 ms",
+            "comparison": "1.0x baseline"
+          },
+          {
+            "tool": "fastfind",
+            "mode": "-c (complex regex)",
+            "time": "6,345.14 ms",
+            "comparison": "\u2014"
+          },
+          {
+            "tool": "fastfind",
+            "mode": "-c -e rs -F (ext filter)",
+            "time": "551.93 ms",
+            "comparison": "14.8x faster (filtered)"
+          },
+          {
+            "tool": "fastfind",
+            "mode": "-a -F (agent, capped 100)",
+            "time": "10.94 ms",
+            "comparison": "1,307x faster than grep -rnF"
+          },
+          {
+            "tool": "grep",
+            "mode": "-rnF (literal)",
+            "time": "14,308.33 ms",
+            "comparison": "1.7x slower"
+          },
+          {
+            "tool": "grep",
+            "mode": "-rnE (regex)",
+            "time": "28,431.99 ms",
+            "comparison": "4.5x slower (vs regex)"
+          }
+        ]
+      }
+    ]
+  }
+}

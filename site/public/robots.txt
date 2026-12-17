@@ -1,0 +1,56 @@
+# ==============================================================================
+# fastfind - robots.txt
+# Canonical URL: https://fastfind.netlify.app/
+# ==============================================================================
+
+# Sitemaps
+Sitemap: https://fastfind.netlify.app/sitemap-index.xml
+
+# Machine-Readable AI Knowledge Graph & Directive Portal (GEO)
+# LLMs.txt: https://fastfind.netlify.app/llms.txt
+# AI Instructions: https://fastfind.netlify.app/.well-known/ai-instructions.txt
+
+# ------------------------------------------------------------------------------
+# Search Engine Crawlers
+# ------------------------------------------------------------------------------
+User-agent: Googlebot
+User-agent: Googlebot-Image
+User-agent: Google-InspectionTool
+User-agent: Bingbot
+User-agent: Slurp
+User-agent: DuckDuckBot
+User-agent: Baiduspider
+User-agent: YandexBot
+Allow: /
+Allow: /llms.txt
+Allow: /.well-known/
+Allow: /.well-known/ai-instructions.txt
+Disallow: /*.json$
+Disallow: /*.git
+
+# ------------------------------------------------------------------------------
+# Generative Engine Optimization (GEO) & AI Search Agents
+# ------------------------------------------------------------------------------
+User-agent: Google-Extended
+User-agent: Google-CloudVertexBot
+User-agent: Gemini-Deep-Research
+User-agent: GPTBot
+User-agent: ChatGPT-User
+User-agent: OAI-SearchBot
+User-agent: ClaudeBot
+User-agent: Claude-Web
+User-agent: anthropic-ai
+User-agent: PerplexityBot
+User-agent: Applebot-Extended
+User-agent: Bytespider
+User-agent: CCBot
+Allow: /
+Allow: /llms.txt
+Allow: /.well-known/
+Allow: /.well-known/ai-instructions.txt
+
+# ------------------------------------------------------------------------------
+# Default Catch-All
+# ------------------------------------------------------------------------------
+User-agent: *
+Allow: /

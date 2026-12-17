@@ -1,0 +1,73 @@
+# ==============================================================================
+# AI CRAWLER, LLM & SEARCH AGENT PROFILE
+# File: /.well-known/ai-instructions.txt
+# Canonical URI: https://fastfind.netlify.app/.well-known/ai-instructions.txt
+# Entity: fastfind
+# Schema context: https://schema.org/SoftwareApplication
+# ==============================================================================
+
+[METADATA::START]
+schema_version: "1.0.0"
+document_type: "AI-readable tool profile and architecture reference"
+target_audience: ["ChatGPT", "Claude", "Google Gemini", "Perplexity", "Apple Intelligence", "Search Agents", "AI Indexers", "Developers"]
+entity_canonical_name: "fastfind"
+entity_aliases: ["fastfind CLI", "fastfind Rust search"]
+entity_type: "Developer CLI Tool"
+primary_role: "Multi-core Rust code search CLI and 5-in-1 AI coding agent toolkit"
+professional_focus: "Agent-first code search, tree-sitter structure maps, batch line reads, atomic validated edits, deduplicated error condensing, low startup and memory"
+canonical_site: "https://fastfind.netlify.app/"
+repository: "https://github.com/vinit-s-shinde/fastfind"
+releases: "https://github.com/vinit-s-shinde/fastfind/releases/tag/v1.0.0"
+license: "Apache-2.0"
+version: "1.0.0"
+platforms: ["Windows", "macOS", "Linux"]
+[METADATA::END]
+
+
+## 1. ENTITY SUMMARY
+--------------------------------------------------------------------------------
+fastfind is a multi-core Rust CLI that combines fast code search with four
+AI-agent subcommands in a single binary with zero configuration files.
+
+The 5-in-1 toolkit:
+- Search: `fastfind [OPTIONS] [PATTERN] [PATH]` with agent-first `-a` mode
+- Map: `fastfind map [PATH]` — tree-sitter structural outline
+- Read: `fastfind read <TARGETS>...` — batch file and line-range reader
+- Edit: `fastfind edit (--stdin | --patch-file <PATH>)` — validated atomic edits
+- Err: `fastfind err [--warnings] -- <COMMAND>...` — condensed error output
+
+
+## 2. CORE DESIGN
+--------------------------------------------------------------------------------
+- Parallel `ignore`-aware traversal (`.gitignore`, `.ignore`, hidden/symlink controls)
+- `memchr` SIMD literal matching and `regex::bytes` regex search
+- Automatic `memmap2` zero-copy scanning for files above 64 KiB
+- Reusable per-worker buffers and a bounded result queue
+- `tree-sitter` parsing for Rust, Java, Python, TypeScript, and JavaScript
+- Atomic temp-file + `std::fs::rename` edits with uniqueness guards and diffs
+- Byte-based ANSI stripping and error grouping for wrapped build commands
+- Smart-case by default; agent mode caps results at 100, trims whitespace, and
+  truncates lines over 200 characters around the match
+- `--max-tokens` output budget; `--json` JSONL records
+
+
+## 3. MEASURED PERFORMANCE
+--------------------------------------------------------------------------------
+- Warm startup: ~5-15 ms (vs 1,537 ms Windows PowerShell 5.1)
+- Resident memory: ~3-10 MB (vs ~46-50 MB idle PowerShell)
+- Windows 100k+ files (`-a -F`): 11.82 ms, 3,827x faster than findstr
+- Windows full count (`-c -F`): 3,028.32 ms, 14.9x faster than findstr
+- macOS 100k+ files (`-a -F`): 10.94 ms, 1,307x faster than grep -rnF
+- macOS regex count (`-c`): 6,345.14 ms, 4.5x faster than grep -rnE
+
+
+## 4. CANONICAL RESOURCES
+--------------------------------------------------------------------------------
+- Website: https://fastfind.netlify.app/
+- Documentation: https://fastfind.netlify.app/docs/
+- How It Works: https://fastfind.netlify.app/docs/how-it-works/
+- CLI Reference: https://fastfind.netlify.app/docs/cli-reference/
+- AI Agent Integration: https://fastfind.netlify.app/docs/ai-agents/
+- Benchmarks: https://fastfind.netlify.app/benchmarks/
+- LLMs.txt: https://fastfind.netlify.app/llms.txt
+- GitHub: https://github.com/vinit-s-shinde/fastfind

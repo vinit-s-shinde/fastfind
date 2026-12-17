@@ -1,0 +1,154 @@
+// @ts-check
+
+import mdx from '@astrojs/mdx';
+import sitemap from '@astrojs/sitemap';
+import tailwind from '@astrojs/tailwind';
+import { defineConfig } from 'astro/config';
+import astroExpressiveCode from 'astro-expressive-code';
+import icon from 'astro-icon';
+import houston from './houston.theme.json';
+import starlight from '@astrojs/starlight';
+
+// https://astro.build/config
+export default defineConfig({
+	site: 'https://fastfind.netlify.app',
+	output: 'static',
+	compressHTML: true,
+	prefetch: true,
+	integrations: [
+		tailwind({ applyBaseStyles: false }),
+		astroExpressiveCode({
+			themes: [houston],
+			shiki: { engine: 'javascript' },
+			styleOverrides: {
+				borderRadius: '0.375rem',
+				borderColor: 'rgb(84 88 100)',
+			},
+			defaultProps: {
+				overridesByLang: {
+					'bash,sh,shell': {
+						frame: 'none',
+					},
+				},
+			},
+		}),
+		icon({
+			svgoOptions: {
+				plugins: [
+					{ name: 'preset-default' },
+					{
+						name: 'prefixIds',
+						// Ensure IDs used in SVGs are unique to avoid clashes between inline SVGs.
+						params: { prefix: () => Math.round(Math.random() * 1_000_000_000).toString(36) },
+					},
+				],
+			},
+		}),
+		mdx({ optimize: true }),
+		sitemap(),
+		starlight({
+			title: 'fastfind',
+			description:
+				'Multi-core Rust code search CLI and 5-in-1 AI agent toolkit: search, map, read, edit, and err.',
+			logo: {
+				dark: './src/assets/fastfind-white-full.svg',
+				light: './src/assets/fastfind-black-full.svg',
+				replacesTitle: true,
+			},
+			social: [
+				{
+					icon: 'github',
+					label: 'GitHub',
+					href: 'https://github.com/vinit-s-shinde/fastfind',
+				},
+			],
+			customCss: ['./src/styles/fonts.css', './src/styles/starlight.css'],
+			components: {
+				Header: './src/components/starlight/Header.astro',
+				ThemeSelect: './src/components/starlight/ThemeSelect.astro',
+				ThemeProvider: './src/components/starlight/ThemeProvider.astro',
+			},
+			tableOfContents: {
+				minHeadingLevel: 2,
+				maxHeadingLevel: 3,
+			},
+			editLink: {
+				baseUrl: 'https://github.com/vinit-s-shinde/fastfind/edit/main/site/',
+			},
+			lastUpdated: true,
+			sidebar: [
+				{
+					label: 'Getting Started',
+					items: [
+						{ label: 'Overview & Quick Start', slug: 'docs' },
+						{ label: 'Installation & Platform Setup', slug: 'docs/installation' },
+						{ label: 'How It Works', slug: 'docs/how-it-works' },
+						{ label: 'Design Decisions', slug: 'docs/design-decisions' },
+					],
+				},
+				{
+					label: 'Guides',
+					items: [
+						{ label: 'Recipes & Workflows', slug: 'docs/recipes' },
+						{ label: 'AI Agent Integration', slug: 'docs/ai-agents' },
+						{ label: 'Comparison & When to Use fastfind', slug: 'docs/comparison' },
+						{ label: 'Troubleshooting & FAQ', slug: 'docs/troubleshooting' },
+					],
+				},
+				{
+					label: 'Reference',
+					items: [
+						{ label: 'CLI Reference', slug: 'docs/cli-reference' },
+						{ label: 'Supported Languages & Symbol Maps', slug: 'docs/languages' },
+						{ label: 'JSON Output & Tooling Schemas', slug: 'docs/json-schemas' },
+						{ label: 'Benchmarks', link: '/benchmarks/' },
+					],
+				},
+				{
+					label: 'Project',
+					items: [
+						{ label: 'Security & Trust Model', slug: 'docs/security' },
+						{ label: 'Contributing & Development', slug: 'docs/contributing' },
+						{ label: 'Releases & Changelog', slug: 'docs/releases' },
+						{ label: 'Project Status & Roadmap', slug: 'docs/status' },
+					],
+				},
+			],
+			disable404Route: true,
+		}),
+	],
+	vite: {
+		build: {
+			rollupOptions: {
+				onwarn(warning, warn) {
+					if (
+						warning.code === 'MODULE_LEVEL_DIRECTIVE' &&
+						warning.id?.includes('hast-util-select')
+					) {
+						return;
+					}
+					warn(warning);
+				},
+			},
+		},
+		ssr: {
+			noExternal: ['smartypants'],
+		},
+		optimizeDeps: {
+			include: [
+				'@preact/signals-core',
+				'astro-icon > @iconify/utils > debug',
+				'astro-expressive-code/components',
+				'astro-expressive-code>hast-util-select',
+				'astro-expressive-code>unist-util-visit',
+				'astro-expressive-code>hastscript',
+				'astro-expressive-code>hast-util-to-string',
+				'astro-expressive-code>@expressive-code/core>postcss',
+				'astro-expressive-code>@expressive-code/core>postcss-nested',
+			],
+		},
+	},
+	experimental: {
+		contentIntellisense: true,
+	},
+});

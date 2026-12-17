@@ -1,0 +1,203 @@
+---
+title: Installation & Platform Setup
+description: Install fastfind on Windows, macOS, and Linux from GitHub Releases or Cargo, configure PATH, and satisfy linker and C compiler prerequisites.
+---
+
+`fastfind` ships as one native binary with no runtime, config files, or service to install. Choose a prebuilt release where available, or build from source with Cargo.
+
+| Platform | Recommended install | Requirements |
+| --- | --- | --- |
+| Windows | Prebuilt `fastfind.exe` from the [v1.0.0 release](https://github.com/vinit-s-shinde/fastfind/releases/tag/v1.0.0) | None for the prebuilt binary |
+| macOS | Prebuilt binary from the [v1.0.0 release](https://github.com/vinit-s-shinde/fastfind/releases/tag/v1.0.0) | None for the prebuilt binary |
+| Linux | Build from source with Cargo | Stable Rust + a C compiler (`gcc` or `clang`) |
+| Any platform, from source | `cargo install --path .` or `cargo install --git ...` | Stable Rust (2021 edition) + platform C toolchain/linker |
+
+Building from source compiles small C sources inside the tree-sitter grammar crates. macOS needs the Xcode Command Line Tools, Linux needs `gcc` or `clang`, and Windows needs the MSVC C++ build tools or a compatible linker setup.
+
+## Windows
+
+### Option 1: prebuilt release (v1.0.0)
+
+1. Download `fastfind.exe` from the [v1.0.0 GitHub Release](https://github.com/vinit-s-shinde/fastfind/releases/tag/v1.0.0).
+2. Move it to a directory on your `PATH`, for example `C:\tools\fastfind` or `%USERPROFILE%\.cargo\bin`.
+3. If you use a custom directory, add it to your user `PATH` once and reopen your terminal:
+
+```powershell
+# Add C:\tools\fastfind to the user PATH (run once, then reopen the terminal)
+$userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
+if ($userPath -notlike '*C:\tools\fastfind*') {
+    [Environment]::SetEnvironmentVariable('Path', "$userPath;C:\tools\fastfind", 'User')
+}
+```
+
+Verify:
+
+```powershell
+fastfind --version
+```
+
+### Option 2: build from source with Cargo
+
+Install a recent stable Rust toolchain, then run from a checkout:
+
+```powershell
+cargo install --path .
+fastfind --version
+```
+
+Or install directly from GitHub:
+
+```powershell
+cargo install --git https://github.com/vinit-s-shinde/fastfind
+```
+
+**Linker prerequisite.** The MSVC Rust target needs a working linker. Install **Visual Studio 2022 Build Tools** with the **Desktop development with C++** workload, then reopen the terminal. This provides `link.exe` and the Windows SDK libraries.
+
+If Cargo reports `linker 'link.exe' not found`, you have two choices:
+
+1. Install the Build Tools workload above and reopen your shell.
+2. Point Cargo at the `rust-lld` linker shipped with the Rust toolchain for the current session and set `LIB` to the CRT, UCRT, and UM library directories from a Windows SDK/xwin sysroot. This is session environment setup, not a repository file change. See the [Building on Windows](https://github.com/vinit-s-shinde/fastfind#building-on-windows) section of the README for the full environment pattern.
+
+```powershell
+# Shape of the rust-lld fallback (paths vary by toolchain and SDK install)
+$env:RUSTFLAGS = '-C linker=C:\Users\<you>\.rustup\toolchains\stable-x86_64-pc-windows-msvc\lib\rustlib\x86_64-pc-windows-msvc\bin\rust-lld.exe'
+# $env:LIB = '<CRT>\x64;<UCRT>\x64;<UM>\x64'
+```
+
+`cargo check` and `cargo clippy` can also need linking for procedural-macro build scripts, so use the same environment for all Cargo commands.
+
+## macOS
+
+### Option 1: prebuilt binary (v1.0.0)
+
+Download the macOS binary from the [v1.0.0 GitHub Release](https://github.com/vinit-s-shinde/fastfind/releases/tag/v1.0.0), then make it executable and place it on your `PATH`:
+
+```bash
+chmod +x ./fastfind
+sudo mv ./fastfind /usr/local/bin/fastfind
+fastfind --version
+```
+
+If macOS blocks the downloaded unsigned binary, allow it under **System Settings → Privacy & Security** or move it to a location your shell can execute.
+
+### Option 2: build from source with Cargo
+
+Install the Xcode Command Line Tools first; this supplies the C compiler needed by the tree-sitter grammar crates:
+
+```bash
+xcode-select --install
+```
+
+Then install from a checkout or directly from GitHub:
+
+```bash
+# From a local checkout
+cargo install --path .
+
+# Or from GitHub
+cargo install --git https://github.com/vinit-s-shinde/fastfind
+```
+
+## Linux
+
+The v1.0.0 release assets target Windows and macOS. On Linux, build from source with Cargo; the cross-platform benchmark workflow also builds and runs on `ubuntu-latest`.
+
+### Debian / Ubuntu
+
+```bash
+sudo apt-get update && sudo apt-get install -y build-essential curl
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+# Restart the shell or source ~/.cargo/env
+cargo install --git https://github.com/vinit-s-shinde/fastfind
+```
+
+### Fedora / RHEL
+
+```bash
+sudo dnf groupinstall "Development Tools"
+sudo dnf install rust cargo
+cargo install --git https://github.com/vinit-s-shinde/fastfind
+```
+
+### Arch Linux
+
+```bash
+sudo pacman -S base-devel rust
+cargo install --git https://github.com/vinit-s-shinde/fastfind
+```
+
+### From a local checkout on any Linux distribution
+
+```bash
+cargo install --path .
+```
+
+`gcc` or `clang` must be available on `PATH` for the tree-sitter grammar build scripts.
+
+## Install from source with Cargo
+
+The source install pattern is the same on all three platforms:
+
+```bash
+# Install the latest commit directly from GitHub
+cargo install --git https://github.com/vinit-s-shinde/fastfind
+
+# Or build and install from a local checkout onto PATH
+cargo install --path .
+```
+
+Cargo installs binaries into `~/.cargo/bin` on macOS/Linux and `%USERPROFILE%\.cargo\bin` on Windows. Make sure that directory is on your `PATH`:
+
+```bash
+# macOS / Linux (add to ~/.bashrc or ~/.zshrc)
+export PATH="$HOME/.cargo/bin:$PATH"
+```
+
+```powershell
+# Windows: add %USERPROFILE%\.cargo\bin to the user PATH if Cargo did not
+$cargoBin = Join-Path $env:USERPROFILE '.cargo\bin'
+$userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
+if ($userPath -notlike "*$cargoBin*") {
+    [Environment]::SetEnvironmentVariable('Path', "$userPath;$cargoBin", 'User')
+}
+```
+
+## Verify the install
+
+```bash
+fastfind --version
+fastfind --help
+```
+
+`--help` lists the search flags. Each subcommand has its own help page:
+
+```bash
+fastfind map --help
+fastfind read --help
+fastfind edit --help
+fastfind err --help
+```
+
+## Platform behavior checklist
+
+| Task | Windows | macOS / Linux |
+| --- | --- | --- |
+| Quote a regex with `<` or `\s` | PowerShell double quotes: `fastfind -a "fn\s+main" src` | Single quotes: `fastfind -a 'fn\s+main' src` |
+| Search from a literal subcommand word | `fastfind -a -- "map" .` | `fastfind -a -- map .` |
+| Wrap a Node build with `err` | `fastfind err -- npm.cmd run build` | `fastfind err -- npm run build` |
+| Pass a Windows drive path + range to `read` | `fastfind read "C:\work\app\main.rs:2-4"` | n/a |
+| Add another search root | Run a separate `fastfind` call per root | Run a separate `fastfind` call per root |
+
+More details:
+
+- **One `PATH` per search.** Search mode accepts a single directory or file. Search a common parent or invoke `fastfind` once per root.
+- **`err` on Windows needs `.cmd` shims.** Commands such as `npm`, `npx`, and `yarn` are batch shims; pass `npm.cmd` (and similar) after `err --`.
+- **`--` before literal words and leading dashes.** Without it, `map`, `read`, `edit`, and `err` are parsed as subcommands.
+- **`read` range parsing is suffix-based.** A Windows drive letter such as `C:\work\file.rs` stays part of the path; only a trailing `:LINE` or `:START-END` is treated as a range.
+
+## Next steps
+
+- Follow the [Overview & Quick Start](/docs/) for your first searches.
+- Review [Troubleshooting & FAQ](/docs/troubleshooting/) for compile, PATH, and flag issues.
+- See every flag and exit code in the [CLI Reference](/docs/cli-reference/).
+- Work on the source with [Contributing & Development](/docs/contributing/).

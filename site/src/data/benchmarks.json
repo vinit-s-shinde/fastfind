@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-16T21:21:23Z",
+  "generatedAt": "2026-12-17T09:06:25Z",
   "corpus": {
     "name": "mixed-heavy-v1",
-    "generatedAt": "2026-12-16T21:08:34Z",
+    "generatedAt": "2026-12-17T08:57:34Z",
     "sourceFiles": 601,
     "sourceLines": 1374113,
     "sourceBytes": 37971741,
@@ -53,24 +53,24 @@
       "schemaVersion": 1,
       "os": "windows",
       "label": "Windows",
-      "runner": "Windows-11-10.0.26300-SP0",
+      "runner": "win25-vs2026",
       "environment": {
         "os": "windows",
-        "runner": "Windows-11-10.0.26300-SP0",
-        "platform": "Windows-11-10.0.26300-SP0",
+        "runner": "win25-vs2026",
+        "platform": "Windows-2025Server-10.0.26100-SP0",
         "machine": "AMD64",
-        "cpu": "Intel(R) Core(TM) i5-10300H CPU @ 2.50GHz",
-        "cpuCount": 8,
+        "cpu": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+        "cpuCount": 4,
         "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
         "fastfind": "fastfind 1.0.0",
-        "python": "3.14.0",
-        "generatedAt": "2026-12-16T21:08:37Z",
-        "runUrl": null,
-        "commit": null
+        "python": "3.12.10",
+        "generatedAt": "2026-12-17T08:57:38Z",
+        "runUrl": "https://github.com/vinit-s-shinde/fastfind/actions/runs/50014993312",
+        "commit": "cbd0e5ccc00bb647a9e2f5390bbe826a99543955"
       },
       "corpus": {
         "name": "mixed-heavy-v1",
-        "generatedAt": "2026-12-16T21:08:34Z",
+        "generatedAt": "2026-12-17T08:57:34Z",
         "sourceFiles": 601,
         "sourceLines": 1374113,
         "sourceBytes": 37971741,
@@ -121,28 +121,28 @@
           "tool": "fastfind",
           "mode": "--version",
           "command": [
-            "C:\\Users\\Vineet\\Desktop\\micronaut\\fastfind\\target\\release\\fastfind.exe",
+            "D:\\a\\fastfind\\fastfind\\target\\release\\fastfind.exe",
             "--version"
           ],
           "family": "startup",
           "baseline": true,
           "ok": true,
-          "medianMs": 9.28,
-          "minMs": 8.29,
-          "maxMs": 10.9,
+          "medianMs": 7.9,
+          "minMs": 6.31,
+          "maxMs": 8.22,
           "runsMs": [
-            10.14,
-            9.36,
-            10.83,
-            8.82,
-            9.2,
-            9.9,
-            8.81,
-            8.29,
-            8.59,
-            10.9
+            6.31,
+            7.97,
+            7.87,
+            8.15,
+            8.03,
+            8.22,
+            7.87,
+            7.92,
+            7.83,
+            7.87
           ],
-          "peakMemoryMb": 4.84,
+          "peakMemoryMb": 4.31,
           "exitCode": 0,
           "errors": [],
           "relative": "baseline"
@@ -162,25 +162,25 @@
           "baseline": false,
           "compareTo": "fastfind_version",
           "ok": true,
-          "medianMs": 418.75,
-          "minMs": 349.18,
-          "maxMs": 572.57,
+          "medianMs": 267.15,
+          "minMs": 257.05,
+          "maxMs": 283.96,
           "runsMs": [
-            392.92,
-            362.88,
-            388.98,
-            360.67,
-            349.18,
-            453.17,
-            513.07,
-            572.57,
-            491.88,
-            444.58
+            266.61,
+            261.47,
+            267.69,
+            260.87,
+            278.45,
+            257.05,
+            269.37,
+            257.36,
+            283.96,
+            272.35
           ],
-          "peakMemoryMb": 72.72,
+          "peakMemoryMb": 67.12,
           "exitCode": 0,
           "errors": [],
-          "relative": "45.1\u00d7 slower"
+          "relative": "33.8\u00d7 slower"
         },
         {
           "id": "powershell_startup",
@@ -197,25 +197,25 @@
           "baseline": false,
           "compareTo": "fastfind_version",
           "ok": true,
-          "medianMs": 1440.64,
-          "minMs": 1148.75,
-          "maxMs": 1718.28,
+          "medianMs": 170.5,
+          "minMs": 164.31,
+          "maxMs": 187.03,
           "runsMs": [
-            1148.75,
-            1477.07,
-            1447.84,
-            1573.67,
-            1249.35,
-            1602.97,
-            1433.44,
-            1718.28,
-            1235.72,
-            1200.75
+            181.51,
+            173.88,
+            187.03,
+            164.31,
+            167.12,
+            180.68,
+            164.34,
+            165.48,
+            175.58,
+            164.4
           ],
-          "peakMemoryMb": 81.2,
+          "peakMemoryMb": 61.9,
           "exitCode": 0,
           "errors": [],
-          "relative": "155.2\u00d7 slower"
+          "relative": "21.6\u00d7 slower"
         }
       ],
       "search": [
@@ -224,7 +224,7 @@
           "tool": "fastfind",
           "mode": "-a -F (agent, capped 100)",
           "command": [
-            "C:\\Users\\Vineet\\Desktop\\micronaut\\fastfind\\target\\release\\fastfind.exe",
+            "D:\\a\\fastfind\\fastfind\\target\\release\\fastfind.exe",
             "-a",
             "-F",
             "TARGET_TOKEN",
@@ -235,25 +235,25 @@
           "compareTo": "ff_count_literal",
           "note": "Early-exit mode; compare with the full count row, not as identical work.",
           "ok": true,
-          "medianMs": 32.43,
-          "minMs": 17.93,
-          "maxMs": 38.96,
+          "medianMs": 9.44,
+          "minMs": 9.38,
+          "maxMs": 9.52,
           "runsMs": [
-            38.96,
-            32.43,
-            17.93
+            9.44,
+            9.38,
+            9.52
           ],
-          "peakMemoryMb": 6.42,
+          "peakMemoryMb": 5.39,
           "exitCode": 0,
           "errors": [],
-          "relative": "4.1\u00d7 faster"
+          "relative": "15.1\u00d7 faster"
         },
         {
           "id": "ff_count_literal",
           "tool": "fastfind",
           "mode": "-c -F (count, literal)",
           "command": [
-            "C:\\Users\\Vineet\\Desktop\\micronaut\\fastfind\\target\\release\\fastfind.exe",
+            "D:\\a\\fastfind\\fastfind\\target\\release\\fastfind.exe",
             "-c",
             "-F",
             "TARGET_TOKEN",
@@ -262,15 +262,15 @@
           "family": "literal",
           "baseline": true,
           "ok": true,
-          "medianMs": 133.07,
-          "minMs": 125.34,
-          "maxMs": 136.56,
+          "medianMs": 142.7,
+          "minMs": 138.86,
+          "maxMs": 142.83,
           "runsMs": [
-            125.34,
-            136.56,
-            133.07
+            142.7,
+            138.86,
+            142.83
           ],
-          "peakMemoryMb": 23.62,
+          "peakMemoryMb": 18.71,
           "exitCode": 0,
           "errors": [],
           "relative": "baseline"
@@ -280,7 +280,7 @@
           "tool": "fastfind",
           "mode": "-c -F --no-ignore",
           "command": [
-            "C:\\Users\\Vineet\\Desktop\\micronaut\\fastfind\\target\\release\\fastfind.exe",
+            "D:\\a\\fastfind\\fastfind\\target\\release\\fastfind.exe",
             "-c",
             "-F",
             "TARGET_TOKEN",
@@ -291,15 +291,15 @@
           "baseline": true,
           "note": "Same file set as the OS built-ins: ignored dependency trees included.",
           "ok": true,
-          "medianMs": 140.99,
-          "minMs": 129.89,
-          "maxMs": 143.95,
+          "medianMs": 124.57,
+          "minMs": 121.4,
+          "maxMs": 133.66,
           "runsMs": [
-            140.99,
-            129.89,
-            143.95
+            124.57,
+            121.4,
+            133.66
           ],
-          "peakMemoryMb": 19.36,
+          "peakMemoryMb": 18.3,
           "exitCode": 0,
           "errors": [],
           "relative": "baseline"
@@ -309,7 +309,7 @@
           "tool": "fastfind",
           "mode": "-c (complex regex)",
           "command": [
-            "C:\\Users\\Vineet\\Desktop\\micronaut\\fastfind\\target\\release\\fastfind.exe",
+            "D:\\a\\fastfind\\fastfind\\target\\release\\fastfind.exe",
             "-c",
             "pub\\s+async\\s+fn\\s+handler_\\d+",
             "."
@@ -317,15 +317,15 @@
           "family": "regex",
           "baseline": true,
           "ok": true,
-          "medianMs": 170.2,
-          "minMs": 169.0,
-          "maxMs": 171.29,
+          "medianMs": 164.41,
+          "minMs": 153.96,
+          "maxMs": 165.1,
           "runsMs": [
-            169.0,
-            170.2,
-            171.29
+            153.96,
+            165.1,
+            164.41
           ],
-          "peakMemoryMb": 17.37,
+          "peakMemoryMb": 19.89,
           "exitCode": 0,
           "errors": [],
           "relative": "baseline"
@@ -335,7 +335,7 @@
           "tool": "fastfind",
           "mode": "-c -e rs -F (extension filter)",
           "command": [
-            "C:\\Users\\Vineet\\Desktop\\micronaut\\fastfind\\target\\release\\fastfind.exe",
+            "D:\\a\\fastfind\\fastfind\\target\\release\\fastfind.exe",
             "-c",
             "-e",
             "rs",
@@ -346,15 +346,15 @@
           "family": "ext",
           "baseline": true,
           "ok": true,
-          "medianMs": 46.07,
-          "minMs": 45.46,
-          "maxMs": 48.53,
+          "medianMs": 42.86,
+          "minMs": 42.69,
+          "maxMs": 44.47,
           "runsMs": [
-            48.53,
-            45.46,
-            46.07
+            42.69,
+            42.86,
+            44.47
           ],
-          "peakMemoryMb": 7.37,
+          "peakMemoryMb": 6.0,
           "exitCode": 0,
           "errors": [],
           "relative": "baseline"
@@ -375,18 +375,18 @@
           "compareTo": "ff_count_literal",
           "note": "Not ignore-aware; scans node_modules and target too.",
           "ok": true,
-          "medianMs": 2553.41,
-          "minMs": 2545.21,
-          "maxMs": 2597.92,
+          "medianMs": 2396.76,
+          "minMs": 2349.56,
+          "maxMs": 2406.32,
           "runsMs": [
-            2597.92,
-            2545.21,
-            2553.41
+            2349.56,
+            2396.76,
+            2406.32
           ],
-          "peakMemoryMb": 10.71,
+          "peakMemoryMb": 10.38,
           "exitCode": 0,
           "errors": [],
-          "relative": "19.2\u00d7 slower"
+          "relative": "16.8\u00d7 slower"
         },
         {
           "id": "pwsh_literal",
@@ -404,18 +404,18 @@
           "compareTo": "ff_count_literal",
           "note": "Not ignore-aware; scans node_modules and target too.",
           "ok": true,
-          "medianMs": 58789.44,
-          "minMs": 55481.37,
-          "maxMs": 62537.82,
+          "medianMs": 47527.9,
+          "minMs": 47019.54,
+          "maxMs": 48241.51,
           "runsMs": [
-            55481.37,
-            58789.44,
-            62537.82
+            47019.54,
+            47527.9,
+            48241.51
           ],
-          "peakMemoryMb": 268.86,
+          "peakMemoryMb": 240.06,
           "exitCode": 0,
           "errors": [],
-          "relative": "441.8\u00d7 slower"
+          "relative": "333.1\u00d7 slower"
         },
         {
           "id": "pwsh_regex",
@@ -433,18 +433,18 @@
           "compareTo": "ff_count_regex",
           "note": "Not ignore-aware; scans node_modules and target too.",
           "ok": true,
-          "medianMs": 1532.93,
-          "minMs": 1433.86,
-          "maxMs": 1570.0,
+          "medianMs": 1086.99,
+          "minMs": 1084.2,
+          "maxMs": 1121.97,
           "runsMs": [
-            1433.86,
-            1532.93,
-            1570.0
+            1086.99,
+            1121.97,
+            1084.2
           ],
-          "peakMemoryMb": 144.29,
+          "peakMemoryMb": 159.45,
           "exitCode": 0,
           "errors": [],
-          "relative": "9.0\u00d7 slower"
+          "relative": "6.6\u00d7 slower"
         }
       ],
       "map": [
@@ -453,7 +453,7 @@
           "tool": "fastfind",
           "mode": "map --max-lines 300",
           "command": [
-            "C:\\Users\\Vineet\\Desktop\\micronaut\\fastfind\\target\\release\\fastfind.exe",
+            "D:\\a\\fastfind\\fastfind\\target\\release\\fastfind.exe",
             "map",
             ".",
             "--max-lines",
@@ -462,15 +462,15 @@
           "family": "map",
           "baseline": true,
           "ok": true,
-          "medianMs": 2020.94,
-          "minMs": 2001.33,
-          "maxMs": 2049.43,
+          "medianMs": 3309.95,
+          "minMs": 3249.06,
+          "maxMs": 3372.41,
           "runsMs": [
-            2020.94,
-            2001.33,
-            2049.43
+            3372.41,
+            3309.95,
+            3249.06
           ],
-          "peakMemoryMb": 70.52,
+          "peakMemoryMb": 65.26,
           "exitCode": 0,
           "errors": [],
           "relative": "baseline"
@@ -480,7 +480,7 @@
           "tool": "fastfind",
           "mode": "map --json --max-lines 300",
           "command": [
-            "C:\\Users\\Vineet\\Desktop\\micronaut\\fastfind\\target\\release\\fastfind.exe",
+            "D:\\a\\fastfind\\fastfind\\target\\release\\fastfind.exe",
             "map",
             ".",
             "--json",
@@ -490,15 +490,15 @@
           "family": "map_json",
           "baseline": true,
           "ok": true,
-          "medianMs": 2310.01,
-          "minMs": 2237.72,
-          "maxMs": 2330.13,
+          "medianMs": 3557.72,
+          "minMs": 3416.54,
+          "maxMs": 3566.22,
           "runsMs": [
-            2330.13,
-            2310.01,
-            2237.72
+            3557.72,
+            3416.54,
+            3566.22
           ],
-          "peakMemoryMb": 69.4,
+          "peakMemoryMb": 66.49,
           "exitCode": 0,
           "errors": [],
           "relative": "baseline"
@@ -528,18 +528,18 @@
           "compareTo": "ff_map_text",
           "note": "Line-oriented approximation; no AST, no signatures, no bodies stripped.",
           "ok": true,
-          "medianMs": 1809.02,
-          "minMs": 1647.79,
-          "maxMs": 1866.66,
+          "medianMs": 1218.8,
+          "minMs": 1210.7,
+          "maxMs": 1231.85,
           "runsMs": [
-            1866.66,
-            1647.79,
-            1809.02
+            1231.85,
+            1210.7,
+            1218.8
           ],
-          "peakMemoryMb": 10.82,
+          "peakMemoryMb": 10.48,
           "exitCode": 0,
           "errors": [],
-          "relative": "1.1\u00d7 faster"
+          "relative": "2.7\u00d7 faster"
         },
         {
           "id": "pwsh_definitions",
@@ -557,18 +557,18 @@
           "compareTo": "ff_map_text",
           "note": "Line-oriented approximation; no AST, no signatures, no bodies stripped.",
           "ok": true,
-          "medianMs": 18908.79,
-          "minMs": 18882.86,
-          "maxMs": 20170.08,
+          "medianMs": 16280.04,
+          "minMs": 15406.73,
+          "maxMs": 16498.56,
           "runsMs": [
-            20170.08,
-            18882.86,
-            18908.79
+            15406.73,
+            16280.04,
+            16498.56
           ],
-          "peakMemoryMb": 164.5,
+          "peakMemoryMb": 174.7,
           "exitCode": 0,
           "errors": [],
-          "relative": "9.4\u00d7 slower"
+          "relative": "4.9\u00d7 slower"
         },
         {
           "id": "pwsh_walk",
@@ -585,15 +585,15 @@
           "baseline": true,
           "note": "Traversal-only baseline: no parsing or symbol extraction.",
           "ok": true,
-          "medianMs": 1511.06,
-          "minMs": 1448.55,
-          "maxMs": 1532.31,
+          "medianMs": 1262.16,
+          "minMs": 1254.75,
+          "maxMs": 1276.67,
           "runsMs": [
-            1448.55,
-            1532.31,
-            1511.06
+            1276.67,
+            1262.16,
+            1254.75
           ],
-          "peakMemoryMb": 91.14,
+          "peakMemoryMb": 114.56,
           "exitCode": 0,
           "errors": [],
           "relative": "baseline"
@@ -605,7 +605,7 @@
           "tool": "fastfind",
           "mode": "read <12 targets>",
           "command": [
-            "C:\\Users\\Vineet\\Desktop\\micronaut\\fastfind\\target\\release\\fastfind.exe",
+            "D:\\a\\fastfind\\fastfind\\target\\release\\fastfind.exe",
             "read",
             "src/rust/pkg_00/mod_00/service_0000.rs:166-245",
             "src/rust/pkg_01/mod_00/service_0001.rs:266-345",
@@ -623,15 +623,15 @@
           "family": "read",
           "baseline": true,
           "ok": true,
-          "medianMs": 10.23,
-          "minMs": 9.98,
-          "maxMs": 11.14,
+          "medianMs": 8.07,
+          "minMs": 8.02,
+          "maxMs": 8.49,
           "runsMs": [
-            9.98,
-            11.14,
-            10.23
+            8.49,
+            8.07,
+            8.02
           ],
-          "peakMemoryMb": 5.07,
+          "peakMemoryMb": 4.92,
           "exitCode": 0,
           "errors": [],
           "relative": "baseline"
@@ -641,7 +641,7 @@
           "tool": "fastfind",
           "mode": "read --json <12 targets>",
           "command": [
-            "C:\\Users\\Vineet\\Desktop\\micronaut\\fastfind\\target\\release\\fastfind.exe",
+            "D:\\a\\fastfind\\fastfind\\target\\release\\fastfind.exe",
             "read",
             "--json",
             "src/rust/pkg_00/mod_00/service_0000.rs:166-245",
@@ -660,15 +660,15 @@
           "family": "read_json",
           "baseline": true,
           "ok": true,
-          "medianMs": 12.34,
-          "minMs": 11.89,
-          "maxMs": 13.02,
+          "medianMs": 8.56,
+          "minMs": 8.55,
+          "maxMs": 8.84,
           "runsMs": [
-            13.02,
-            12.34,
-            11.89
+            8.84,
+            8.55,
+            8.56
           ],
-          "peakMemoryMb": 5.1,
+          "peakMemoryMb": 4.93,
           "exitCode": 0,
           "errors": [],
           "relative": "baseline"
@@ -689,36 +689,1120 @@
           "compareTo": "ff_read_text",
           "note": "One shell process; each file is read with Get-Content.",
           "ok": true,
-          "medianMs": 569.1,
-          "minMs": 539.23,
-          "maxMs": 712.0,
+          "medianMs": 496.09,
+          "minMs": 494.91,
+          "maxMs": 497.1,
           "runsMs": [
-            539.23,
-            712.0,
-            569.1
+            496.09,
+            494.91,
+            497.1
           ],
-          "peakMemoryMb": 87.11,
+          "peakMemoryMb": 100.14,
           "exitCode": 0,
           "errors": [],
-          "relative": "55.6\u00d7 slower"
+          "relative": "61.5\u00d7 slower"
         }
       ],
       "runs": 3,
       "startupRuns": 10,
-      "generatedAt": "2026-12-16T21:15:08Z",
+      "generatedAt": "2026-12-17T09:03:00Z",
       "status": "measured"
     },
     {
+      "schemaVersion": 1,
       "os": "macos",
       "label": "macOS",
-      "runner": "macos-latest",
-      "status": "pending"
+      "runner": "macos26",
+      "environment": {
+        "os": "macos",
+        "runner": "macos26",
+        "platform": "macOS-26.7.3-arm64-arm-64bit-Mach-O",
+        "machine": "arm64",
+        "cpu": "Apple M1 (Virtual)",
+        "cpuCount": 3,
+        "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+        "fastfind": "fastfind 1.0.0",
+        "python": "3.15.2",
+        "generatedAt": "2026-12-17T09:04:35Z",
+        "runUrl": "https://github.com/vinit-s-shinde/fastfind/actions/runs/50014993312",
+        "commit": "cbd0e5ccc00bb647a9e2f5390bbe826a99543955"
+      },
+      "corpus": {
+        "name": "mixed-heavy-v1",
+        "generatedAt": "2026-12-17T09:04:35Z",
+        "sourceFiles": 601,
+        "sourceLines": 1374113,
+        "sourceBytes": 37971741,
+        "configFiles": 204,
+        "ignoredFiles": 1101,
+        "ignoredBytes": 5589369,
+        "largeFiles": 4,
+        "largeBytes": 20971533,
+        "binaryFiles": 20,
+        "binaryBytes": 5242880,
+        "totalFiles": 1931,
+        "totalBytes": 69949587,
+        "maxDepth": 25,
+        "lineRange": "500\u20135,000",
+        "largeFileSize": "5 MB",
+        "languages": {
+          "rust": {
+            "files": 120,
+            "lines": 274755,
+            "bytes": 10550360
+          },
+          "java": {
+            "files": 120,
+            "lines": 274635,
+            "bytes": 7173870
+          },
+          "python": {
+            "files": 120,
+            "lines": 274500,
+            "bytes": 7297890
+          },
+          "typescript": {
+            "files": 121,
+            "lines": 275363,
+            "bytes": 6998596
+          },
+          "javascript": {
+            "files": 120,
+            "lines": 274860,
+            "bytes": 5951025
+          }
+        },
+        "quick": false
+      },
+      "startup": [
+        {
+          "id": "fastfind_version",
+          "tool": "fastfind",
+          "mode": "--version",
+          "command": [
+            "/Users/runner/work/fastfind/fastfind/target/release/fastfind",
+            "--version"
+          ],
+          "family": "startup",
+          "baseline": true,
+          "ok": true,
+          "medianMs": 5.35,
+          "minMs": 4.37,
+          "maxMs": 7.26,
+          "runsMs": [
+            6.54,
+            5.98,
+            4.39,
+            4.77,
+            6.24,
+            7.26,
+            5.31,
+            5.39,
+            4.42,
+            4.37
+          ],
+          "peakMemoryMb": 2.11,
+          "exitCode": 0,
+          "errors": [],
+          "relative": "baseline"
+        },
+        {
+          "id": "grep_startup",
+          "tool": "grep",
+          "mode": "--version",
+          "command": [
+            "grep",
+            "--version"
+          ],
+          "family": "startup",
+          "baseline": false,
+          "compareTo": "fastfind_version",
+          "ok": true,
+          "medianMs": 6.8,
+          "minMs": 5.02,
+          "maxMs": 8.3,
+          "runsMs": [
+            6.16,
+            5.07,
+            5.77,
+            6.59,
+            7.95,
+            7.01,
+            8.3,
+            8.06,
+            7.57,
+            5.02
+          ],
+          "peakMemoryMb": 1.45,
+          "exitCode": 0,
+          "errors": [],
+          "relative": "1.3\u00d7 slower"
+        }
+      ],
+      "search": [
+        {
+          "id": "ff_agent",
+          "tool": "fastfind",
+          "mode": "-a -F (agent, capped 100)",
+          "command": [
+            "/Users/runner/work/fastfind/fastfind/target/release/fastfind",
+            "-a",
+            "-F",
+            "TARGET_TOKEN",
+            "."
+          ],
+          "family": "agent",
+          "baseline": true,
+          "compareTo": "ff_count_literal",
+          "note": "Early-exit mode; compare with the full count row, not as identical work.",
+          "ok": true,
+          "medianMs": 13.0,
+          "minMs": 11.61,
+          "maxMs": 14.05,
+          "runsMs": [
+            13.0,
+            11.61,
+            14.05
+          ],
+          "peakMemoryMb": 3.88,
+          "exitCode": 0,
+          "errors": [],
+          "relative": "4.7\u00d7 faster"
+        },
+        {
+          "id": "ff_count_literal",
+          "tool": "fastfind",
+          "mode": "-c -F (count, literal)",
+          "command": [
+            "/Users/runner/work/fastfind/fastfind/target/release/fastfind",
+            "-c",
+            "-F",
+            "TARGET_TOKEN",
+            "."
+          ],
+          "family": "literal",
+          "baseline": true,
+          "ok": true,
+          "medianMs": 61.02,
+          "minMs": 55.15,
+          "maxMs": 79.64,
+          "runsMs": [
+            55.15,
+            61.02,
+            79.64
+          ],
+          "peakMemoryMb": 18.64,
+          "exitCode": 0,
+          "errors": [],
+          "relative": "baseline"
+        },
+        {
+          "id": "ff_count_literal_no_ignore",
+          "tool": "fastfind",
+          "mode": "-c -F --no-ignore",
+          "command": [
+            "/Users/runner/work/fastfind/fastfind/target/release/fastfind",
+            "-c",
+            "-F",
+            "TARGET_TOKEN",
+            "--no-ignore",
+            "."
+          ],
+          "family": "literal_full",
+          "baseline": true,
+          "note": "Same file set as the OS built-ins: ignored dependency trees included.",
+          "ok": true,
+          "medianMs": 54.36,
+          "minMs": 53.94,
+          "maxMs": 57.37,
+          "runsMs": [
+            54.36,
+            53.94,
+            57.37
+          ],
+          "peakMemoryMb": 17.8,
+          "exitCode": 0,
+          "errors": [],
+          "relative": "baseline"
+        },
+        {
+          "id": "ff_count_regex",
+          "tool": "fastfind",
+          "mode": "-c (complex regex)",
+          "command": [
+            "/Users/runner/work/fastfind/fastfind/target/release/fastfind",
+            "-c",
+            "pub\\s+async\\s+fn\\s+handler_\\d+",
+            "."
+          ],
+          "family": "regex",
+          "baseline": true,
+          "ok": true,
+          "medianMs": 95.71,
+          "minMs": 95.24,
+          "maxMs": 102.36,
+          "runsMs": [
+            102.36,
+            95.24,
+            95.71
+          ],
+          "peakMemoryMb": 9.75,
+          "exitCode": 0,
+          "errors": [],
+          "relative": "baseline"
+        },
+        {
+          "id": "ff_count_ext",
+          "tool": "fastfind",
+          "mode": "-c -e rs -F (extension filter)",
+          "command": [
+            "/Users/runner/work/fastfind/fastfind/target/release/fastfind",
+            "-c",
+            "-e",
+            "rs",
+            "-F",
+            "TARGET_TOKEN",
+            "."
+          ],
+          "family": "ext",
+          "baseline": true,
+          "ok": true,
+          "medianMs": 29.8,
+          "minMs": 28.81,
+          "maxMs": 34.06,
+          "runsMs": [
+            28.81,
+            29.8,
+            34.06
+          ],
+          "peakMemoryMb": 4.89,
+          "exitCode": 0,
+          "errors": [],
+          "relative": "baseline"
+        },
+        {
+          "id": "grep_literal",
+          "tool": "grep",
+          "mode": "-rcF (literal count)",
+          "command": [
+            "grep",
+            "-rcF",
+            "TARGET_TOKEN",
+            "."
+          ],
+          "family": "literal",
+          "baseline": false,
+          "compareTo": "ff_count_literal",
+          "note": "Not ignore-aware; scans node_modules and target too.",
+          "ok": true,
+          "medianMs": 535.73,
+          "minMs": 502.68,
+          "maxMs": 569.41,
+          "runsMs": [
+            535.73,
+            569.41,
+            502.68
+          ],
+          "peakMemoryMb": 13.91,
+          "exitCode": 0,
+          "errors": [],
+          "relative": "8.8\u00d7 slower"
+        },
+        {
+          "id": "grep_regex",
+          "tool": "grep",
+          "mode": "-rcE (regex count)",
+          "command": [
+            "grep",
+            "-rcE",
+            "pub[[:space:]]+async[[:space:]]+fn[[:space:]]+handler_[0-9]+",
+            "."
+          ],
+          "family": "regex",
+          "baseline": false,
+          "compareTo": "ff_count_regex",
+          "note": "Not ignore-aware; scans node_modules and target too.",
+          "ok": true,
+          "medianMs": 872.34,
+          "minMs": 872.16,
+          "maxMs": 879.64,
+          "runsMs": [
+            872.34,
+            872.16,
+            879.64
+          ],
+          "peakMemoryMb": 13.92,
+          "exitCode": 1,
+          "errors": [],
+          "relative": "9.1\u00d7 slower"
+        }
+      ],
+      "map": [
+        {
+          "id": "ff_map_text",
+          "tool": "fastfind",
+          "mode": "map --max-lines 300",
+          "command": [
+            "/Users/runner/work/fastfind/fastfind/target/release/fastfind",
+            "map",
+            ".",
+            "--max-lines",
+            "300"
+          ],
+          "family": "map",
+          "baseline": true,
+          "ok": true,
+          "medianMs": 2144.94,
+          "minMs": 1978.33,
+          "maxMs": 2306.43,
+          "runsMs": [
+            1978.33,
+            2306.43,
+            2144.94
+          ],
+          "peakMemoryMb": 66.19,
+          "exitCode": 0,
+          "errors": [],
+          "relative": "baseline"
+        },
+        {
+          "id": "ff_map_json",
+          "tool": "fastfind",
+          "mode": "map --json --max-lines 300",
+          "command": [
+            "/Users/runner/work/fastfind/fastfind/target/release/fastfind",
+            "map",
+            ".",
+            "--json",
+            "--max-lines",
+            "300"
+          ],
+          "family": "map_json",
+          "baseline": true,
+          "ok": true,
+          "medianMs": 1771.82,
+          "minMs": 1740.01,
+          "maxMs": 2214.82,
+          "runsMs": [
+            2214.82,
+            1771.82,
+            1740.01
+          ],
+          "peakMemoryMb": 68.84,
+          "exitCode": 0,
+          "errors": [],
+          "relative": "baseline"
+        },
+        {
+          "id": "grep_definitions",
+          "tool": "grep",
+          "mode": "-rnE definition regex",
+          "command": [
+            "grep",
+            "-rnE",
+            "^[[:space:]]*(pub[[:space:]]+)?(async[[:space:]]+)?(fn|class|struct|interface|enum|trait|impl|def|function)[[:space:]]",
+            "."
+          ],
+          "family": "map",
+          "baseline": false,
+          "compareTo": "ff_map_text",
+          "note": "Line-oriented approximation; no AST, no signatures, no bodies stripped.",
+          "ok": true,
+          "medianMs": 2618.43,
+          "minMs": 2508.35,
+          "maxMs": 2981.34,
+          "runsMs": [
+            2981.34,
+            2508.35,
+            2618.43
+          ],
+          "peakMemoryMb": 13.91,
+          "exitCode": 0,
+          "errors": [],
+          "relative": "1.2\u00d7 slower"
+        },
+        {
+          "id": "find_walk",
+          "tool": "find",
+          "mode": "-type f",
+          "command": [
+            "find",
+            ".",
+            "-type",
+            "f"
+          ],
+          "family": "walk",
+          "baseline": true,
+          "note": "Traversal-only baseline: no parsing or symbol extraction.",
+          "ok": true,
+          "medianMs": 38.93,
+          "minMs": 29.93,
+          "maxMs": 46.42,
+          "runsMs": [
+            29.93,
+            46.42,
+            38.93
+          ],
+          "peakMemoryMb": 1.59,
+          "exitCode": 0,
+          "errors": [],
+          "relative": "baseline"
+        }
+      ],
+      "read": [
+        {
+          "id": "ff_read_text",
+          "tool": "fastfind",
+          "mode": "read <12 targets>",
+          "command": [
+            "/Users/runner/work/fastfind/fastfind/target/release/fastfind",
+            "read",
+            "src/rust/pkg_00/mod_00/service_0000.rs:166-245",
+            "src/rust/pkg_01/mod_00/service_0001.rs:266-345",
+            "src/java/pkg_00/mod_00/service_0120.java:166-245",
+            "src/java/pkg_01/mod_00/service_0121.java:266-345",
+            "src/python/pkg_00/mod_00/service_0240.py:166-245",
+            "src/python/pkg_01/mod_00/service_0241.py:266-345",
+            "src/typescript/pkg_00/mod_00/service_0360.ts:166-245",
+            "src/typescript/pkg_01/mod_00/service_0361.ts:266-345",
+            "src/javascript/pkg_00/mod_00/service_0480.js:166-245",
+            "src/javascript/pkg_01/mod_00/service_0481.js:266-345",
+            "src/deep/level_01/level_02/level_03/level_04/level_05/level_06/level_07/level_08/level_09/level_10/level_11/level_12/level_13/level_14/level_15/level_16/level_17/level_18/level_19/level_20/leaf.ts:100-180",
+            "config/toml/config_000.toml:1-50"
+          ],
+          "family": "read",
+          "baseline": true,
+          "ok": true,
+          "medianMs": 7.61,
+          "minMs": 6.55,
+          "maxMs": 9.67,
+          "runsMs": [
+            9.67,
+            7.61,
+            6.55
+          ],
+          "peakMemoryMb": 2.3,
+          "exitCode": 0,
+          "errors": [],
+          "relative": "baseline"
+        },
+        {
+          "id": "ff_read_json",
+          "tool": "fastfind",
+          "mode": "read --json <12 targets>",
+          "command": [
+            "/Users/runner/work/fastfind/fastfind/target/release/fastfind",
+            "read",
+            "--json",
+            "src/rust/pkg_00/mod_00/service_0000.rs:166-245",
+            "src/rust/pkg_01/mod_00/service_0001.rs:266-345",
+            "src/java/pkg_00/mod_00/service_0120.java:166-245",
+            "src/java/pkg_01/mod_00/service_0121.java:266-345",
+            "src/python/pkg_00/mod_00/service_0240.py:166-245",
+            "src/python/pkg_01/mod_00/service_0241.py:266-345",
+            "src/typescript/pkg_00/mod_00/service_0360.ts:166-245",
+            "src/typescript/pkg_01/mod_00/service_0361.ts:266-345",
+            "src/javascript/pkg_00/mod_00/service_0480.js:166-245",
+            "src/javascript/pkg_01/mod_00/service_0481.js:266-345",
+            "src/deep/level_01/level_02/level_03/level_04/level_05/level_06/level_07/level_08/level_09/level_10/level_11/level_12/level_13/level_14/level_15/level_16/level_17/level_18/level_19/level_20/leaf.ts:100-180",
+            "config/toml/config_000.toml:1-50"
+          ],
+          "family": "read_json",
+          "baseline": true,
+          "ok": true,
+          "medianMs": 10.06,
+          "minMs": 9.87,
+          "maxMs": 13.61,
+          "runsMs": [
+            9.87,
+            13.61,
+            10.06
+          ],
+          "peakMemoryMb": 2.45,
+          "exitCode": 0,
+          "errors": [],
+          "relative": "baseline"
+        },
+        {
+          "id": "sed_read",
+          "tool": "sed",
+          "mode": "sed -n START,ENDp (loop)",
+          "command": [
+            "bash",
+            "-c",
+            "while IFS='|' read -r path start end; do sed -n \"${start},${end}p\" \"$path\"; done <<'EOF'\nsrc/rust/pkg_00/mod_00/service_0000.rs|166|245\nsrc/rust/pkg_01/mod_00/service_0001.rs|266|345\nsrc/java/pkg_00/mod_00/service_0120.java|166|245\nsrc/java/pkg_01/mod_00/service_0121.java|266|345\nsrc/python/pkg_00/mod_00/service_0240.py|166|245\nsrc/python/pkg_01/mod_00/service_0241.py|266|345\nsrc/typescript/pkg_00/mod_00/service_0360.ts|166|245\nsrc/typescript/pkg_01/mod_00/service_0361.ts|266|345\nsrc/javascript/pkg_00/mod_00/service_0480.js|166|245\nsrc/javascript/pkg_01/mod_00/service_0481.js|266|345\nsrc/deep/level_01/level_02/level_03/level_04/level_05/level_06/level_07/level_08/level_09/level_10/level_11/level_12/level_13/level_14/level_15/level_16/level_17/level_18/level_19/level_20/leaf.ts|100|180\nconfig/toml/config_000.toml|1|50\nEOF"
+          ],
+          "family": "read",
+          "baseline": false,
+          "compareTo": "ff_read_text",
+          "note": "One shell process; one sed invocation per file.",
+          "ok": true,
+          "medianMs": 41.46,
+          "minMs": 36.71,
+          "maxMs": 58.19,
+          "runsMs": [
+            36.71,
+            41.46,
+            58.19
+          ],
+          "peakMemoryMb": 2.03,
+          "exitCode": 0,
+          "errors": [],
+          "relative": "5.4\u00d7 slower"
+        }
+      ],
+      "runs": 3,
+      "startupRuns": 10,
+      "generatedAt": "2026-12-17T09:05:10Z",
+      "status": "measured"
     },
     {
+      "schemaVersion": 1,
       "os": "linux",
       "label": "Linux",
-      "runner": "ubuntu-latest",
-      "status": "pending"
+      "runner": "ubuntu26",
+      "environment": {
+        "os": "linux",
+        "runner": "ubuntu26",
+        "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
+        "machine": "x86_64",
+        "cpu": "AMD EPYC 9V45 96-Core Processor",
+        "cpuCount": 4,
+        "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+        "fastfind": "fastfind 1.0.0",
+        "python": "3.14.4",
+        "generatedAt": "2026-12-17T09:05:55Z",
+        "runUrl": "https://github.com/vinit-s-shinde/fastfind/actions/runs/50014993312",
+        "commit": "cbd0e5ccc00bb647a9e2f5390bbe826a99543955"
+      },
+      "corpus": {
+        "name": "mixed-heavy-v1",
+        "generatedAt": "2026-12-17T09:05:55Z",
+        "sourceFiles": 601,
+        "sourceLines": 1374113,
+        "sourceBytes": 37971741,
+        "configFiles": 204,
+        "ignoredFiles": 1101,
+        "ignoredBytes": 5589369,
+        "largeFiles": 4,
+        "largeBytes": 20971533,
+        "binaryFiles": 20,
+        "binaryBytes": 5242880,
+        "totalFiles": 1931,
+        "totalBytes": 69949587,
+        "maxDepth": 25,
+        "lineRange": "500\u20135,000",
+        "largeFileSize": "5 MB",
+        "languages": {
+          "rust": {
+            "files": 120,
+            "lines": 274755,
+            "bytes": 10550360
+          },
+          "java": {
+            "files": 120,
+            "lines": 274635,
+            "bytes": 7173870
+          },
+          "python": {
+            "files": 120,
+            "lines": 274500,
+            "bytes": 7297890
+          },
+          "typescript": {
+            "files": 121,
+            "lines": 275363,
+            "bytes": 6998596
+          },
+          "javascript": {
+            "files": 120,
+            "lines": 274860,
+            "bytes": 5951025
+          }
+        },
+        "quick": false
+      },
+      "startup": [
+        {
+          "id": "fastfind_version",
+          "tool": "fastfind",
+          "mode": "--version",
+          "command": [
+            "/home/runner/work/fastfind/fastfind/target/release/fastfind",
+            "--version"
+          ],
+          "family": "startup",
+          "baseline": true,
+          "ok": true,
+          "medianMs": 0.82,
+          "minMs": 0.8,
+          "maxMs": 0.86,
+          "runsMs": [
+            0.86,
+            0.82,
+            0.82,
+            0.84,
+            0.82,
+            0.8,
+            0.81,
+            0.81,
+            0.82,
+            0.8
+          ],
+          "peakMemoryMb": 22.61,
+          "exitCode": 0,
+          "errors": [],
+          "relative": "baseline"
+        },
+        {
+          "id": "grep_startup",
+          "tool": "grep",
+          "mode": "--version",
+          "command": [
+            "grep",
+            "--version"
+          ],
+          "family": "startup",
+          "baseline": false,
+          "compareTo": "fastfind_version",
+          "ok": true,
+          "medianMs": 0.83,
+          "minMs": 0.81,
+          "maxMs": 0.92,
+          "runsMs": [
+            0.81,
+            0.81,
+            0.83,
+            0.83,
+            0.81,
+            0.81,
+            0.92,
+            0.88,
+            0.85,
+            0.85
+          ],
+          "peakMemoryMb": 22.61,
+          "exitCode": 0,
+          "errors": [],
+          "relative": "1.0\u00d7 slower"
+        }
+      ],
+      "search": [
+        {
+          "id": "ff_agent",
+          "tool": "fastfind",
+          "mode": "-a -F (agent, capped 100)",
+          "command": [
+            "/home/runner/work/fastfind/fastfind/target/release/fastfind",
+            "-a",
+            "-F",
+            "TARGET_TOKEN",
+            "."
+          ],
+          "family": "agent",
+          "baseline": true,
+          "compareTo": "ff_count_literal",
+          "note": "Early-exit mode; compare with the full count row, not as identical work.",
+          "ok": true,
+          "medianMs": 2.56,
+          "minMs": 2.54,
+          "maxMs": 2.58,
+          "runsMs": [
+            2.56,
+            2.58,
+            2.54
+          ],
+          "peakMemoryMb": 22.61,
+          "exitCode": 0,
+          "errors": [],
+          "relative": "10.5\u00d7 faster"
+        },
+        {
+          "id": "ff_count_literal",
+          "tool": "fastfind",
+          "mode": "-c -F (count, literal)",
+          "command": [
+            "/home/runner/work/fastfind/fastfind/target/release/fastfind",
+            "-c",
+            "-F",
+            "TARGET_TOKEN",
+            "."
+          ],
+          "family": "literal",
+          "baseline": true,
+          "ok": true,
+          "medianMs": 26.96,
+          "minMs": 25.39,
+          "maxMs": 29.08,
+          "runsMs": [
+            25.39,
+            26.96,
+            29.08
+          ],
+          "peakMemoryMb": 22.61,
+          "exitCode": 0,
+          "errors": [],
+          "relative": "baseline"
+        },
+        {
+          "id": "ff_count_literal_no_ignore",
+          "tool": "fastfind",
+          "mode": "-c -F --no-ignore",
+          "command": [
+            "/home/runner/work/fastfind/fastfind/target/release/fastfind",
+            "-c",
+            "-F",
+            "TARGET_TOKEN",
+            "--no-ignore",
+            "."
+          ],
+          "family": "literal_full",
+          "baseline": true,
+          "note": "Same file set as the OS built-ins: ignored dependency trees included.",
+          "ok": true,
+          "medianMs": 30.48,
+          "minMs": 26.51,
+          "maxMs": 38.11,
+          "runsMs": [
+            38.11,
+            30.48,
+            26.51
+          ],
+          "peakMemoryMb": 22.61,
+          "exitCode": 0,
+          "errors": [],
+          "relative": "baseline"
+        },
+        {
+          "id": "ff_count_regex",
+          "tool": "fastfind",
+          "mode": "-c (complex regex)",
+          "command": [
+            "/home/runner/work/fastfind/fastfind/target/release/fastfind",
+            "-c",
+            "pub\\s+async\\s+fn\\s+handler_\\d+",
+            "."
+          ],
+          "family": "regex",
+          "baseline": true,
+          "ok": true,
+          "medianMs": 35.32,
+          "minMs": 34.69,
+          "maxMs": 36.13,
+          "runsMs": [
+            35.32,
+            36.13,
+            34.69
+          ],
+          "peakMemoryMb": 22.61,
+          "exitCode": 0,
+          "errors": [],
+          "relative": "baseline"
+        },
+        {
+          "id": "ff_count_ext",
+          "tool": "fastfind",
+          "mode": "-c -e rs -F (extension filter)",
+          "command": [
+            "/home/runner/work/fastfind/fastfind/target/release/fastfind",
+            "-c",
+            "-e",
+            "rs",
+            "-F",
+            "TARGET_TOKEN",
+            "."
+          ],
+          "family": "ext",
+          "baseline": true,
+          "ok": true,
+          "medianMs": 9.23,
+          "minMs": 8.89,
+          "maxMs": 9.84,
+          "runsMs": [
+            9.23,
+            9.84,
+            8.89
+          ],
+          "peakMemoryMb": 22.61,
+          "exitCode": 0,
+          "errors": [],
+          "relative": "baseline"
+        },
+        {
+          "id": "grep_literal",
+          "tool": "grep",
+          "mode": "-rcF (literal count)",
+          "command": [
+            "grep",
+            "-rcF",
+            "TARGET_TOKEN",
+            "."
+          ],
+          "family": "literal",
+          "baseline": false,
+          "compareTo": "ff_count_literal",
+          "note": "Not ignore-aware; scans node_modules and target too.",
+          "ok": true,
+          "medianMs": 30.08,
+          "minMs": 30.01,
+          "maxMs": 30.26,
+          "runsMs": [
+            30.26,
+            30.01,
+            30.08
+          ],
+          "peakMemoryMb": 22.61,
+          "exitCode": 0,
+          "errors": [],
+          "relative": "1.1\u00d7 slower"
+        },
+        {
+          "id": "grep_regex",
+          "tool": "grep",
+          "mode": "-rcE (regex count)",
+          "command": [
+            "grep",
+            "-rcE",
+            "pub[[:space:]]+async[[:space:]]+fn[[:space:]]+handler_[0-9]+",
+            "."
+          ],
+          "family": "regex",
+          "baseline": false,
+          "compareTo": "ff_count_regex",
+          "note": "Not ignore-aware; scans node_modules and target too.",
+          "ok": true,
+          "medianMs": 48.53,
+          "minMs": 48.34,
+          "maxMs": 48.76,
+          "runsMs": [
+            48.76,
+            48.53,
+            48.34
+          ],
+          "peakMemoryMb": 22.61,
+          "exitCode": 1,
+          "errors": [],
+          "relative": "1.4\u00d7 slower"
+        }
+      ],
+      "map": [
+        {
+          "id": "ff_map_text",
+          "tool": "fastfind",
+          "mode": "map --max-lines 300",
+          "command": [
+            "/home/runner/work/fastfind/fastfind/target/release/fastfind",
+            "map",
+            ".",
+            "--max-lines",
+            "300"
+          ],
+          "family": "map",
+          "baseline": true,
+          "ok": true,
+          "medianMs": 1299.7,
+          "minMs": 1274.03,
+          "maxMs": 1360.49,
+          "runsMs": [
+            1360.49,
+            1299.7,
+            1274.03
+          ],
+          "peakMemoryMb": 64.95,
+          "exitCode": 0,
+          "errors": [],
+          "relative": "baseline"
+        },
+        {
+          "id": "ff_map_json",
+          "tool": "fastfind",
+          "mode": "map --json --max-lines 300",
+          "command": [
+            "/home/runner/work/fastfind/fastfind/target/release/fastfind",
+            "map",
+            ".",
+            "--json",
+            "--max-lines",
+            "300"
+          ],
+          "family": "map_json",
+          "baseline": true,
+          "ok": true,
+          "medianMs": 1434.51,
+          "minMs": 1427.35,
+          "maxMs": 1475.58,
+          "runsMs": [
+            1475.58,
+            1427.35,
+            1434.51
+          ],
+          "peakMemoryMb": 66.29,
+          "exitCode": 0,
+          "errors": [],
+          "relative": "baseline"
+        },
+        {
+          "id": "grep_definitions",
+          "tool": "grep",
+          "mode": "-rnE definition regex",
+          "command": [
+            "grep",
+            "-rnE",
+            "^[[:space:]]*(pub[[:space:]]+)?(async[[:space:]]+)?(fn|class|struct|interface|enum|trait|impl|def|function)[[:space:]]",
+            "."
+          ],
+          "family": "map",
+          "baseline": false,
+          "compareTo": "ff_map_text",
+          "note": "Line-oriented approximation; no AST, no signatures, no bodies stripped.",
+          "ok": true,
+          "medianMs": 406.63,
+          "minMs": 389.19,
+          "maxMs": 409.2,
+          "runsMs": [
+            409.2,
+            389.19,
+            406.63
+          ],
+          "peakMemoryMb": 22.61,
+          "exitCode": 0,
+          "errors": [],
+          "relative": "3.2\u00d7 faster"
+        },
+        {
+          "id": "find_walk",
+          "tool": "find",
+          "mode": "-type f",
+          "command": [
+            "find",
+            ".",
+            "-type",
+            "f"
+          ],
+          "family": "walk",
+          "baseline": true,
+          "note": "Traversal-only baseline: no parsing or symbol extraction.",
+          "ok": true,
+          "medianMs": 13.06,
+          "minMs": 10.56,
+          "maxMs": 15.03,
+          "runsMs": [
+            13.06,
+            10.56,
+            15.03
+          ],
+          "peakMemoryMb": 22.61,
+          "exitCode": 0,
+          "errors": [],
+          "relative": "baseline"
+        }
+      ],
+      "read": [
+        {
+          "id": "ff_read_text",
+          "tool": "fastfind",
+          "mode": "read <12 targets>",
+          "command": [
+            "/home/runner/work/fastfind/fastfind/target/release/fastfind",
+            "read",
+            "src/rust/pkg_00/mod_00/service_0000.rs:166-245",
+            "src/rust/pkg_01/mod_00/service_0001.rs:266-345",
+            "src/java/pkg_00/mod_00/service_0120.java:166-245",
+            "src/java/pkg_01/mod_00/service_0121.java:266-345",
+            "src/python/pkg_00/mod_00/service_0240.py:166-245",
+            "src/python/pkg_01/mod_00/service_0241.py:266-345",
+            "src/typescript/pkg_00/mod_00/service_0360.ts:166-245",
+            "src/typescript/pkg_01/mod_00/service_0361.ts:266-345",
+            "src/javascript/pkg_00/mod_00/service_0480.js:166-245",
+            "src/javascript/pkg_01/mod_00/service_0481.js:266-345",
+            "src/deep/level_01/level_02/level_03/level_04/level_05/level_06/level_07/level_08/level_09/level_10/level_11/level_12/level_13/level_14/level_15/level_16/level_17/level_18/level_19/level_20/leaf.ts:100-180",
+            "config/toml/config_000.toml:1-50"
+          ],
+          "family": "read",
+          "baseline": true,
+          "ok": true,
+          "medianMs": 2.59,
+          "minMs": 2.03,
+          "maxMs": 2.63,
+          "runsMs": [
+            2.59,
+            2.63,
+            2.03
+          ],
+          "peakMemoryMb": 22.61,
+          "exitCode": 0,
+          "errors": [],
+          "relative": "baseline"
+        },
+        {
+          "id": "ff_read_json",
+          "tool": "fastfind",
+          "mode": "read --json <12 targets>",
+          "command": [
+            "/home/runner/work/fastfind/fastfind/target/release/fastfind",
+            "read",
+            "--json",
+            "src/rust/pkg_00/mod_00/service_0000.rs:166-245",
+            "src/rust/pkg_01/mod_00/service_0001.rs:266-345",
+            "src/java/pkg_00/mod_00/service_0120.java:166-245",
+            "src/java/pkg_01/mod_00/service_0121.java:266-345",
+            "src/python/pkg_00/mod_00/service_0240.py:166-245",
+            "src/python/pkg_01/mod_00/service_0241.py:266-345",
+            "src/typescript/pkg_00/mod_00/service_0360.ts:166-245",
+            "src/typescript/pkg_01/mod_00/service_0361.ts:266-345",
+            "src/javascript/pkg_00/mod_00/service_0480.js:166-245",
+            "src/javascript/pkg_01/mod_00/service_0481.js:266-345",
+            "src/deep/level_01/level_02/level_03/level_04/level_05/level_06/level_07/level_08/level_09/level_10/level_11/level_12/level_13/level_14/level_15/level_16/level_17/level_18/level_19/level_20/leaf.ts:100-180",
+            "config/toml/config_000.toml:1-50"
+          ],
+          "family": "read_json",
+          "baseline": true,
+          "ok": true,
+          "medianMs": 1.48,
+          "minMs": 1.23,
+          "maxMs": 1.93,
+          "runsMs": [
+            1.93,
+            1.23,
+            1.48
+          ],
+          "peakMemoryMb": 22.61,
+          "exitCode": 0,
+          "errors": [],
+          "relative": "baseline"
+        },
+        {
+          "id": "sed_read",
+          "tool": "sed",
+          "mode": "sed -n START,ENDp (loop)",
+          "command": [
+            "bash",
+            "-c",
+            "while IFS='|' read -r path start end; do sed -n \"${start},${end}p\" \"$path\"; done <<'EOF'\nsrc/rust/pkg_00/mod_00/service_0000.rs|166|245\nsrc/rust/pkg_01/mod_00/service_0001.rs|266|345\nsrc/java/pkg_00/mod_00/service_0120.java|166|245\nsrc/java/pkg_01/mod_00/service_0121.java|266|345\nsrc/python/pkg_00/mod_00/service_0240.py|166|245\nsrc/python/pkg_01/mod_00/service_0241.py|266|345\nsrc/typescript/pkg_00/mod_00/service_0360.ts|166|245\nsrc/typescript/pkg_01/mod_00/service_0361.ts|266|345\nsrc/javascript/pkg_00/mod_00/service_0480.js|166|245\nsrc/javascript/pkg_01/mod_00/service_0481.js|266|345\nsrc/deep/level_01/level_02/level_03/level_04/level_05/level_06/level_07/level_08/level_09/level_10/level_11/level_12/level_13/level_14/level_15/level_16/level_17/level_18/level_19/level_20/leaf.ts|100|180\nconfig/toml/config_000.toml|1|50\nEOF"
+          ],
+          "family": "read",
+          "baseline": false,
+          "compareTo": "ff_read_text",
+          "note": "One shell process; one sed invocation per file.",
+          "ok": true,
+          "medianMs": 22.14,
+          "minMs": 14.81,
+          "maxMs": 26.96,
+          "runsMs": [
+            26.96,
+            22.14,
+            14.81
+          ],
+          "peakMemoryMb": 22.61,
+          "exitCode": 0,
+          "errors": [],
+          "relative": "8.5\u00d7 slower"
+        }
+      ],
+      "runs": 3,
+      "startupRuns": 10,
+      "generatedAt": "2026-12-17T09:06:09Z",
+      "status": "measured"
     }
   ],
   "legacy": {

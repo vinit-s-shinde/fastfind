@@ -1,6 +1,6 @@
 ---
 title: Releases & Changelog
-description: ripseek v1.0.0 and v0.1.0 release notes, how tagged releases are built and published, and how to upgrade safely.
+description: ripseek v1.0.1, v1.0.0, and v0.1.0 release notes, how tagged releases are built and published, and how to upgrade safely.
 ---
 
 `ripseek` uses semantic-style version numbers. Release metadata is maintained in `site/src/data/releases.ts`, which drives the [releases overview](/releases/) and per-release pages. This page summarizes those releases and explains how a version is shipped.
@@ -9,8 +9,17 @@ description: ripseek v1.0.0 and v0.1.0 release notes, how tagged releases are bu
 
 | Version | Date | Theme | Release page |
 | --- | --- | --- | --- |
-| **v1.0.0** | 2026-12-16 | 5-in-1 AI coding toolkit | [/releases/v1-0-0/](/releases/v1-0-0/) |
+| **v1.0.1** | 2026-12-17 | AI agent auto-setup & zero-build installers | [/releases/v1-0-1/](/releases/v1-0-1/) |
+| v1.0.0 | 2026-12-16 | 5-in-1 AI coding toolkit | [/releases/v1-0-0/](/releases/v1-0-0/) |
 | v0.1.0 | 2026-12-14 | Multi-core search & benchmarks | [/releases/v0-1-0/](/releases/v0-1-0/) |
+
+## v1.0.1 — AI Agent Auto-Setup & Zero-Build Installers
+
+Released 2026-12-17. Makes `ripseek` trivial to install without a compiler and adds automatic AI-agent configuration:
+
+- **AI Agent Auto-Setup (`ripseek setup`):** safely detects installed AI coding agent directories (`~/.claude`, `~/.config/opencode`, `~/.gemini`, `~/.codex`) or updates `./AGENTS.md` with `--project`. Wraps instructions in `<!-- ripseek:start -->` / `<!-- ripseek:end -->` markers for idempotent updates, writes atomically via temp-file + rename, and supports `--dry-run` and `--yes`.
+- **One-line binary installers:** `install.ps1` (Windows PowerShell) and `install.sh` (macOS/Linux) download the prebuilt binary directly from GitHub Releases and configure `PATH` with zero compiler or Visual Studio dependencies.
+- **`cargo-binstall` & Linux releases:** `[package.metadata.binstall]` in `Cargo.toml` lets Rust users install prebuilt binaries via `cargo binstall ripseek`, and `.github/workflows/release.yml` now builds `ripseek-linux` alongside `ripseek.exe` and `ripseek-macos`.
 
 ## v1.0.0 — 5-in-1 AI Coding Toolkit
 
@@ -40,9 +49,9 @@ Prebuilt binaries are attached to tagged releases by `.github/workflows/release.
 
 | Platform | Release asset / install path |
 | --- | --- |
-| Windows | `ripseek.exe` attached to the GitHub Release, or build from source with Cargo |
-| macOS | `ripseek-macos` attached to the GitHub Release (rename to `ripseek`), or build from source with Cargo |
-| Linux | Build from source: `cargo install --git https://github.com/vinit-s-shinde/ripseek` (or from a local checkout) |
+| Windows | `install.ps1`, `ripseek.exe` attached to the GitHub Release, or `cargo binstall ripseek` |
+| macOS | `install.sh`, `ripseek-macos` attached to the GitHub Release (rename to `ripseek`), or `cargo binstall ripseek` |
+| Linux | `install.sh`, `ripseek-linux` attached to the GitHub Release (rename to `ripseek`), or `cargo binstall ripseek` |
 
 ```bash
 # Upgrade a Cargo install to the latest source

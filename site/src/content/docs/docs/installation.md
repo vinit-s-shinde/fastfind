@@ -3,22 +3,33 @@ title: Installation & Platform Setup
 description: Install ripseek on Windows, macOS, and Linux from GitHub Releases or Cargo, configure PATH, and satisfy linker and C compiler prerequisites.
 ---
 
-`ripseek` ships as one native binary with no runtime, config files, or service to install. Choose a prebuilt release where available, or build from source with Cargo.
+`ripseek` ships as one native binary with no runtime, config files, or service to install. Use the one-line installer or `cargo binstall ripseek` for zero-build installation, download a prebuilt release binary, or compile from source with Cargo.
 
 | Platform | Recommended install | Requirements |
 | --- | --- | --- |
-| Windows | Prebuilt `ripseek.exe` from the [v1.0.0 release](https://github.com/vinit-s-shinde/ripseek/releases/tag/v1.0.0) | None for the prebuilt binary |
-| macOS | Prebuilt binary from the [v1.0.0 release](https://github.com/vinit-s-shinde/ripseek/releases/tag/v1.0.0) | None for the prebuilt binary |
-| Linux | Prebuilt `ripseek-linux` from [Releases](https://github.com/vinit-s-shinde/ripseek/releases/latest) or `cargo install ripseek` | None for the prebuilt binary |
-| Any platform, from source | `cargo install --path .` or `cargo install --git ...` | Stable Rust (2021 edition) + platform C toolchain/linker |
+| Windows | `irm https://raw.githubusercontent.com/vinit-s-shinde/ripseek/main/install.ps1 \| iex` or prebuilt `ripseek.exe` ([v1.0.1 release](https://github.com/vinit-s-shinde/ripseek/releases/tag/v1.0.1)) | None |
+| macOS | `curl -fsSL https://raw.githubusercontent.com/vinit-s-shinde/ripseek/main/install.sh \| sh` or prebuilt `ripseek-macos` ([v1.0.1 release](https://github.com/vinit-s-shinde/ripseek/releases/tag/v1.0.1)) | None |
+| Linux | `curl -fsSL https://raw.githubusercontent.com/vinit-s-shinde/ripseek/main/install.sh \| sh` or prebuilt `ripseek-linux` ([v1.0.1 release](https://github.com/vinit-s-shinde/ripseek/releases/tag/v1.0.1)) | None |
+| Rust users (prebuilt) | `cargo binstall ripseek` | `cargo-binstall` |
+| Any platform (from source) | `cargo install ripseek` or `cargo install --git https://github.com/vinit-s-shinde/ripseek` | Stable Rust (2021 edition) + platform C toolchain/linker |
 
 Building from source compiles small C sources inside the tree-sitter grammar crates. macOS needs the Xcode Command Line Tools, Linux needs `gcc` or `clang`, and Windows needs the MSVC C++ build tools or a compatible linker setup.
 
 ## Windows
 
-### Option 1: prebuilt release (v1.0.0)
+### Option 1: one-line installer (recommended, no compiler needed)
 
-1. Download `ripseek.exe` from the [v1.0.0 GitHub Release](https://github.com/vinit-s-shinde/ripseek/releases/tag/v1.0.0).
+```powershell
+irm https://raw.githubusercontent.com/vinit-s-shinde/ripseek/main/install.ps1 | iex
+```
+
+This downloads `ripseek.exe` from the latest GitHub Release to `%LOCALAPPDATA%\ripseek\bin\ripseek.exe`, adds that directory to your user `PATH` if missing, and prints `ripseek --version`.
+
+*(Or install with `cargo binstall ripseek` if you use `cargo-binstall`; a Winget manifest `VinitShinde.ripseek` has also been submitted for `winget install ripseek`.)*
+
+### Option 2: manual prebuilt release (v1.0.1)
+
+1. Download `ripseek.exe` from the [v1.0.1 GitHub Release](https://github.com/vinit-s-shinde/ripseek/releases/tag/v1.0.1).
 2. Move it to a directory on your `PATH`, for example `C:\tools\ripseek` or `%USERPROFILE%\.cargo\bin`.
 3. If you use a custom directory, add it to your user `PATH` once and reopen your terminal:
 
@@ -36,7 +47,7 @@ Verify:
 ripseek --version
 ```
 
-### Option 2: build from source with Cargo
+### Option 3: build from source with Cargo
 
 Install a recent stable Rust toolchain, then run from a checkout:
 
@@ -68,9 +79,13 @@ $env:RUSTFLAGS = '-C linker=C:\Users\<you>\.rustup\toolchains\stable-x86_64-pc-w
 
 ## macOS
 
-### Option 1: prebuilt binary (v1.0.0)
+### Option 1: one-line installer or prebuilt binary (recommended)
 
-Download the macOS binary from the [v1.0.0 GitHub Release](https://github.com/vinit-s-shinde/ripseek/releases/tag/v1.0.0), then make it executable and place it on your `PATH`:
+```bash
+curl -fsSL https://raw.githubusercontent.com/vinit-s-shinde/ripseek/main/install.sh | sh
+```
+
+Or download `ripseek-macos` manually from the [v1.0.1 GitHub Release](https://github.com/vinit-s-shinde/ripseek/releases/tag/v1.0.1), make it executable, and place it on your `PATH`:
 
 ```bash
 chmod +x ./ripseek
@@ -80,7 +95,7 @@ ripseek --version
 
 If macOS blocks the downloaded unsigned binary, allow it under **System Settings → Privacy & Security** or move it to a location your shell can execute.
 
-### Option 2: build from source with Cargo
+### Option 3: build from source with Cargo
 
 Install the Xcode Command Line Tools first; this supplies the C compiler needed by the tree-sitter grammar crates:
 
@@ -100,7 +115,13 @@ cargo install --git https://github.com/vinit-s-shinde/ripseek
 
 ## Linux
 
-Download `ripseek-linux` from [GitHub Releases](https://github.com/vinit-s-shinde/ripseek/releases/latest), make it executable (`chmod +x ./ripseek-linux && sudo mv ./ripseek-linux /usr/local/bin/ripseek`), or build from source with Cargo (`cargo install ripseek` or `cargo install --git https://github.com/vinit-s-shinde/ripseek`).
+Run the one-line installer (installs `ripseek-linux` to `~/.local/bin/ripseek` with zero build dependencies):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/vinit-s-shinde/ripseek/main/install.sh | sh
+```
+
+Or download `ripseek-linux` from [GitHub Releases](https://github.com/vinit-s-shinde/ripseek/releases/latest), make it executable (`chmod +x ./ripseek-linux && sudo mv ./ripseek-linux /usr/local/bin/ripseek`), use `cargo binstall ripseek`, or build from source with Cargo (`cargo install ripseek`).
 
 ### Debian / Ubuntu
 

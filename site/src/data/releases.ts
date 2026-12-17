@@ -10,6 +10,21 @@ export interface ReleaseItem {
 
 export const releasesData: ReleaseItem[] = [
 	{
+		slug: 'v1-0-1',
+		version: 'v1.0.1',
+		date: '2026-12-17',
+		title: 'ripseek v1.0.1 — AI Agent Auto-Setup & Zero-Build Installers',
+		description:
+			'Adds the ripseek setup subcommand to safely configure Claude Code, OpenCode, Gemini CLI, and Codex, plus one-line Windows/macOS/Linux binary installers, cargo-binstall metadata, and Linux release builds.',
+		highlights: [
+			'ripseek setup: idempotent, atomic configuration for installed AI coding agents (--global, --project, --dry-run)',
+			'Zero-dependency installers: install.ps1 (Windows) and install.sh (macOS/Linux)',
+			'Prebuilt GitHub Release binaries across Windows, macOS, and Linux + cargo-binstall support',
+			'Winget package manifest submitted for native Windows installation',
+		],
+		content: `## What's New in v1.0.1\n\n- **AI Agent Auto-Setup (setup)**: Detects installed AI coding agent directories (~/.claude, ~/.config/opencode, ~/.gemini, ~/.codex) or updates ./AGENTS.md with --project. Uses <!-- ripseek:start --> / <!-- ripseek:end --> markers and atomic temp-file writes so existing user rules stay untouched, with --dry-run preview support.\n- **One-Line Installers**: Added install.ps1 for Windows PowerShell and install.sh for macOS/Linux so users get the prebuilt binary directly with zero C compiler or Visual Studio Build Tools.\n- **cargo-binstall & Linux Release Artifact**: Added [package.metadata.binstall] in Cargo.toml and added build-linux to .github/workflows/release.yml alongside Windows and macOS.\n- **Winget Manifest**: Added packaging/winget/ templates for VinitShinde.ripseek.\n`,
+	},
+	{
 		slug: 'v1-0-0',
 		version: 'v1.0.0',
 		date: '2026-12-16',

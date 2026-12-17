@@ -11,7 +11,24 @@ AI coding agents burn context and time on shell searches, full-file reads, blind
 - `ripseek edit` for validated atomic search-and-replace
 - `ripseek err --` for deduplicated compiler, test, and build errors
 
-All five commands are deterministic, config-free, offline, and read-only except `edit`, which writes only after the entire batch validates.
+All five search/edit commands are deterministic, config-free, offline, and read-only except `edit`, which writes only after the entire batch validates.
+
+## Automatic agent setup (`ripseek setup`)
+
+Instead of editing instruction files by hand, run `ripseek setup`:
+
+```bash
+# Preview which installed agent configs would be created or updated
+ripseek setup --dry-run
+
+# Configure installed global agent directories (~/.claude, ~/.config/opencode, ~/.gemini, ~/.codex)
+ripseek setup
+
+# Or write/update ./AGENTS.md in the current project repository
+ripseek setup --project
+```
+
+`ripseek setup` only touches directories that already exist on disk in `--global` mode (it never creates folders for tools you haven't installed), wraps instructions in `<!-- ripseek:start -->` / `<!-- ripseek:end -->` markers so re-runs update cleanly in place, and writes atomically via temp-file + rename.
 
 ## Ready-to-copy instructions snippet
 

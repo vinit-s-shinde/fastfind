@@ -7,7 +7,7 @@
 - **Category:** Developer tool / code search CLI / AI coding agent toolkit
 - **Language:** Rust (2021 edition)
 - **License:** Apache-2.0
-- **Version:** v1.0.0
+- **Version:** v1.0.1
 - **Repository:** https://github.com/vinit-s-shinde/ripseek
 - **Platforms:** Windows, macOS, Linux
 - **Design:** One binary, no config files, predictable output.
@@ -19,6 +19,7 @@
 - **Batch reader (`ripseek read`):** Read multiple files and 1-indexed line ranges (`file.rs:1-40 Cargo.toml`) in one call, with `--json` output.
 - **Atomic edits (`ripseek edit`):** JSON search-and-replace with strict uniqueness guards, temp-file + atomic rename writes, unified diffs, and tree-sitter syntax checks.
 - **Error condenser (`ripseek err --`):** Wraps build/test commands, strips ANSI/noise, and prints deduplicated actionable errors with 2 lines of context.
+- **Agent auto-setup (`ripseek setup`):** Safely configures installed AI coding agents (`~/.claude`, `~/.config/opencode`, `~/.gemini`, `~/.codex`) or `./AGENTS.md` with idempotent marker blocks.
 
 ## Measured Performance
 
@@ -35,6 +36,6 @@
 - [CLI Reference](https://ripseek.netlify.app/docs/cli-reference/): Every flag, subcommand, output format, and exit code.
 - [AI Agent Integration](https://ripseek.netlify.app/docs/ai-agents/): Copy-paste `AGENTS.md` / `GEMINI.md` / `CLAUDE.md` snippet.
 - [Benchmarks](https://ripseek.netlify.app/benchmarks/): Full Windows and macOS 100k-file benchmark tables plus local startup/RAM comparison.
-- [v1.0.0 Release](https://github.com/vinit-s-shinde/ripseek/releases/tag/v1.0.0)
+- [v1.0.1 Release](https://github.com/vinit-s-shinde/ripseek/releases/tag/v1.0.1)
 - [GitHub](https://github.com/vinit-s-shinde/ripseek)
 - [AI Instructions](https://ripseek.netlify.app/.well-known/ai-instructions.txt)

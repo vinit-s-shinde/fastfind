@@ -9,9 +9,10 @@ ripseek map [PATH] [--max-lines N] [--max-filesize SIZE] [--json]
 ripseek read <TARGETS>... [--json]
 ripseek edit (--stdin | --patch-file <PATH>)
 ripseek err [--warnings] -- <COMMAND>...
+ripseek setup [--global | --project] [--dry-run] [--yes]
 ```
 
-Search flags and subcommands cannot be combined. Use `--` before a literal subcommand word (`map`, `read`, `edit`, `err`) or a pattern that starts with `-`. Search accepts a single `PATH` per invocation.
+Search flags and subcommands cannot be combined. Use `--` before a literal subcommand word (`map`, `read`, `edit`, `err`, `setup`) or a pattern that starts with `-`. Search accepts a single `PATH` per invocation.
 
 ## Search
 
@@ -588,6 +589,21 @@ ripseek err -- cargo check --all-targets
 # Parse JSONL with jq when installed
 ripseek --json -F 'needle' src | jq -r 'select(.type == "match") | "\(.path):\(.line):\(.text)"'
 ```
+
+## Setup
+
+```text
+ripseek setup [--global | --project] [--dry-run] [-y, --yes]
+```
+
+Safely configures installed AI coding agents (`~/.claude/CLAUDE.md`, `~/.config/opencode/AGENTS.md`, `~/.gemini/GEMINI.md`, `~/.codex/AGENTS.md`) or the current project's `./AGENTS.md` (`--project`) using idempotent `<!-- ripseek:start -->` / `<!-- ripseek:end -->` markers and atomic writes.
+
+| Flag | Default | Description |
+| --- | --- | --- |
+| `--global` | on (when `--project` is omitted) | Update existing user-level agent directories under `$HOME` / `%USERPROFILE%`. Conflicts with `--project`. |
+| `--project` | off | Create or update `./AGENTS.md` in the current directory. Conflicts with `--global`. |
+| `--dry-run` | off | Preview planned changes without modifying any files. |
+| `-y, --yes` | off | Skip the confirmation prompt before writing. |
 
 ### Multi-command workflows
 

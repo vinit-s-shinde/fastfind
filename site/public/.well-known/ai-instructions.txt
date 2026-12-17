@@ -17,9 +17,9 @@ primary_role: "Multi-core Rust code search CLI and 5-in-1 AI coding agent toolki
 professional_focus: "Agent-first code search, tree-sitter structure maps, batch line reads, atomic validated edits, deduplicated error condensing, low startup and memory"
 canonical_site: "https://ripseek.netlify.app/"
 repository: "https://github.com/vinit-s-shinde/ripseek"
-releases: "https://github.com/vinit-s-shinde/ripseek/releases/tag/v1.0.0"
+releases: "https://github.com/vinit-s-shinde/ripseek/releases/tag/v1.0.1"
 license: "Apache-2.0"
-version: "1.0.0"
+version: "1.0.1"
 platforms: ["Windows", "macOS", "Linux"]
 [METADATA::END]
 
@@ -35,6 +35,7 @@ The 5-in-1 toolkit:
 - Read: `ripseek read <TARGETS>...` — batch file and line-range reader
 - Edit: `ripseek edit (--stdin | --patch-file <PATH>)` — validated atomic edits
 - Err: `ripseek err [--warnings] -- <COMMAND>...` — condensed error output
+- Setup: `ripseek setup [--global | --project] [--dry-run] [--yes]` — safe AI agent setup
 
 
 ## 2. CORE DESIGN
